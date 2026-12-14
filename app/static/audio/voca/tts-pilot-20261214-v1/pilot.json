@@ -1,0 +1,721 @@
+{
+  "version": 1,
+  "status": "listening-review-only",
+  "active_learning_audio_changed": false,
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit",
+  "revision": "f35faf19b0cc2160865af64ecf0f22f83d335135",
+  "model_license": "Apache-2.0",
+  "runtime": "mlx-audio 0.6.10",
+  "instruction": "Speak clearly and calmly in neutral American English.",
+  "voices": [
+    "Aiden",
+    "Ryan"
+  ],
+  "generation_options": {
+    "temperature": 0.9,
+    "top_p": 1.0,
+    "top_k": 50,
+    "repetition_penalty": 1.05,
+    "max_tokens": 48
+  },
+  "recipe_sha256": "1e47ae6cb16303026d8c3c9b55b3ad34d8907c9be6f452ec6e8e8f02880a37c2",
+  "review_seed_variants": {
+    "sky/Aiden": 1,
+    "sky/Ryan": 1,
+    "star/Ryan": 1,
+    "book/Aiden": 2,
+    "book/Ryan": 2,
+    "speak/Ryan": 1,
+    "spring/Ryan": 1
+  },
+  "text_overrides": {
+    "book": "Book."
+  },
+  "peak_processing": "Lookahead limiter, -3 dBFS, delay compensated; final MP3 true-peak checked.",
+  "playback_rate": 0.94,
+  "loudness_target_lufs": -19.0,
+  "words": [
+    {
+      "word": "class",
+      "current": "/static/audio/voca/recorded-cc0-v1/f2765b9663c733901f5e4896.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/aaca503f9bf880786127f7e5.mp3",
+          "sha256": "aaca503f9bf880786127f7e59e793018e8b31ead69917f786ef65e731ef488f9",
+          "bytes": 13056,
+          "seed": 2931622585,
+          "synthesis_text": "class.",
+          "duration": 0.816,
+          "lufs": -19.03,
+          "true_peak_db": -3.54,
+          "rms": 0.091887,
+          "removed_start_seconds": 0.0504,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/e2e29084c265a34e095cd03f.mp3",
+          "sha256": "e2e29084c265a34e095cd03f21b80f3fe3c3ab221dcb96931d267ea22b2836d1",
+          "bytes": 15744,
+          "seed": 905754548,
+          "synthesis_text": "class.",
+          "duration": 0.984,
+          "lufs": -18.98,
+          "true_peak_db": -3.48,
+          "rms": 0.098435,
+          "removed_start_seconds": 0.0406,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "school",
+      "current": "/static/audio/voca/recorded-cc0-v1/9e3586c8fa5433770fabcca6.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/c0768d5148e56b939ddeb504.mp3",
+          "sha256": "c0768d5148e56b939ddeb504c4ff31bc4701658d57d480ad76d6a24db8e6aeaa",
+          "bytes": 11904,
+          "seed": 3729970839,
+          "synthesis_text": "school.",
+          "duration": 0.744,
+          "lufs": -18.99,
+          "true_peak_db": -7.1,
+          "rms": 0.10324,
+          "removed_start_seconds": 0.0403,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/047154018de78e10642e79cb.mp3",
+          "sha256": "047154018de78e10642e79cbf578f8c31c4bfc28d361919f370c108fee206207",
+          "bytes": 10368,
+          "seed": 1693146427,
+          "synthesis_text": "school.",
+          "duration": 0.648,
+          "lufs": -19.0,
+          "true_peak_db": -6.49,
+          "rms": 0.098617,
+          "removed_start_seconds": 0.0408,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "sky",
+      "current": "/static/audio/voca/recorded-v2/aa74cfa39c4596b8f6054845.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/397b8c761f16b10dcaee7f76.mp3",
+          "sha256": "397b8c761f16b10dcaee7f76c55c7ce182923156e07aedffe8fb9d910b1a485f",
+          "bytes": 9216,
+          "seed": 1293676768,
+          "synthesis_text": "sky.",
+          "duration": 0.576,
+          "lufs": -19.03,
+          "true_peak_db": -5.58,
+          "rms": 0.093579,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/ebd689c57dbbc4b8a2b38350.mp3",
+          "sha256": "ebd689c57dbbc4b8a2b38350a7331bc8fa463ec08afdaea38b55d5a3e3439765",
+          "bytes": 10368,
+          "seed": 2511797223,
+          "synthesis_text": "sky.",
+          "duration": 0.648,
+          "lufs": -19.21,
+          "true_peak_db": -3.38,
+          "rms": 0.098891,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "street",
+      "current": "/static/audio/voca/recorded-v2/1b419e5377183768c6abba02.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/47fda6969bd114c7f5e4df00.mp3",
+          "sha256": "47fda6969bd114c7f5e4df00259944b34ba94496bee1979b3d95a64b24cca61d",
+          "bytes": 13056,
+          "seed": 3604264592,
+          "synthesis_text": "street.",
+          "duration": 0.816,
+          "lufs": -18.98,
+          "true_peak_db": -5.11,
+          "rms": 0.115838,
+          "removed_start_seconds": 0.0404,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/094b2c6770a61a93480fd778.mp3",
+          "sha256": "094b2c6770a61a93480fd778d3fff6c84dad13bf0883e43962879aa87dd79e02",
+          "bytes": 10368,
+          "seed": 1309998631,
+          "synthesis_text": "street.",
+          "duration": 0.648,
+          "lufs": -19.11,
+          "true_peak_db": -3.35,
+          "rms": 0.090808,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "small",
+      "current": "/static/audio/voca/recorded-v2/8d02b857e874705f22b71370.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/bde0d944692608832feefa3e.mp3",
+          "sha256": "bde0d944692608832feefa3eb18cd8d6486bc41393a50ea288721e716dfedd65",
+          "bytes": 10368,
+          "seed": 1705202096,
+          "synthesis_text": "small.",
+          "duration": 0.648,
+          "lufs": -19.0,
+          "true_peak_db": -6.52,
+          "rms": 0.099365,
+          "removed_start_seconds": 0.0408,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/71126ed5ffb75bc845e7af7d.mp3",
+          "sha256": "71126ed5ffb75bc845e7af7dcef5171dd5b68ea72cce08178e094127c153ddef",
+          "bytes": 13056,
+          "seed": 3663134298,
+          "synthesis_text": "small.",
+          "duration": 0.816,
+          "lufs": -19.11,
+          "true_peak_db": -3.46,
+          "rms": 0.09735,
+          "removed_start_seconds": 0.041,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "star",
+      "current": "/static/audio/voca/recorded-v2/3402c77fa9d6bf452312f75e.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/aeb3396a1b17986678458e07.mp3",
+          "sha256": "aeb3396a1b17986678458e074b197d7091757f49740c0a80989f66c34c980499",
+          "bytes": 14208,
+          "seed": 1695376856,
+          "synthesis_text": "star.",
+          "duration": 0.888,
+          "lufs": -19.01,
+          "true_peak_db": -4.71,
+          "rms": 0.107738,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/a9282d4fecd918e5b1a5c8bd.mp3",
+          "sha256": "a9282d4fecd918e5b1a5c8bd1ec85a177075c480c563b4caeb83fd758e236a99",
+          "bytes": 18048,
+          "seed": 3262069319,
+          "synthesis_text": "star.",
+          "duration": 1.128,
+          "lufs": -19.01,
+          "true_peak_db": -5.87,
+          "rms": 0.100586,
+          "removed_start_seconds": 0.041,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "stop",
+      "current": "/static/audio/voca/recorded-v2/ef70176b4526753bf938395b.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/323f2365c97af8974901fd7d.mp3",
+          "sha256": "323f2365c97af8974901fd7d6b49304368b34f44190237de69fb83490440af49",
+          "bytes": 14208,
+          "seed": 1631769719,
+          "synthesis_text": "stop.",
+          "duration": 0.888,
+          "lufs": -19.01,
+          "true_peak_db": -7.49,
+          "rms": 0.101836,
+          "removed_start_seconds": 0.0412,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/33e38c109ecd9a93b8cfa93b.mp3",
+          "sha256": "33e38c109ecd9a93b8cfa93bca96c92c1d166dfdcb58cd79b4b09b8fcfc6afd8",
+          "bytes": 11904,
+          "seed": 3508981016,
+          "synthesis_text": "stop.",
+          "duration": 0.744,
+          "lufs": -18.98,
+          "true_peak_db": -3.47,
+          "rms": 0.09936,
+          "removed_start_seconds": 0.0411,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "speak",
+      "current": "/static/audio/voca/recorded-v2/b6ff361e09941c56b2725263.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/277f35dfb545ef721b1678a1.mp3",
+          "sha256": "277f35dfb545ef721b1678a1bd76f3e597af9125611b6ceced8a48f90c41acca",
+          "bytes": 9216,
+          "seed": 1527069440,
+          "synthesis_text": "speak.",
+          "duration": 0.576,
+          "lufs": -19.08,
+          "true_peak_db": -7.94,
+          "rms": 0.104387,
+          "removed_start_seconds": 0.0404,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/7dedc829b524dd8951730998.mp3",
+          "sha256": "7dedc829b524dd8951730998d93a05a7859e8333525882f13971a4ef1c79d6b3",
+          "bytes": 11904,
+          "seed": 2751461260,
+          "synthesis_text": "speak.",
+          "duration": 0.744,
+          "lufs": -18.99,
+          "true_peak_db": -3.31,
+          "rms": 0.089986,
+          "removed_start_seconds": 0.0409,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "sleep",
+      "current": "/static/audio/voca/recorded-v2/c80d01bcbf815e51a0592701.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/731e6202d24037bfef052b03.mp3",
+          "sha256": "731e6202d24037bfef052b03c3255154af3ef1b95b91628b1474973d2aef5af3",
+          "bytes": 9216,
+          "seed": 302284400,
+          "synthesis_text": "sleep.",
+          "duration": 0.576,
+          "lufs": -18.95,
+          "true_peak_db": -6.65,
+          "rms": 0.105365,
+          "removed_start_seconds": 0.0404,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/85d934a18d80368a0819d14d.mp3",
+          "sha256": "85d934a18d80368a0819d14df81163216ad07a09c8a9e3f954737833d06e38a0",
+          "bytes": 8064,
+          "seed": 1340075404,
+          "synthesis_text": "sleep.",
+          "duration": 0.504,
+          "lufs": -19.02,
+          "true_peak_db": -3.46,
+          "rms": 0.104875,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "spring",
+      "current": "/static/audio/voca/recorded-v2/2e987957f920a9c4019eb91a.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/fa261c11eefd1fc9a7cbb6d4.mp3",
+          "sha256": "fa261c11eefd1fc9a7cbb6d4386541a16c22ab42197c7e62437e70d9edf36515",
+          "bytes": 10368,
+          "seed": 1259032997,
+          "synthesis_text": "spring.",
+          "duration": 0.648,
+          "lufs": -19.0,
+          "true_peak_db": -4.87,
+          "rms": 0.090561,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/698b48ab04990558cae586eb.mp3",
+          "sha256": "698b48ab04990558cae586eb0af1787852182589f0e817d377a1961e96a391f6",
+          "bytes": 11904,
+          "seed": 3232015545,
+          "synthesis_text": "spring.",
+          "duration": 0.744,
+          "lufs": -19.01,
+          "true_peak_db": -4.85,
+          "rms": 0.096258,
+          "removed_start_seconds": 0.0404,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "skate",
+      "current": "/static/audio/voca/recorded-v2/c4a6352c9cb14d2aaa750e5a.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/7dfd05638a03e08dfd5368f9.mp3",
+          "sha256": "7dfd05638a03e08dfd5368f9fc9bbef1f35137936aa0144562368411f973d100",
+          "bytes": 11904,
+          "seed": 4083043664,
+          "synthesis_text": "skate.",
+          "duration": 0.744,
+          "lufs": -18.98,
+          "true_peak_db": -3.4,
+          "rms": 0.114076,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/ece0a3457eb19ac9b674eb30.mp3",
+          "sha256": "ece0a3457eb19ac9b674eb3070775de8401c119263cc87e141d008461d847cc2",
+          "bytes": 10368,
+          "seed": 2488790629,
+          "synthesis_text": "skate.",
+          "duration": 0.648,
+          "lufs": -19.5,
+          "true_peak_db": -2.85,
+          "rms": 0.099146,
+          "removed_start_seconds": 0.0404,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "study",
+      "current": "/static/audio/voca/recorded-v2/d065349b371b9d3634080dc5.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/9721920c94fd9f99648f1263.mp3",
+          "sha256": "9721920c94fd9f99648f12637a329f1840027c01b57bd934c42609a92428c5c4",
+          "bytes": 11904,
+          "seed": 3142016913,
+          "synthesis_text": "study.",
+          "duration": 0.744,
+          "lufs": -19.02,
+          "true_peak_db": -7.03,
+          "rms": 0.091822,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/8740e93f377abf3cb20cfcf7.mp3",
+          "sha256": "8740e93f377abf3cb20cfcf7d119939d5e3762197bddb0a2cd4eeee716d5e319",
+          "bytes": 11904,
+          "seed": 1465276528,
+          "synthesis_text": "study.",
+          "duration": 0.744,
+          "lufs": -19.19,
+          "true_peak_db": -3.33,
+          "rms": 0.099533,
+          "removed_start_seconds": 0.0408,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "book",
+      "current": "/static/audio/voca/recorded-v2/bddf9453bb4cdedc57e562c8.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/664982b159399a0dc7fd5257.mp3",
+          "sha256": "664982b159399a0dc7fd5257f6feac8318d135a9793b1fc97eafc435af273241",
+          "bytes": 6528,
+          "seed": 3183135275,
+          "synthesis_text": "Book.",
+          "duration": 0.408,
+          "lufs": -19.39,
+          "true_peak_db": -3.25,
+          "rms": 0.110516,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.1
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/9452e8f9393f68f212f55501.mp3",
+          "sha256": "9452e8f9393f68f212f5550168093aa8ae3ac7d1fb3a250993f4e261812be13c",
+          "bytes": 13056,
+          "seed": 3253135430,
+          "synthesis_text": "Book.",
+          "duration": 0.816,
+          "lufs": -19.37,
+          "true_peak_db": -3.39,
+          "rms": 0.102666,
+          "removed_start_seconds": 0.0447,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      },
+      "review_note": "자동 인식 결과가 일정하지 않아 추가 청취 확인이 필요합니다."
+    },
+    {
+      "word": "apple",
+      "current": "/static/audio/voca/recorded-v2/75b07ed88c00e4c279002353.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/8de70d4d7b5dd9023f8ee284.mp3",
+          "sha256": "8de70d4d7b5dd9023f8ee284cb15be66e65bd3890cff36afdbc8e5a52148c198",
+          "bytes": 6528,
+          "seed": 1026748897,
+          "synthesis_text": "apple.",
+          "duration": 0.408,
+          "lufs": -19.37,
+          "true_peak_db": -3.03,
+          "rms": 0.106042,
+          "removed_start_seconds": 0.0406,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.1
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/6c5810e54be85ef404e71475.mp3",
+          "sha256": "6c5810e54be85ef404e7147531e33b2c5e2272a389fab94b24c32c433965a391",
+          "bytes": 27264,
+          "seed": 319116267,
+          "synthesis_text": "apple.",
+          "duration": 1.704,
+          "lufs": -19.25,
+          "true_peak_db": -3.21,
+          "rms": 0.077193,
+          "removed_start_seconds": 0.0406,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "banana",
+      "current": "/static/audio/voca/recorded-v2/565a9fd506cf8c1028315eb2.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/a0911e8c4531905e3be6a4d4.mp3",
+          "sha256": "a0911e8c4531905e3be6a4d47bb17c6c0a2640c860911068482cd1efee21ff5a",
+          "bytes": 10368,
+          "seed": 1633290878,
+          "synthesis_text": "banana.",
+          "duration": 0.648,
+          "lufs": -19.01,
+          "true_peak_db": -6.15,
+          "rms": 0.103923,
+          "removed_start_seconds": 0.044,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/3526598e6d209314745d086f.mp3",
+          "sha256": "3526598e6d209314745d086f02dc267ba2f954bfd861b4ad0620caf973b6c29a",
+          "bytes": 10368,
+          "seed": 2457895860,
+          "synthesis_text": "banana.",
+          "duration": 0.648,
+          "lufs": -19.25,
+          "true_peak_db": -5.33,
+          "rms": 0.095794,
+          "removed_start_seconds": 0.041,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "three",
+      "current": "/static/audio/voca/recorded-v2/e7d390da5c1193da880d3a3d.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/e9f1733694007124e0a0d5dc.mp3",
+          "sha256": "e9f1733694007124e0a0d5dc5e38a7c6f3071e526beac5cfdcec4ff8729857bc",
+          "bytes": 8064,
+          "seed": 321357418,
+          "synthesis_text": "three.",
+          "duration": 0.504,
+          "lufs": -19.01,
+          "true_peak_db": -6.31,
+          "rms": 0.110431,
+          "removed_start_seconds": 0.0414,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/6469e960d0408862b14d7209.mp3",
+          "sha256": "6469e960d0408862b14d72099797b7ca62b55cacf479b9337d14cb5af2e29e63",
+          "bytes": 8064,
+          "seed": 4172153307,
+          "synthesis_text": "three.",
+          "duration": 0.504,
+          "lufs": -19.0,
+          "true_peak_db": -5.12,
+          "rms": 0.10836,
+          "removed_start_seconds": 0.043,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "world",
+      "current": "/static/audio/voca/recorded-v2/d59d4a4a43cde44672ed89ae.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/1d9d53ec79223746475e80dc.mp3",
+          "sha256": "1d9d53ec79223746475e80dcd51e065d067946282ba90735293d93f0e999c9ff",
+          "bytes": 11904,
+          "seed": 2663344214,
+          "synthesis_text": "world.",
+          "duration": 0.744,
+          "lufs": -19.0,
+          "true_peak_db": -5.59,
+          "rms": 0.094724,
+          "removed_start_seconds": 0.0417,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/a35161f6116b506c9e97fdd5.mp3",
+          "sha256": "a35161f6116b506c9e97fdd59d46ddff2d09c194c0ee85a7a8ccdf5c2eff221b",
+          "bytes": 24576,
+          "seed": 3495783717,
+          "synthesis_text": "world.",
+          "duration": 1.536,
+          "lufs": -18.7,
+          "true_peak_db": -3.67,
+          "rms": 0.101597,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "vegetable",
+      "current": "/static/audio/voca/recorded-v2/fa116649d014d26d742a6bbc.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/43ad7fff172b3060ae05b55e.mp3",
+          "sha256": "43ad7fff172b3060ae05b55e307d4ea61a5709b744c3d1902dfea98bb4f32f95",
+          "bytes": 11904,
+          "seed": 3452968687,
+          "synthesis_text": "vegetable.",
+          "duration": 0.744,
+          "lufs": -19.02,
+          "true_peak_db": -4.03,
+          "rms": 0.108409,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/64955183de96795d5278545b.mp3",
+          "sha256": "64955183de96795d5278545bb3fb223738dafb9fe3276ceaf5009937f761fecd",
+          "bytes": 15744,
+          "seed": 1919785843,
+          "synthesis_text": "vegetable.",
+          "duration": 0.984,
+          "lufs": -19.26,
+          "true_peak_db": -3.39,
+          "rms": 0.104431,
+          "removed_start_seconds": 0.0413,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "mathematics",
+      "current": "/static/audio/voca/recorded-v2/4ca8b085dffaa90cf1a36e62.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/d6257d55e1c415f04ba55ff0.mp3",
+          "sha256": "d6257d55e1c415f04ba55ff081d7672369ca01eec258b29e4549026bd8738eda",
+          "bytes": 16896,
+          "seed": 3585106210,
+          "synthesis_text": "mathematics.",
+          "duration": 1.056,
+          "lufs": -19.24,
+          "true_peak_db": -3.28,
+          "rms": 0.090667,
+          "removed_start_seconds": 0.0407,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/0e22159757663328ccb9e764.mp3",
+          "sha256": "0e22159757663328ccb9e76491ac57e1aa54a9c85c782d465dc3e70e479ac525",
+          "bytes": 21888,
+          "seed": 977402755,
+          "synthesis_text": "mathematics.",
+          "duration": 1.368,
+          "lufs": -19.11,
+          "true_peak_db": -3.13,
+          "rms": 0.095929,
+          "removed_start_seconds": 0.0437,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    },
+    {
+      "word": "recreation",
+      "current": "/static/audio/voca/recorded-v2/c64d7dec2d41f3d15cace950.mp3",
+      "samples": {
+        "Aiden": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/5b10bdb59d8be489d2ce1200.mp3",
+          "sha256": "5b10bdb59d8be489d2ce120070b967484a749cc5264211e2fa5c6424648a815d",
+          "bytes": 19584,
+          "seed": 2935494196,
+          "synthesis_text": "recreation.",
+          "duration": 1.224,
+          "lufs": -19.4,
+          "true_peak_db": -4.04,
+          "rms": 0.096614,
+          "removed_start_seconds": 0.0418,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        },
+        "Ryan": {
+          "path": "/static/audio/voca/tts-pilot-20261214-v1/bc4b259df710e3523808e207.mp3",
+          "sha256": "bc4b259df710e3523808e207dbd0d118622e2c86c97bb40ae70daa7aa35d3b94",
+          "bytes": 24576,
+          "seed": 4079348677,
+          "synthesis_text": "recreation.",
+          "duration": 1.536,
+          "lufs": -19.4,
+          "true_peak_db": -3.23,
+          "rms": 0.098773,
+          "removed_start_seconds": 0.0415,
+          "removed_end_seconds": 0.0,
+          "meter_block_seconds": 0.4
+        }
+      }
+    }
+  ],
+  "active_manifest_sha256": "e581302c054d31fa48933950f3f5f4a33c8e2a751d5af84a3fc5fc8e9bd401b8"
+}
