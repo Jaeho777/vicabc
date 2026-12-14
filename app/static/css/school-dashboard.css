@@ -1,0 +1,639 @@
+.school-dashboard {
+    max-width: 1080px;
+}
+
+.school-church-search {
+    margin: 0 0 20px;
+}
+
+.school-church-search label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #52657a;
+}
+
+.school-church-search-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.school-church-search input[type="search"] {
+    flex: 1 1 200px;
+    min-width: 0;
+    max-width: 440px;
+    padding: 10px 12px;
+    border: 1px solid #cbd7e4;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.school-church-search p {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #66748a;
+}
+
+.school-owner-id {
+    display: block;
+    margin-top: 4px;
+    color: #66748a;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.school-account-results {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 0;
+}
+
+.school-account-results li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #dbe3ee;
+}
+
+.school-account-results span {
+    margin-left: 8px;
+    color: #66748a;
+    overflow-wrap: anywhere;
+}
+
+.school-account-results form {
+    margin: 0;
+}
+
+.school-account-editor>.school-inline input[type="search"] {
+    width: min(280px, 100%);
+}
+
+.school-dashboard .school-learning-brief {
+    white-space: normal;
+    min-width: 175px;
+}
+
+.school-learning-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 340px;
+}
+
+.school-learning-summary {
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.school-learning-summary b {
+    display: block;
+    font-size: 11px;
+    color: #284f77;
+    margin-bottom: 5px;
+}
+
+.school-learning-summary>span {
+    display: block;
+    font-size: 11px;
+    color: #66748a;
+    line-height: 1.9;
+}
+
+.school-organization-editor {
+    scroll-margin-top: 20px;
+}
+
+.school-admin-reset {
+    margin-top: 28px;
+}
+
+.school-admin-reset summary {
+    font-size: 12px;
+    color: #66748a;
+}
+
+.school-admin-reset .school-form {
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+    .school-roster-table .school-learning-brief {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding: 10px 12px !important;
+        background: #f4f7fa;
+        border-radius: 7px;
+    }
+
+    .school-learning-summary>span {
+        font-size: 10px;
+    }
+
+    .school-dashboard .school-eyebrow {
+        letter-spacing: 0;
+    }
+
+    .school-dashboard .school-heading h1 {
+        font-size: 23px;
+        overflow-wrap: anywhere;
+    }
+}
+
+.school-role-guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.school-role-guide>div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.school-role-guide div>span {
+    color: #66748a;
+    font-size: 12px;
+}
+
+.school-role-guide strong {
+    font-size: 15px;
+}
+
+.school-organization-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.school-dashboard .school-organization-card {
+    margin: 0;
+}
+
+.school-organization-card h3 {
+    font-size: 20px;
+    margin: 8px 0 16px;
+}
+
+.school-organization-card p {
+    font-size: 12px;
+    color: #66748a;
+}
+
+.school-organization-card p b {
+    color: #21324a;
+    margin-left: 8px;
+}
+
+.school-organization-counts {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+    padding: 12px 0 20px;
+}
+
+.school-organization-counts b {
+    font-size: 18px;
+}
+
+.school-organizations-title {
+    font-size: 20px;
+    margin: 0;
+}
+
+.school-organizations-title span {
+    font-size: 13px;
+    color: #66748a;
+}
+
+.school-roster-login {
+    display: block;
+    color: #66748a;
+    font-size: 10px;
+    font-weight: 400;
+    margin-bottom: 4px;
+}
+
+@media (max-width: 600px) {
+    .school-organization-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .school-role-guide {
+        align-items: start;
+        flex-direction: column;
+    }
+
+    .school-role-guide>span {
+        display: none;
+    }
+
+    .school-role-guide>div {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .school-roster-login {
+        font-size: 9px;
+        white-space: normal;
+    }
+}
+
+.school-dashboard .school-heading {
+    margin-bottom: 18px;
+}
+
+.school-dashboard .school-heading h1 {
+    margin-bottom: 0;
+}
+
+.school-dashboard .school-org-picker {
+    margin: 0 0 16px;
+}
+
+.school-dashboard .school-org-picker label {
+    color: #66748a;
+    font-size: 13px;
+}
+
+.school-dashboard .school-org-picker select {
+    width: min(280px, 64%);
+}
+
+.school-dashboard .school-org-name {
+    color: #66748a;
+    margin: -8px 0 20px;
+}
+
+.school-section-nav {
+    display: flex;
+    gap: 28px;
+    border-bottom: 1px solid #dbe3ee;
+    margin-bottom: 24px;
+}
+
+.school-section-nav a {
+    color: #66748a;
+    padding: 10px 2px 12px;
+    border-bottom: 3px solid transparent;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.school-section-nav a[aria-current="page"] {
+    color: #284f77;
+    border-bottom-color: #284f77;
+}
+
+.school-section-nav a:focus-visible,
+.school-dashboard summary:focus-visible,
+.school-dashboard a:focus-visible {
+    outline: 3px solid #83b5ff;
+    outline-offset: 3px;
+}
+
+.school-section-nav .school-pending {
+    margin-left: auto;
+    font-size: 12px;
+    align-self: center;
+    padding: 6px 0;
+}
+
+.school-roster-toolbar,
+.school-toolbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.school-roster-toolbar {
+    margin-bottom: 24px;
+}
+
+.school-dashboard .school-roster-toolbar h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.school-roster-toolbar h2 span {
+    color: #66748a;
+    font-size: 14px;
+    font-weight: 500;
+    margin-left: 6px;
+}
+
+.school-dashboard .school-capacity {
+    margin: 4px 0 0;
+}
+
+.school-roster-search {
+    margin: 0 0 22px;
+}
+
+.school-roster-search label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #52657a;
+}
+
+.school-roster-search-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.school-roster-search input[type="search"] {
+    flex: 1 1 220px;
+    border: 1px solid #c6d2df;
+    border-radius: 7px;
+    padding: 9px 12px;
+    min-height: 40px;
+    min-width: 0;
+    max-width: 440px;
+    font: inherit;
+    font-size: 13px;
+    background: #fff;
+}
+
+.school-dashboard .school-table th {
+    background: #f7f9fc;
+    font-size: 12px;
+    color: #63738b;
+}
+
+.school-dashboard .school-roster-table td {
+    padding-top: 17px;
+    padding-bottom: 17px;
+}
+
+.school-person {
+    font-weight: 650;
+}
+
+.school-person small {
+    display: block;
+    font-weight: 400;
+    color: #66748a;
+}
+
+.school-username,
+.school-muted {
+    color: #66748a;
+    overflow-wrap: anywhere;
+}
+
+.school-dashboard .school-row-edit summary {
+    font-size: 13px;
+    font-weight: 400;
+    list-style: none;
+    width: fit-content;
+}
+
+.school-row-edit summary::-webkit-details-marker {
+    display: none;
+}
+
+.school-row-edit summary span {
+    color: #284f77;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.school-dashboard .school-row-edit[open] summary {
+    margin-bottom: 10px;
+}
+
+.school-status-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #c6d2df;
+    border-radius: 9px;
+    background: #f7faff;
+    color: #284f77;
+    text-decoration: none;
+}
+
+.school-status-button:hover {
+    color: #183c61;
+    background: #eaf1fa;
+    border-color: #7896b7;
+}
+
+.school-status-button:focus-visible {
+    outline: 3px solid #284f77;
+    outline-offset: 3px;
+}
+
+.school-text-link:hover {
+    text-decoration: underline;
+}
+
+.school-secondary-action,
+.school-text-link {
+    display: inline-block;
+    color: #526b89;
+    font-size: 12px;
+    text-underline-offset: 3px;
+}
+
+.school-secondary-action {
+    margin-top: 20px;
+}
+
+.school-dashboard .school-account-editor {
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+    background: #f7f9fc;
+    padding: 20px;
+    margin-bottom: 24px;
+    scroll-margin-top: 24px;
+}
+
+.school-dashboard .school-account-editor h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.school-account-editor .school-form,
+.school-settings-detail .school-form {
+    margin-top: 20px;
+}
+
+.school-dashboard .school-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+.school-form-actions {
+    grid-column: 1 / -1;
+}
+
+.school-owner-picker {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.school-owner-picker legend {
+    float: none;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.school-owner-picker .school-inline { margin-bottom: 10px; }
+.school-owner-picker input { flex: 1 1 180px; }
+.school-owner-picker select { width: 100%; }
+
+.school-empty,
+.school-list-empty {
+    text-align: center;
+    padding: 48px 20px;
+}
+
+.school-empty p,
+.school-list-empty {
+    color: #66748a;
+}
+
+.school-list-empty p {
+    margin-bottom: 6px;
+    color: #21324a;
+    font-weight: 600;
+}
+
+.school-list-empty span {
+    font-size: 13px;
+}
+
+.school-dashboard .school-settings-detail summary {
+    font-size: 15px;
+}
+
+.school-settings-detail summary span {
+    color: #66748a;
+    font-size: 13px;
+    margin-left: 6px;
+}
+
+.school-search-empty {
+    margin: 24px 0;
+    color: #66748a;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .school-dashboard .school-heading {
+        gap: 12px;
+    }
+
+    .school-dashboard .school-heading .school-button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .school-toolbar-actions {
+        width: 100%;
+        flex-wrap: nowrap;
+    }
+
+    .school-roster-search input[type="search"] {
+        font-size: 16px;
+    }
+
+    .school-dashboard .school-form {
+        grid-template-columns: 1fr;
+    }
+
+    .school-dashboard .school-form input,
+    .school-dashboard .school-form select {
+        font-size: 16px;
+    }
+
+    .school-section-nav {
+        gap: 22px;
+    }
+
+    .school-dashboard .school-roster-table,
+    .school-roster-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .school-roster-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .school-roster-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px 12px;
+        padding: 16px 0;
+        border-top: 1px solid #e0e7ef;
+    }
+
+    .school-dashboard .school-roster-table td {
+        padding: 0;
+        border: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .school-roster-table td:nth-child(2),
+    .school-roster-table td:nth-child(4) {
+        text-align: right;
+        align-self: end;
+    }
+
+    .school-roster-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: #66748a;
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .school-roster-table .school-inline {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .school-dashboard .school-row-edit summary {
+        font-size: 12px;
+    }
+
+    .school-dashboard .school-account-editor {
+        padding: 16px;
+    }
+}

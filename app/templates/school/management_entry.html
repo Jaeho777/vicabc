@@ -1,0 +1,9 @@
+{% if school_enabled and school_management %}
+<section class="account-management-entry" aria-label="관리 페이지 바로가기">
+    <div>
+        <h2>{{ school_management.label }}</h2>
+        <p>{{ school_management.description }}</p>
+    </div>
+    <a href="{{ school_management.url }}" class="account-management-button">{{ school_management.label }} 페이지 <span aria-hidden="true">→</span></a>
+</section>
+{% endif %}

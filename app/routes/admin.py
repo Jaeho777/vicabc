@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, request
+from flask import Blueprint, render_template, flash, redirect, url_for, request, abort
 from flask_login import login_required, current_user
 from functools import wraps
 from datetime import datetime
@@ -9,9 +9,18 @@ from app.models.level import Level
 from app.models.vocabulary import Vocabulary
 from app.models.user_progress import UserProgress
 from app.models.certification import Certification
+from sqlalchemy import func
 
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
+
+
+@admin_bp.after_request
+def private_admin_response(response):
+    response.headers['Cache-Control'] = 'private, no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.vary.add('Cookie')
+    return response
 
 
 def admin_required(f):
@@ -53,27 +62,50 @@ def admin():
 @admin_required
 def user_management():
     # A 레벨은 모든 사용자, B 레벨은 자신의 교회와 다른 교회 요약, C 레벨은 자신의 교회만
-    users = []
+    users_query = User.query.filter(False)
     if current_user.admin_type == 'A':  # 시스템 전체 관리자
-        users = User.query.all()
+        users_query = User.query
     elif current_user.admin_type == 'B':  # 교회 전체 관리자
         # 다른 교회 정보도 보이지만 자세한 정보는 제한
-        users = User.query.filter_by(church=current_user.church).all()
+        users_query = User.query.filter_by(church=current_user.church)
     elif current_user.admin_type == 'C':  # 교회 과목 담당자
         # 자신의 교회 사용자만 표시
-        users = User.query.filter_by(church=current_user.church).all()
+        users_query = User.query.filter_by(church=current_user.church)
+    account_query = request.args.get('q', '').strip()[:80]
+    if account_query:
+        users_query = users_query.filter(
+            func.lower(User.username).contains(account_query.lower(), autoescape=True)
+        )
+    users = users_query.order_by(User.id).all()
+    from app.models.school import Membership
+    school_memberships = {
+        member.user_id: member
+        for member in Membership.query.filter(
+            Membership.user_id.in_([user.id for user in users])
+        ).all()
+    }
     
-    return render_template('admin/user_management.html', users=users)
+    from app.services.school_security import csrf_token
+    return render_template(
+        'admin/user_management.html', users=users, account_query=account_query,
+        school_memberships=school_memberships, admin_csrf_token=csrf_token(),
+    )
 
 
 
 # 관리자 권한 변경 (A 레벨만 가능)
-@admin_bp.route('/change_admin/<int:user_id>/<admin_type>')
+@admin_bp.route('/change_admin/<int:user_id>/<admin_type>', methods=['POST'])
 @login_required
 @admin_required
 @admin_level_required('A')
 def change_admin(user_id, admin_type):
+    from app.services.school_security import enabled, membership, system_admin, validate_csrf
+    validate_csrf()
     user = User.query.get_or_404(user_id)
+    if enabled() and (admin_type == 'A' or system_admin(user) or membership(user)):
+        # Do not create a second global admin, remove the only one, or bypass
+        # organization-scoped roles through the legacy A/B/C permissions UI.
+        abort(400, '전체 관리자는 한 계정을 유지합니다. 교회 관리자·교사·학생은 학생 관리 메뉴에서 지정해주세요.')
     if admin_type in ['A', 'B', 'C', 'none']:
         if admin_type == 'none':
             user.is_admin = False

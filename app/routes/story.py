@@ -14,12 +14,21 @@ from difflib import SequenceMatcher
 
 from app.models.story_progress import StoryProgress
 from app.models.story_certification import StoryCertification
+from app.services.bible_images import chapter_cover, story_pictures, story_visuals
 
 story_bp = Blueprint('story', __name__, url_prefix='/story')
 ELEMENTARY_CATEGORY = '초등'
 ELEMENTARY_GRADES = list(range(1, 7))
 STORY_SEMESTERS = (1, 2)
 CHAPTERS_PER_SEMESTER = 2
+VISIBLE_CHAPTER_COUNTS = {
+    1: 10,
+    2: 12,
+    3: 12,
+    4: 12,
+    5: 12,
+    6: 13,
+}
 
 
 def _normalize_score(value):
@@ -36,6 +45,18 @@ def _parse_positive_int(value):
     except (TypeError, ValueError):
         return None
     return parsed if parsed > 0 else None
+
+
+def _chapter_image_path(grade, chapter_order):
+    """Chapter cards use the first illustration from the supplied PPTX."""
+    return chapter_cover(grade, chapter_order)
+
+
+def _chapter_image_paths(chapters):
+    return {
+        chapter.id: _chapter_image_path(chapter.grade, chapter.order)
+        for chapter in chapters
+    }
 
 
 def _get_json_payload():
@@ -141,6 +162,10 @@ def _get_semester_chapters(grade, semester):
 
 
 def _get_visible_grade_chapters(grade):
+    visible_chapter_count = VISIBLE_CHAPTER_COUNTS.get(grade)
+    if visible_chapter_count:
+        return _get_grade_chapters(grade)[:visible_chapter_count]
+
     visible_chapters = []
     seen_chapter_ids = set()
 
@@ -328,6 +353,7 @@ def grade_chapters(grade):
         grade=grade,
         semester=None,
         chapters=chapters,
+        chapter_image_paths=_chapter_image_paths(chapters),
         chapter_progress=chapter_progress,
         latest_learning=_get_latest_story_learning(),
     )
@@ -344,6 +370,7 @@ def semester_chapters(grade, semester):
         grade=grade,
         semester=semester,
         chapters=chapters,
+        chapter_image_paths=_chapter_image_paths(chapters),
         chapter_progress=chapter_progress,
         latest_learning=_get_latest_story_learning(),
     )
@@ -392,6 +419,7 @@ def chapter_stories(chapter_id):
     
     return render_template('story/chapter_stories.html',
                           chapter=chapter,
+                          chapter_image_path=_chapter_image_path(chapter.grade, chapter.order),
                           stories=stories,
                           story_progress=story_progress,
                           total_stories=total_stories,
@@ -431,6 +459,8 @@ def chapter_practice(chapter_id, story_index=None):
     
     return render_template('story/practice_story.html',
                           chapter=chapter,
+                          story_image_paths=story_pictures(chapter.grade, chapter.order, story.order, story.english_text),
+                          story_visuals=story_visuals(chapter.grade, chapter.order, story.order, story.english_text),
                           story=story,
                           story_number=story_index,
                           total_stories=total_stories,
@@ -529,11 +559,13 @@ def evaluate_exam_writing():
 @story_bp.route('/save_progress', methods=['POST'])
 @login_required
 def save_progress():
+    from app.services.school_activity import record_story, score_fields
     data = _get_json_payload()
     story_id = _parse_positive_int(data.get('story_id'))
-    speaking_score = _normalize_score(data.get('speaking_score', 0))
-    english_writing_score = _normalize_score(data.get('english_writing_score', 0))
-    korean_writing_score = _normalize_score(data.get('korean_writing_score', 0))
+    try:
+        speaking_score, english_writing_score, korean_writing_score = score_fields(data)
+    except ValueError as error:
+        return jsonify({'success': False, 'error': str(error)}), 400
 
     if not story_id:
         return jsonify({'success': False, 'error': '학습 정보가 올바르지 않습니다.'}), 400
@@ -578,13 +610,13 @@ def save_progress():
         )
         db.session.add(progress)
     
-    db.session.commit()
-    
-    return jsonify({
-        'success': True,
-        'status': progress.status,
-        'total_score': total_score
-    })
+    record_story(current_user.id, story, total_score, progress.status == 2)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': '결과를 저장하지 못했습니다. 다시 시도해주세요.'}), 409
+    return jsonify({'success': True, 'status': progress.status, 'total_score': total_score})
 
 # === 인증시험 관련 라우트들 ===
 

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "chapter_titles": {
+    "4:1": {
+      "from": "God’s Warning to Sodom and Gomorrah",
+      "to": "Ruth’s Love Story",
+      "first_text_sha256": "799bc0a49824b5cdddfbdf0884d24c88bc8932da5dd2f723dd3e9deed3122a4c"
+    }
+  },
+  "illustrations": [
+    {
+      "sentences": {
+        "3:9:7": "bc997a846fe8407b99db137292afe49fe0e6ce16681f2112a58a15a09640c8dd",
+        "3:9:8": "29fae89fe3b3c799102ba1443080d45d7e51da49346d6afaa5d29255744055ee"
+      },
+      "expected_slide": 28,
+      "source_grade": 3,
+      "source_slide": 27,
+      "source_images_sha256": ["ec7a1b7b1a6d4716c444282bd9754d515a2be0893bb303af3f3c35ce8bb10340"],
+      "reason": "두려워하는 정탐꾼들의 말을 듣고 울며 이집트로 돌아가려는 본문이다. 원본 28번 슬라이드의 여리고성 행진 대신 같은 과의 정탐꾼 장면을 사용한다."
+    },
+    {
+      "sentences": {
+        "3:9:9": "ff329616206d8e9bff599f06e3f4cd9ab05fdb32782583a2cf872ba3c6b16c2e",
+        "3:9:10": "f35dd9d2bc692a5fc53bd8da898b7d90b2db7d8aef459c4cfa1849ed4755b75a",
+        "3:9:11": "f0c028e395ea8c578befd3df0e4afece70620be070be76b8e469fe9497af1cdf"
+      },
+      "expected_slide": 28,
+      "source_grade": 1,
+      "source_slide": 19,
+      "source_images_sha256": ["cc6c4c6d2b413a6871d2c6c19bb3da86f15d2589835f8876de64862175a1e778"],
+      "reason": "광야에서 40년을 보내고 다음 세대가 약속의 땅에 들어가는 본문이다. 기존 1학년 8과의 광야생활 단락 그림을 재사용한다. 문장별 새 사건을 그린 그림은 아니다."
+    }
+  ]
+}

@@ -1,6 +1,17 @@
 from datetime import datetime
 
-from flask import abort, current_app, flash, jsonify, make_response, redirect, render_template, request, send_file, url_for
+from flask import (
+    abort,
+    current_app,
+    flash,
+    jsonify,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    url_for,
+)
 from flask_login import current_user, login_required
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -16,21 +27,47 @@ from app.services.notice_attachments import (
     save_notice,
 )
 from app.services.notice_forms import notice_csrf_token, validate_notice_csrf_token
-from app.services.notice_preview import prepare_preview, preview_page_path, preview_status
+from app.services.notice_preview import (
+    prepare_preview,
+    preview_page_path,
+    preview_status,
+)
 
 
 @main_bp.route("/")
 @login_required
 def index():
-    notices = Notice.query.order_by(Notice.published_at.desc(), Notice.id.desc()).limit(5).all()
+    notices = (
+        Notice.query.order_by(Notice.published_at.desc(), Notice.id.desc())
+        .limit(5)
+        .all()
+    )
     rankings = get_weekly_rankings(limit=5)
-    return render_template("index.html", notices=notices, rankings=rankings)
+    from app.services.school_security import enabled
+    from app.services.school_activity import selected_grade, selected_village_grade, summary
+
+    response = make_response(
+        render_template(
+            "index.html",
+            notices=notices,
+            rankings=rankings,
+            activity=summary(
+                current_user._get_current_object(), grade=selected_grade(),
+                village_grade=selected_village_grade(),
+            ) if enabled() else None,
+        )
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.vary.add("Cookie")
+    return response
 
 
 @main_bp.route("/notices", strict_slashes=False)
 @login_required
 def notices():
-    notice_list = Notice.query.order_by(Notice.published_at.desc(), Notice.id.desc()).all()
+    notice_list = Notice.query.order_by(
+        Notice.published_at.desc(), Notice.id.desc()
+    ).all()
     return render_template("notices/index.html", notices=notice_list)
 
 
@@ -38,7 +75,9 @@ def notices():
 @login_required
 def notice_detail(notice_id):
     notice = Notice.query.get_or_404(notice_id)
-    return render_template("notices/detail.html", notice=notice, csrf_token=notice_csrf_token())
+    return render_template(
+        "notices/detail.html", notice=notice, csrf_token=notice_csrf_token()
+    )
 
 
 @main_bp.route("/notices/<int:notice_id>/attachment")
@@ -67,7 +106,10 @@ def notice_attachment(notice_id):
 
 def _notice_with_attachment(notice_id):
     notice = Notice.query.get_or_404(notice_id)
-    if not notice.attachment or not attachment_path(notice.attachment.storage_name).is_file():
+    if (
+        not notice.attachment
+        or not attachment_path(notice.attachment.storage_name).is_file()
+    ):
         abort(404)
     return notice
 
@@ -83,9 +125,13 @@ def _private_preview_response(response):
 @login_required
 def notice_preview_viewer(notice_id):
     notice = _notice_with_attachment(notice_id)
-    response = make_response(render_template(
-        "notices/preview.html", notice=notice, csrf_token=notice_csrf_token(),
-    ))
+    response = make_response(
+        render_template(
+            "notices/preview.html",
+            notice=notice,
+            csrf_token=notice_csrf_token(),
+        )
+    )
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Content-Security-Policy"] = (
         "default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -112,7 +158,11 @@ def notice_preview_prepare(notice_id):
     result = prepare_preview(notice.attachment)
     response = jsonify(result)
     response.status_code = {
-        "ready": 200, "pending": 202, "busy": 202, "unavailable": 503, "error": 422,
+        "ready": 200,
+        "pending": 202,
+        "busy": 202,
+        "unavailable": 503,
+        "error": 422,
     }.get(result["state"], 500)
     if result.get("retry_after"):
         response.headers["Retry-After"] = str(result["retry_after"])
@@ -127,7 +177,9 @@ def notice_preview_page(notice_id, page):
         path = preview_page_path(notice.attachment, page)
     except (ValueError, FileNotFoundError):
         abort(404)
-    response = send_file(path, mimetype="image/png", conditional=False, etag=False, max_age=0)
+    response = send_file(
+        path, mimetype="image/png", conditional=False, etag=False, max_age=0
+    )
     return _private_preview_response(response)
 
 
@@ -173,18 +225,23 @@ def _require_notice_admin():
 
 
 def _render_notice_form(notice=None, error=None, status=200):
-    return render_template(
-        "notices/form.html",
-        notice=notice,
-        csrf_token=notice_csrf_token(),
-        form_error=error,
-        form_values=request.form if request.method == "POST" else None,
-    ), status
+    return (
+        render_template(
+            "notices/form.html",
+            notice=notice,
+            csrf_token=notice_csrf_token(),
+            form_error=error,
+            form_values=request.form if request.method == "POST" else None,
+        ),
+        status,
+    )
 
 
 def _handle_notice_save(notice=None):
     try:
-        request.max_content_length = current_app.config["NOTICE_MAX_ATTACHMENT_BYTES"] + 1024 * 1024
+        request.max_content_length = (
+            current_app.config["NOTICE_MAX_ATTACHMENT_BYTES"] + 1024 * 1024
+        )
         validate_notice_csrf_token()
         updated = _notice_from_form()
         is_new = notice is None
@@ -194,9 +251,13 @@ def _handle_notice_save(notice=None):
             notice.title = updated.title
             notice.body = updated.body
             notice.published_at = updated.published_at
-        uploads = [file for file in request.files.getlist("attachment") if file.filename]
+        uploads = [
+            file for file in request.files.getlist("attachment") if file.filename
+        ]
         if len(uploads) > 1:
-            raise AttachmentValidationError("공지마다 첨부파일은 하나만 올릴 수 있습니다.")
+            raise AttachmentValidationError(
+                "공지마다 첨부파일은 하나만 올릴 수 있습니다."
+            )
         save_notice(
             notice,
             upload=uploads[0] if uploads else None,
@@ -204,7 +265,9 @@ def _handle_notice_save(notice=None):
         )
     except AttachmentValidationError as error:
         db.session.rollback()
-        return _render_notice_form(None if is_new else notice, str(error), error.status_code)
+        return _render_notice_form(
+            None if is_new else notice, str(error), error.status_code
+        )
     except RequestEntityTooLarge:
         # The oversized request body must not be parsed again by the error template.
         return "첨부파일은 20MB 이하로 올려주세요. 뒤로 가서 다시 선택해주세요.", 413

@@ -1,0 +1,48 @@
+<div class="school-roster-toolbar">
+    <h2 class="school-organizations-title">
+        교회 <span>{{ organizations|length }}곳</span>
+    </h2>
+    <a class="school-button"
+       href="{{ url_for('school.dashboard', tab='organizations', setup=1) }}#organization-editor">교회 추가</a>
+</div>
+<form class="school-church-search" method="get" action="{{ url_for('school.dashboard') }}" role="search" aria-label="교회 검색">
+    <input type="hidden" name="tab" value="organizations">
+    <label for="church-query">교회 검색</label>
+    <div class="school-church-search-controls">
+        <input type="search" id="church-query" name="church_q" value="{{ church_query }}" maxlength="100" placeholder="교회 이름·총관리자 이름·아이디">
+        <button class="school-button" type="submit">검색</button>
+        {% if church_query %}<a class="school-button secondary" href="{{ url_for('school.dashboard', tab='organizations') }}">전체 보기</a>{% endif %}
+    </div>
+    {% if church_query %}<p role="status">검색 결과 {{ organization_cards|length }}곳 / 전체 {{ organizations|length }}곳</p>{% endif %}
+</form>
+{% if setup %}
+    {% include 'school/organization_form.html' %}
+{% endif %}
+<div class="school-organization-grid">
+    {% for card in organization_cards %}
+        <section class="school-panel school-organization-card">
+            <span class="school-note">{{ '개인 교사' if card.organization.kind == 'individual' else '교회·단체' }}</span>
+            <h3>{{ card.organization.name }}</h3>
+            <p>
+                {{ school_role_labels.master }} <b>{{ card.owner.full_name if card.owner else '미지정 · 전체관리자 관리' }}</b>
+                {% if card.owner %}<span class="school-owner-id">{{ card.owner.username }}</span>{% endif %}
+            </p>
+            <div class="school-organization-counts">
+                <span>교사 <b>{{ card.teachers }}</b>명</span><span>학생 <b>{{ card.students }}</b> / {{ card.organization.student_limit }}명</span>
+            </div>
+            <a class="school-button secondary"
+               href="{{ url_for('school.dashboard', organization_id=card.organization.id, tab='students') }}">현황보기</a>
+        </section>
+    {% else %}
+        <section class="school-panel school-empty">
+            {% if church_query %}
+                <h2>검색 결과가 없습니다</h2>
+                <p>다른 교회 이름으로 검색하거나 전체 보기를 눌러주세요.</p>
+            {% else %}
+                <h2>등록된 교회가 없습니다</h2>
+                <p>교회를 추가하고 기존 가입자 한 명을 교회 관리자로 지정하세요.</p>
+            {% endif %}
+        </section>
+    {% endfor %}
+</div>
+{% include 'school/admin_tools.html' %}

@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unicodedata
 from contextlib import contextmanager
@@ -16,6 +17,11 @@ SYNC_LOCK_PATH = Path(tempfile.gettempdir()) / 'vicabc-vocabulary-sync.lock'
 
 def normalize_word(value):
     return unicodedata.normalize('NFKC', str(value or '')).strip().casefold()
+
+
+def village_number(level_name):
+    match = re.fullmatch(r'Village\s+(\d+)\s+.+', str(level_name or '').strip())
+    return int(match.group(1)) if match else None
 
 
 def load_vocabulary_catalog():
@@ -52,14 +58,20 @@ def sync_packaged_vocabulary():
     """Add or update the packaged Village VOCA catalog without touching legacy levels."""
     with vocabulary_sync_lock():
         catalog = load_vocabulary_catalog()
-        levels_by_name = {
-            level.name: level
-            for level in Level.query.filter_by(category=MANAGED_LEVEL_CATEGORY).all()
+        managed_levels = Level.query.filter_by(category=MANAGED_LEVEL_CATEGORY).all()
+        levels_by_name = {level.name: level for level in managed_levels}
+        levels_by_number = {
+            number: level
+            for level in managed_levels
+            if (number := village_number(level.name)) is not None
         }
 
         added_levels = 0
         for level_data in catalog['levels']:
-            level = levels_by_name.get(level_data['name'])
+            level = (
+                levels_by_number.get(level_data['number'])
+                or levels_by_name.get(level_data['name'])
+            )
             description = f"{level_data['english_name']} · 최종 VOCA DB"
             if level is None:
                 level = Level(
@@ -70,11 +82,17 @@ def sync_packaged_vocabulary():
                 db.session.add(level)
                 db.session.flush()
                 levels_by_name[level.name] = level
+                levels_by_number[level_data['number']] = level
                 added_levels += 1
-            elif level.description != description:
-                level.description = description
+            else:
+                if level.name != level_data['name']:
+                    levels_by_name.pop(level.name, None)
+                    level.name = level_data['name']
+                    levels_by_name[level.name] = level
+                if level.description != description:
+                    level.description = description
 
-        managed_level_ids = [level.id for level in levels_by_name.values()]
+        managed_level_ids = [level.id for level in levels_by_number.values()]
         existing_words = (
             Vocabulary.query
             .filter(Vocabulary.level_id.in_(managed_level_ids))

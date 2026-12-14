@@ -9,6 +9,12 @@
            <h4 class="m-0">사용자 관리</h4>
         </div>
         <div class="card-body">
+            <form method="get" action="{{ url_for('admin.user_management') }}" class="d-flex flex-wrap align-items-end gap-2 mb-2" role="search" aria-label="아이디 검색">
+                <div><label for="admin-account-query" class="form-label">아이디 검색</label><input class="form-control" id="admin-account-query" name="q" type="search" maxlength="80" value="{{ account_query }}" placeholder="가입 아이디 입력"></div>
+                <button class="btn btn-primary" type="submit">검색</button>
+                {% if account_query %}<a class="btn btn-outline-secondary" href="{{ url_for('admin.user_management') }}">전체 보기</a>{% endif %}
+            </form>
+            <p class="small text-secondary">비밀번호는 조회하거나 표시하지 않습니다. 검색 결과 {{ users|length }}명</p>
             <div class="table-responsive">
                 <table class="table table-hover table-bordered">
                     <thead class="table-primary">
@@ -22,7 +28,7 @@
                             <th>연락처</th>
                             <th>소속교회</th>
                             <th>가입일</th>
-                            <th>관리자</th>
+                            <th>권한·교사 구분</th>
                             <th>관리</th>
                         </tr>
                     </thead>
@@ -38,32 +44,37 @@
                             <td>{{ user.phone }}</td>
                             <td>{{ user.church }}</td>
                             <td>{{ user.registered_date.strftime('%Y-%m-%d') }}</td>
-                            <td>
-                                {% if user.is_admin %}
-                                    {% if user.admin_type == 'A' %}
-                                        <span class="badge bg-danger">최종관리자</span>
-                                    {% elif user.admin_type == 'B' %}
-                                        <span class="badge bg-warning">교회관리자</span>
-                                    {% elif user.admin_type == 'C' %}
-                                        <span class="badge bg-info">학생관리자</span>
-                                    {% endif %}
+                            <td data-account-role>
+                                {% set member = school_memberships.get(user.id) %}
+                                {% if user.is_admin and user.admin_type == 'A' %}
+                                    <span class="badge bg-danger">전체관리자</span>
+                                {% elif member and member.active %}
+                                    <span class="badge bg-primary">{{ school_role_labels.get(member.role, '일반 회원') }}</span>
+                                {% elif member %}
+                                    <span class="badge bg-secondary">사용 중지</span>
+                                {% elif user.is_admin %}
+                                    <span class="badge bg-warning">기존 관리자({{ user.admin_type }})</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">일반</span>
+                                    <span class="badge bg-secondary">일반 회원</span>
                                 {% endif %}
                             </td>
+                            {# Passwords/hashes are intentionally absent from lookup results. #}
                             <td>
                                 {% if current_user.admin_type == 'A' %}
+                                {% if school_enabled %}
+                                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('school.dashboard') }}">교회·학생 관리</a>
+                                {% else %}
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" id="dropdownMenuButton{{ user.id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                         권한 변경
                                     </button>
                                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton{{ user.id }}">
-                                        <li><a class="dropdown-item" href="{{ url_for('admin.change_admin', user_id=user.id, admin_type='A') }}">최종관리자</a></li>
-                                        <li><a class="dropdown-item" href="{{ url_for('admin.change_admin', user_id=user.id, admin_type='B') }}">교회관리자</a></li>
-                                        <li><a class="dropdown-item" href="{{ url_for('admin.change_admin', user_id=user.id, admin_type='C') }}">학생관리자</a></li>
-                                        <li><a class="dropdown-item" href="{{ url_for('admin.change_admin', user_id=user.id, admin_type='none') }}">일반</a></li>
+                                        {% for code, label in [('A','최종관리자'),('B','교회관리자'),('C','학생관리자'),('none','일반')] %}
+                                        <li><form method="post" action="{{ url_for('admin.change_admin', user_id=user.id, admin_type=code) }}"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}"><button type="submit" class="dropdown-item">{{ label }}</button></form></li>
+                                        {% endfor %}
                                     </ul>
                                 </div>
+                                {% endif %}
                                 {% endif %}
                             </td>
                         </tr>

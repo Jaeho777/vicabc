@@ -1,0 +1,63 @@
+<section class="school-panel school-organization-editor"
+         id="organization-editor">
+    <div class="school-panel-head">
+        <h2>교회 추가</h2>
+        <a class="school-text-link"
+           href="{{ url_for('school.dashboard', tab='organizations') }}">취소</a>
+    </div>
+    <p class="school-note">가입 아이디로 총관리교사를 지정하거나, 미지정으로 교회부터 등록할 수 있습니다. 미지정 교회는 전체관리자만 관리합니다.</p>
+    {# Independent GET search; form= avoids invalid nested forms. #}
+    <form id="church-owner-search" method="get" action="{{ url_for('school.dashboard') }}">
+        <input type="hidden" name="tab" value="organizations">
+        <input type="hidden" name="setup" value="1">
+        <input type="hidden" name="draft_name" value="{{ form_values.get('name', '') }}">
+        <input type="hidden" name="draft_plan" value="{{ form_values.get('plan', '') }}">
+    </form>
+    <form method="post"
+          action="{{ url_for("school.organization_create") }}"
+          class="school-form" id="church-registration">
+        {{ context_fields() }}
+        <input type="hidden" name="kind" value="group">
+        <label>
+            교회 이름
+            <input name="name"
+                   required
+                   maxlength="100"
+                   value="{{ form_values.get('name', '') }}">
+        </label>
+        <fieldset class="school-owner-picker">
+            <legend>교회 총관리자 · {{ school_role_labels.master }}</legend>
+            <div class="school-inline">
+                <label class="visually-hidden" for="church-owner-query">총관리자 아이디 검색</label>
+                <input id="church-owner-query" name="owner_q" type="search" minlength="3" maxlength="80"
+                       form="church-owner-search" value="{{ owner_query }}" placeholder="총관리자 아이디 3자 이상" required>
+                <button type="submit" form="church-owner-search" class="school-button secondary">검색</button>
+            </div>
+            <label class="visually-hidden" for="church-owner-selection">교회 총관리자 선택</label>
+            <select id="church-owner-selection" name="master_username">
+                <option value="">미지정 · 전체관리자만 관리</option>
+                {% for candidate in owner_candidates %}
+                    <option value="{{ candidate.username }}"
+                            {% if form_values.get('master_username') == candidate.username %}selected{% endif %}>
+                        {{ candidate.full_name }} ({{ candidate.username }})
+                    </option>
+                {% endfor %}
+            </select>
+            {% if owner_query and not owner_candidates %}<p class="school-note">선택 가능한 가입 아이디가 없습니다.</p>{% endif %}
+        </fieldset>
+        <label>
+            등록 인원
+            <select name="plan">
+                {% for code, limits in plans.items() %}
+                    <option value="{{ code }}"
+                            {% if form_values.get('plan') == code %}selected{% endif %}>
+                        교사 {{ limits[0] }}명 · 학생 {{ limits[1] }}명
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="school-form-actions">
+            <button class="school-button">교회 등록</button>
+        </div>
+    </form>
+</section>

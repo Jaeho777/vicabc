@@ -28,6 +28,7 @@
                         {% endwith %}
                         
                         <form method="POST" action="{{ url_for('auth.login') }}">
+                            <input type="hidden" name="csrf_token" value="{{ auth_csrf_token() }}">
                             <div class="mb-3">
                                 <label for="username" class="form-label">아이디 </label>
                                 <input type="text" class="form-control" id="username" name="username" required>
@@ -43,6 +44,7 @@
                         
                         <div class="mt-3 text-center">
                             <p>계정이 없으신가요? <a href="{{ url_for('auth.register') }}">회원가입</a></p>
+                            {% if school_enabled %}<p><a href="{{ url_for('school.teacher_apply') }}">개인 교사 · 단체 가입 신청</a></p>{% endif %}
                             <p><a href="{{ url_for('auth.forgot_password') }}">비밀번호를 잊으셨나요?</a></p>
                         </div>
 

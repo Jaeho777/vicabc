@@ -1,0 +1,18 @@
+# Run with the same explicit MySQL URI as the web service. No startup seeding.
+[Unit]
+Description=VICABC March school-year promotion catch-up
+After=network.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/voca_app
+EnvironmentFile=/etc/vicabc/school-1030.env
+Environment=VICABC_MAINTENANCE_ONLY=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/var/www/voca_app/venv/bin/python -m flask --app wsgi promote-students
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

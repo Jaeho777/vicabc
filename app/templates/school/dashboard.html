@@ -1,0 +1,218 @@
+{% extends 'school/layout.html' %}
+{% from 'school/dashboard_forms.html' import context_fields with context %}
+{% block school_title %}{{ school_page_title }}{% endblock %}
+{% block school_page_class %}school-dashboard{% endblock %}
+{% block school_extra_head %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/school-dashboard.css') }}?v=20261207-status-icon">
+{% endblock %}
+{% block school_header_actions %}
+    {% if school_role == 'admin' %}<a class="school-button secondary" href="{{ url_for('admin.user_management') }}">회원 아이디 검색</a>{% endif %}
+    <a class="school-button secondary" href="{{ url_for("main.notices") }}">수업자료·PPT 보기</a>
+{% endblock %}
+{% block school_navigation %}
+    {% if school_role == 'admin' and organizations and tab != 'organizations' %}
+        <form method="get" class="school-org-picker school-inline">
+            <label for="school-organization">소속</label>
+            <select id="school-organization" name="organization_id">
+                {% for entry in organizations %}
+                    <option value="{{ entry.id }}"
+                            {% if org and org.id == entry.id %}selected{% endif %}>{{ entry.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="hidden" name="tab" value="{{ tab }}">
+            <button class="school-button secondary">선택</button>
+        </form>
+    {% endif %}
+    {% if school_role != 'teacher' %}
+        <nav class="school-section-nav" aria-label="학생 관리 메뉴">
+            {% if school_role == 'admin' %}
+                <a href="{{ url_for('school.dashboard', tab='organizations') }}"
+                   {% if tab == 'organizations' %}aria-current="page"{% endif %}>교회</a>
+            {% endif %}
+            {% for key, label in [('teachers', '교사'), ('students', '학생')] %}
+                <a href="{{ url_for('school.dashboard', organization_id=org.id if org else none, tab=key) }}"
+                   {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+{% endblock %}
+{% block school_content %}
+    {% if tab == 'organizations' %}
+        {% include 'school/organizations.html' %}
+    {% elif not org %}
+        <section class="school-panel school-empty">
+            <h2>소속을 먼저 추가해주세요</h2>
+            <p>교회·학교별로 학생과 교사를 관리할 수 있습니다.</p>
+            {% if school_role == 'admin' %}
+                <a class="school-button"
+                   href="{{ url_for('school.dashboard', tab='organizations', setup=1) }}">교회 추가</a>
+            {% endif %}
+        </section>
+    {% else %}
+        {% set is_students = tab == 'students' %}
+        {% set label = '학생' if is_students else '교사' %}
+        {% set entries = roster_entries %}
+        <section class="school-panel school-roster" aria-labelledby="roster-title">
+            <div class="school-roster-toolbar">
+                <div>
+                    <h2 id="roster-title">
+                        {{ '담당 학생' if school_role == 'teacher' else label }} <span>{{ entries|length }}명</span>
+                    </h2>
+                    <p class="school-note school-capacity">
+                        {% if school_role == 'teacher' %}
+                            담당 학생 한도 {{ school_member.student_limit }}명
+                        {% elif is_students %}
+                            등록 한도 {{ counts.student_limit }}명
+                        {% else %}
+                            총관리자 교사 포함 · 일반교사 등록 한도 {{ counts.teacher_limit }}명
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="school-toolbar-actions">
+                    <a class="school-button"
+                       href="{{ url_for('school.dashboard', organization_id=org.id, tab=tab, form='new') }}#account-editor">{{ label }} 등록</a>
+                </div>
+            </div>
+            <form class="school-roster-search" method="get" action="{{ url_for('school.dashboard') }}" role="search" aria-label="{{ label }} 검색">
+                <input type="hidden" name="tab" value="{{ tab }}">
+                <input type="hidden" name="organization_id" value="{{ org.id }}">
+                <label for="school-roster-query">{{ label }} 검색</label>
+                <div class="school-roster-search-controls">
+                    <input id="school-roster-query" type="search" name="member_q" value="{{ roster_query }}" maxlength="100" placeholder="이름·아이디·{{ '학년' if is_students else '교사 구분' }}">
+                    <button class="school-button secondary" type="submit">검색</button>
+                    {% if roster_query %}<a class="school-button secondary" href="{{ url_for('school.dashboard', organization_id=org.id, tab=tab) }}">전체 보기</a>{% endif %}
+                </div>
+                <p class="school-note" role="status">{{ '검색 결과 ' ~ entries|length ~ '명 / 전체 ' ~ roster_total ~ '명' if roster_query else '전체 ' ~ roster_total ~ '명' }}</p>
+            </form>
+            {% if editor %}
+                {% include 'school/dashboard_account.html' %}
+            {% endif %}
+            {% if entries %}
+                <div class="school-table-wrap">
+                    <table id="school-roster-table" class="school-table school-roster-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">이름</th>
+                                <th scope="col">아이디</th>
+                                {% if not is_students %}<th scope="col">교사 구분</th>{% endif %}
+                                <th scope="col">{{ '담당 교사' if is_students else '담당 학생 / 한도' }}</th>
+                                {% if is_students %}<th scope="col">학습현황</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in entries %}
+                                <tr data-roster-row
+                                    data-search="{{ member.user.full_name }} {{ member.user.username }}">
+                                    <td class="school-person">
+                                        {{ member.user.full_name }}
+                                        {% if is_students %}<small>{{ grade_label(member.user) }}</small>{% endif %}
+                                        {% if is_students %}
+                                            <small>학생 {{ member.user.phone or '미등록' }}</small>
+                                            <small>학부모 {{ member.user.parent_phone or '미등록' }}</small>
+                                        {% endif %}
+                                        {% if not member.active %}<small>비활성</small>{% endif %}
+                                    </td>
+                                    <td class="school-username">{{ member.user.username }}</td>
+                                    {% if not is_students %}<td data-label="교사 구분">{{ school_role_labels[member.role] }}</td>{% endif %}
+                                    <td data-label="{{ '담당 교사' if is_students else '담당 학생 / 한도' }}">
+                                        {% if is_students %}
+                                            {% if school_role == 'teacher' %}
+                                                <span class="school-muted">{{ current_user.full_name }}</span>
+                                            {% else %}
+                                                <details class="school-row-edit"
+                                                         {% if form_values.get('student_id') == member.user_id|string %}open{% endif %}>
+                                                    <summary>
+                                                        {{ teacher_names.get(member.teacher_id, '미배정') }} <span>변경</span>
+                                                    </summary>
+                                                    <form method="post"
+                                                          action="{{ url_for("school.student_assign") }}"
+                                                          class="school-inline">
+                                                        {{ context_fields() }}
+                                                        <input type="hidden" name="student_id" value="{{ member.user_id }}">
+                                                        <select name="teacher_id" aria-label="{{ member.user.full_name }} 담당 교사">
+                                                            <option value="">미배정</option>
+                                                            {% for teacher in teachers if teacher.active %}
+                                                                <option value="{{ teacher.user_id }}"
+                                                                        {% if member.teacher_id == teacher.user_id %}selected{% endif %}>
+                                                                    {{ teacher.user.full_name }} ({{ school_role_labels[teacher.role] }})
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <button class="school-button secondary">저장</button>
+                                                    </form>
+                                                </details>
+                                            {% endif %}
+                                        {% else %}
+                                            <details class="school-row-edit"
+                                                     {% if form_values.get('teacher_id') == member.user_id|string %}open{% endif %}>
+                                                <summary>
+                                                    {{ teacher_counts[member.user_id] }} / {{ member.student_limit }}명 <span>한도 변경</span>
+                                                </summary>
+                                                <form method="post"
+                                                      action="{{ url_for("school.teacher_limit") }}"
+                                                      class="school-inline">
+                                                    {{ context_fields() }}
+                                                    <input type="hidden" name="teacher_id" value="{{ member.user_id }}">
+                                                    <input type="number"
+                                                           name="limit"
+                                                           min="0"
+                                                           max="{{ org.student_limit }}"
+                                                           value="{{ member.student_limit }}"
+                                                           aria-label="{{ member.user.full_name }} 학생 한도"
+                                                           required>
+                                                    <button class="school-button secondary">저장</button>
+                                                </form>
+                                            </details>
+                                        {% endif %}
+                                    </td>
+                                    {% if is_students %}
+                                        <td class="school-learning-brief" data-label="학습현황">
+                                          <div class="school-learning-action">
+                                            <div class="school-learning-summary">
+                                            <small class="school-roster-login">최근 접속 {{ student_logins.get(member.user_id) |korean_time }}</small>
+                                            {% set brief = student_briefs.get(member.user_id) %}
+                                            {% if brief and brief.report %}
+                                                <b>{{ brief.grade|string + '학년' if brief.grade else '전체 과정' }} 기준</b>
+                                                {% for area in brief.report.areas %}
+                                                    <span>{{ area.label }} · {{ area.learning_label }}
+                                                        {% if area.certification_label != '기록 없음' %}· 인증 {{ area.certification_label }}{% endif %}
+                                                    </span>
+                                                {% endfor %}
+                                            {% else %}
+                                                <span>등록된 학습 범위 없음</span>
+                                            {% endif %}
+                                            </div>
+                                            <a class="school-status-button"
+                                               href="{{ url_for('school.student_detail', user_id=member.user_id) }}"
+                                               aria-label="{{ member.user.full_name }} 학습현황 보기"
+                                               title="{{ member.user.full_name }} 학습현황 보기">
+                                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                    <path d="M4 4v16h16M9 16v-5m5 5V7m5 9v-3" />
+                                                </svg>
+                                            </a>
+                                          </div>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="school-list-empty">
+                    {% if roster_query %}
+                    <p>검색 결과가 없습니다.</p><span>다른 이름·아이디로 검색하거나 전체 보기를 눌러주세요.</span>
+                    {% else %}
+                    <p>{{ '담당 학생이 없습니다.' if school_role == 'teacher' else '등록된 ' ~ label ~ ('이' if is_students else '가') ~ ' 없습니다.' }}</p>
+                    <span>{{ label }} 등록에서 새 계정을 추가할 수 있습니다.</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/school-dashboard.js') }}?v=20261207-roster-search"
+            defer></script>
+{% endblock %}

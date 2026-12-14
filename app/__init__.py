@@ -4,10 +4,14 @@ from sqlalchemy import inspect, text
 from app.config import Config
 from app.extensions import db, migrate, login_manager
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     
     app.config.from_object(Config)
+    if test_config:
+        app.config.update(test_config)
+    if not app.config.get('TESTING') and (not app.secret_key or app.secret_key == 'change-me-in-production' or len(app.secret_key) < 32):
+        raise RuntimeError('SECRET_KEY 환경변수에 32자 이상의 무작위 비밀값을 설정해주세요. 기본 키로는 서비스를 실행하지 않습니다.')
     
     # 확장 모듈 초기화
     db.init_app(app)
@@ -39,6 +43,16 @@ def create_app():
 
     from app.routes.village import village_bp
     app.register_blueprint(village_bp)
+
+    from app.school_setup import register_school
+    register_school(app)
+
+    if (
+        app.config.get('TESTING')
+        or app.config.get('MAINTENANCE_ONLY')
+        or not app.config.get('BOOTSTRAP_ON_START', True)
+    ):
+        return app
 
     with app.app_context():
         from app.models.notice import Notice

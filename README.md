@@ -1,21 +1,80 @@
-# vicabc
+# VICABC · 영어 학습 플랫폼
 
-공지사항에 PPT/PPTX를 첨부하면 로그인한 학생이 웹에서 슬라이드를 넘겨볼 수 있습니다. 원본 다운로드도 유지하며 공지당 1개·최대 20MB입니다. 미리보기 서버에는 LibreOffice·Poppler가 필요합니다. [사용·배포·백업 안내](docs/NOTICE_ATTACHMENTS.md)를 확인하세요.
+[운영 사이트](https://www.vicabc.kr/) · [인수인계](docs/HANDOFF.md) · [서버·DB·배포·복구](docs/OPERATIONS.md) · [12/14 점검](docs/AUDIT_20261214.md) · [변경 기록](docs/INDEX.md)
 
-로그인 후 상단 **마이페이지**에서 본인 이름을 바꿀 수 있습니다. 관리자에게는 **공지 작성 · PPT 업로드** 진입 버튼을 표시합니다. [마이페이지·권한·유지보수 안내](docs/PROFILE_AND_NAVIGATION.md)를 확인하세요.
+현재 운영 제품은 **Python/Flask 기반 별도 웹 애플리케이션**이다. Moodle/PHP 프로젝트가 아니다. 같은 서버의 별도 Moodle 경로와 다른 사이트는 이 저장소의 관리 대상이 아니다.
 
-Flask based English learning platform for vocabulary, story, exam, and admin flows.
+## 구현 범위
 
-## Local setup
+- VOCA 단어 학습·인증, Village 회화 학습·과별 인증, English Bible Story 학습.
+- 학생 홈·마이페이지: 이름·학년·최근 접속·학년별 인증/학습 박스·이력·인쇄.
+- 전체관리자 → 총관리자 교사 → 일반교사 → 학생의 소속·배정 기반 관리·검색.
+- 학생 등록, 학생/학부모 연락처, 담당 교사 설정, 비밀번호 조회가 아닌 재설정.
+- 공지 PPT/PPTX 첨부와 로그인 사용자용 정적 슬라이드 미리보기.
+- 3월 1일 학년 진급, 기기 공통 VOCA MP3, 원본 PPT 기반 Bible 그림 매핑.
 
-1. Create and activate a virtual environment.
-2. Install dependencies with `pip install -r requirements.txt`.
-3. Copy `.env.example` to `.env` and set `SECRET_KEY` and `DATABASE_URL`.
-4. Initialize the database with `python init_db.py`.
-5. Run the app with `python run.py`.
+전체 영어 통합 성적·70% 수료, 법정 생활기록부, 공인 어학 인증은 구현 완료 범위가 아니다. [정확한 기준과 한계](docs/HANDOFF.md)를 확인한다.
 
-## Production
+## 운영 기술
 
-- App entrypoint: `wsgi:app`
-- Reverse proxy: Nginx
-- App server: Gunicorn
+| 구분 | 현재 운영 |
+| --- | --- |
+| 언어·웹 | Python 3.10.12, Flask 3.1.0, HTML/Jinja2, CSS, JavaScript |
+| 서버 | Ubuntu 22.04.5 LTS, Nginx 1.18 → Gunicorn 23.0.0 |
+| DB | MySQL 8.0.46 / `voca_app` / utf8mb4 / SQLAlchemy 2.0.39 / PyMySQL |
+| 음성 인식 | 서버 Whisper `small`, PyTorch, 시스템 FFmpeg |
+| VOCA 듣기 | 오프라인 생성 MP3. 기본 재생은 기기 TTS나 유료 API를 쓰지 않음 |
+| PPT 보기 | LibreOffice + Poppler, 비권한 격리 변환 작업 |
+| 운영 위치 | `/var/www/voca_app`, `voca_app.service`, 진입점 `wsgi:app` |
+
+이미 외부 서버에서 실행하므로 노트북을 닫아도 운영된다. Docker·Netlify·Supabase로 운영 중인 서비스가 아니다. **GitHub push는 서버 자동 배포가 아니다.**
+
+## 개발 시작
+
+VS Code에서 이 README와 `app/`, `tests/`가 있는 저장소 루트를 연다. 다른 컴퓨터의 가상환경을 복사하지 않는다. Python 3.10 또는 3.12를 권장한다.
+
+```sh
+git clone https://github.com/Jaeho777/vicabc.git
+cd vicabc
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-web.txt
+python scripts/preview_school.py
+```
+
+열기: **http://127.0.0.1:8097/__preview__/** → 역할 선택. 임시 SQLite·더미 사용자만 사용한다. 역할 전환은 로컬 전용 시연 실행기에만 존재한다. `0.0.0.0`으로 바꿔 공개하지 않는다. Bible 시연 문장은 더미이며 운영 DB 복제본이 아니다.
+
+웹 최소 설치만으로 실제 녹음 채점까지 되지는 않는다. 실제 음성 인식 개발에는 Python 3.10/Linux의 `requirements.txt`, FFmpeg, Whisper 모델이 추가로 필요하다. 공통 MP3·그림은 저장소에 포함한다.
+
+`.env.example`은 참고용이며 자동 로드되지 않는다. 실제 셸/systemd에서 환경변수를 주입한다. **운영에서 `init_db.py`를 실행하거나 운영 DB로 테스트하지 않는다.** 실데이터 복제는 승인된 비공개 백업을 별도 개발 DB에 복원한다.
+
+## 검사
+
+```sh
+python -B -m unittest discover -s tests
+node --test tests/test_speech_player.mjs
+python scripts/verify_media.py
+```
+
+GitHub Actions는 Python 3.10/3.12와 Node 22의 격리 검사만 실행하며 운영 서버에 연결하지 않는다. MySQL 전용 동시성 검사 2개는 기본 SQLite 검사에서 제외된다. 상세는 [운영 문서](docs/OPERATIONS.md)에 있다.
+
+## 수정 위치
+
+| 수정할 것 | 위치 |
+| --- | --- |
+| 홈·공통 메뉴 | `app/templates/index.html`, `base.html`, `app/routes/main.py` |
+| 관리·검색 | `app/routes/school.py`, `app/templates/school/`, `app/services/account_search.py` |
+| 소속·권한 | `app/models/school.py`, `school_accounts.py`, `school_security.py` |
+| 학년·학습 상태 | `grade_curriculum.py`, `student_grades.py`, `school_activity.py` |
+| Village 문항·평가 | `village_content*.py`, `village_assessment.py` |
+| VOCA 음성 | `app/static/js/speech-player.js`, `app/data/voca_audio.json` |
+| Bible 그림 | `app/services/bible_images.py`, `app/data/bible_story_*.json` |
+| 공지 뷰어 | `notice_attachments.py`, `notice_preview.py`, `scripts/render_notice_preview.py` |
+
+파일명만 있는 서비스는 `app/services/` 아래에 있다.
+
+## 별도 인계가 필요한 것
+
+GitHub에는 소스·테스트·완성 교육 미디어·문서만 올린다. **DB 덤프, 학생 개인정보, 운영 환경변수, 비밀번호, 공지 원본, 서버 키는 올리지 않는다.** 서버/도메인 권한과 비공개 백업은 별도 전달해야 한다.
+
+원본 교재의 사용·재배포 권한은 운영자가 확인해야 한다. 프로젝트 전체 라이선스는 확정되지 않았으며 이 문서로 새 권리를 부여하지 않는다. 음성 생성 도구 라이선스는 [third_party](docs/third_party/)에 있다.

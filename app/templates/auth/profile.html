@@ -4,6 +4,10 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}?v=20261016v1">
+{% if school_enabled %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/school.css') }}?v=20261102">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learning-map.css') }}?v=20261207-grade-picker">
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -12,11 +16,13 @@
         <div>
             <p class="profile-kicker">내 계정</p>
             <h1 id="profile-title">마이페이지</h1>
-            <p>내 정보를 확인하고 화면에 표시되는 이름을 변경하세요.</p>
+            <p>{% if school_enabled and school_management %}내 정보와 관리 메뉴를 확인하세요.{% elif school_enabled %}내 학습 진행도를 한눈에 확인하세요.{% else %}내 정보를 확인하고 화면에 표시되는 이름을 변경하세요.{% endif %}</p>
         </div>
         <a class="profile-home-link" href="{{ url_for('main.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> 홈으로</a>
     </header>
 
+    {% include 'school/management_entry.html' %}
+    {% if school_enabled %}{% include 'school/profile_section.html' %}{% endif %}
     <div class="profile-grid">
         <section class="profile-panel" aria-labelledby="profile-info-title">
             <div class="profile-panel-heading">
@@ -26,8 +32,13 @@
             <dl class="profile-details">
                 <div><dt>로그인 아이디</dt><dd>{{ current_user.username }}</dd></div>
                 <div><dt>이름</dt><dd>{{ current_user.full_name or current_user.username }}</dd></div>
-                <div><dt>소속</dt><dd>{{ current_user.church or '미등록' }}</dd></div>
-                <div><dt>계정 유형</dt><dd><span class="profile-role">{{ '관리자' if current_user.is_admin else '일반회원' }}</span></dd></div>
+                <div><dt>소속</dt><dd>{{ school_member.organization.name if school_enabled and school_member else (current_user.church or '미등록') }}</dd></div>
+                <div><dt>계정 유형</dt><dd><span class="profile-role">{% if school_enabled %}{{ school_position }}{% else %}{{ '관리자' if current_user.is_admin else '일반회원' }}{% endif %}</span></dd></div>
+                {% if school_enabled and school_role == 'student' %}
+                <div><dt>학년</dt><dd>{{ grade_label(current_user) }}</dd></div>
+                <div><dt>학생 연락처</dt><dd>{{ current_user.phone or '미등록' }}</dd></div>
+                <div><dt>학부모 연락처</dt><dd>{{ current_user.parent_phone or '미등록' }}</dd></div>
+                {% endif %}
             </dl>
             <p class="profile-panel-note"><i class="bi bi-info-circle" aria-hidden="true"></i> 로그인 아이디는 이 페이지에서 변경할 수 없습니다.</p>
         </section>
@@ -51,6 +62,7 @@
         </section>
     </div>
 
+    {% if school_enabled %}{% include 'school/password_form.html' %}{% endif %}
     <section class="profile-materials" aria-labelledby="profile-materials-title">
         <div class="profile-materials-copy">
             <span class="profile-materials-icon"><i class="bi bi-file-earmark-slides" aria-hidden="true"></i></span>

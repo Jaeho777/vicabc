@@ -2,18 +2,14 @@ import re
 
 
 VILLAGE_SEMESTER_MAP = {
-    (1, 1): (1,),
-    (1, 2): (2,),
-    (2, 1): (3,),
-    (2, 2): (4,),
-    (3, 1): (5,),
-    (3, 2): (6,),
-    (4, 1): (7, 8),
-    (4, 2): (9, 10),
-    (5, 1): (11, 12),
-    (5, 2): (13, 14),
-    (6, 1): (15,),
-    (6, 2): (16,),
+    (1, 1): (1, 2),
+    (1, 2): (3, 4),
+    (2, 1): (5, 6),
+    (2, 2): (7, 8),
+    (3, 1): (9, 10),
+    (3, 2): (11, 12),
+    (4, 1): (13, 14),
+    (4, 2): (15, 16),
 }
 
 
@@ -31,7 +27,7 @@ def build_village_curriculum(levels):
     }
 
     curriculum = []
-    for grade in range(1, 7):
+    for grade in range(1, 5):
         semesters = []
         for semester in (1, 2):
             village_numbers = VILLAGE_SEMESTER_MAP[(grade, semester)]

@@ -1,0 +1,50 @@
+{% extends 'school/layout.html' %}
+{% block school_title %}{{ student.full_name }} · {{ '접속 이력' if kind == 'login' else '학습 이력' }}{% endblock %}
+{% block school_content %}
+    <section class="school-panel">
+        <a href="{{ url_for('school.student_detail', user_id=student.id) }}">학습현황으로</a>
+        <div class="school-table-wrap">
+            <table class="school-table">
+                <thead>
+                    <tr>
+                        <th>일시</th>
+                        {% if kind == 'learning' %}
+                            <th>영역</th>
+                            <th>단계</th>
+                            <th>문제</th>
+                            <th>기록</th>
+                            <th>점수</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in page.items %}
+                        <tr>
+                            <td class="nowrap">{{ (item.logged_in_at if kind == 'login' else item.recorded_at)|korean_time }}</td>
+                            {% if kind == 'learning' %}
+                                <td>{{ {'voca':'단어','story':'스토리','village':'회화'}[item.domain] }}</td>
+                                <td>{{ item.stage }}</td>
+                                <td>{{ item.item_number }}번</td>
+                                <td>{{ '열람' if item.action == 'viewed' else '결과 제출' }}</td>
+                                <td>{{ item.score if item.score is not none else '평가 없음' }}</td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td>기록이 없습니다.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="school-pagination" aria-label="이력 페이지">
+            {% if page.has_prev %}
+                <a href="{{ url_for('school.student_history', user_id=student.id, kind=kind, page=page.prev_num) }}">이전</a>
+            {% endif %}
+            <span>{{ page.page }} / {{ page.pages or 1 }}페이지</span>
+            {% if page.has_next %}
+                <a href="{{ url_for('school.student_history', user_id=student.id, kind=kind, page=page.next_num) }}">다음</a>
+            {% endif %}
+        </nav>
+    </section>
+{% endblock %}

@@ -1,5 +1,5 @@
 {
-  "version": "2026-07-17",
+  "version": "2026-09-04",
   "source_file": "최종 VOCA DB.xlsx",
   "source_sheet": "최종 단어 리스트",
   "expected_level_count": 16,
@@ -3268,9 +3268,9 @@
     },
     {
       "number": 14,
-      "name": "Village 14 공항",
-      "korean_name": "공항",
-      "english_name": "airport",
+      "name": "Village 14 탈것",
+      "korean_name": "탈것",
+      "english_name": "transportation",
       "words": [
         {
           "source_order": 531,
@@ -3510,9 +3510,9 @@
     },
     {
       "number": 15,
-      "name": "Village 15 운동장",
-      "korean_name": "운동장",
-      "english_name": "Play ground",
+      "name": "Village 15 스포츠",
+      "korean_name": "스포츠",
+      "english_name": "sports",
       "words": [
         {
           "source_order": 570,

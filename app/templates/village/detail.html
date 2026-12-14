@@ -136,6 +136,20 @@
         justify-content: space-between;
         gap: 8px;
     }
+    .theme-village .village-lesson-card-title {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+    }
+    .theme-village .village-lesson-thumbnail {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        border: 1px solid var(--app-border);
+        border-radius: 4px;
+        object-fit: cover;
+    }
     .theme-village .village-lesson-card h3 {
         margin: 0;
         font-size: 1rem;
@@ -157,6 +171,21 @@
         color: var(--page-accent-dark);
         font-size: 0.78rem;
         font-weight: 800;
+    }
+    .theme-village .village-lesson-visual {
+        display: flex;
+        width: 100%;
+        aspect-ratio: 1;
+        margin: 0 0 16px;
+        overflow: hidden;
+        border: 1px solid var(--app-border);
+        border-radius: 6px;
+        background: var(--app-surface-soft);
+    }
+    .theme-village .village-lesson-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
     @media (max-width: 992px) {
         .theme-village .village-lesson-grid {
@@ -227,7 +256,7 @@
                 <a href="#lesson-{{ latest_progress.lesson_number }}" class="btn btn-primary">이어하기</a>
                 {% endif %}
                 <a href="{{ url_for('village.index') }}" class="btn btn-outline-primary">목록</a>
-                <a href="{{ url_for('village.exam') }}" class="btn btn-outline-primary">인증시험</a>
+                <a href="{{ url_for('village.course_certification', village_number=village.number) }}" class="btn btn-outline-primary">이 과 인증시험</a>
             </div>
         </div>
     </section>
@@ -237,7 +266,12 @@
         <a href="#lesson-{{ lesson.number }}" class="learning-card learning-card-link village-lesson-card" data-lesson-jump="{{ lesson.number }}">
             <div class="learning-card-pad">
                 <div class="village-lesson-card-head">
-                    <h3>{{ lesson.title }}</h3>
+                    <div class="village-lesson-card-title">
+                        {% if lesson.image_path %}
+                        <img class="village-lesson-thumbnail" src="{{ url_for('static', filename=lesson.image_path) }}" alt="" loading="lazy" decoding="async">
+                        {% endif %}
+                        <h3>{{ lesson.title }}</h3>
+                    </div>
                     <span class="learning-chip learning-chip-muted">듣기 · 말하기 · 쓰기</span>
                 </div>
                 <div class="village-lesson-sentence">{{ lesson.dialogue_lines[0].text }} / {{ lesson.dialogue_lines[1].text }}</div>
@@ -265,6 +299,11 @@
 
                 <div class="row g-3">
                     <div class="col-xl-4">
+                        {% if lesson.image_path %}
+                        <figure class="village-lesson-visual">
+                            <img src="{{ url_for('static', filename=lesson.image_path) }}" alt="{{ lesson.title }} 학습 장면" loading="lazy" decoding="async">
+                        </figure>
+                        {% endif %}
                         <div class="learning-panel mb-3">
                             <div class="learning-eyebrow mb-2">Dialogue</div>
                             <div class="learning-soft-box mb-3">
@@ -424,7 +463,7 @@ function saveVillageProgress(lessonNumber) {
     progressSaveTimer = window.setTimeout(() => {
         fetch('{{ url_for("village.save_progress") }}', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': {{ (school_token or '') | tojson }} },
             body: JSON.stringify({
                 village_number: villageNumber,
                 lesson_number: lessonNumber,

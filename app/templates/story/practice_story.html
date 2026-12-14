@@ -25,6 +25,43 @@
         background: var(--app-surface-soft);
         position: relative;
     }
+    .reference-box.has-story-image {
+        display: flex;
+        align-items: stretch;
+        gap: 18px;
+    }
+    .story-reference-copy {
+        min-width: 0;
+        flex: 1 1 56%;
+    }
+    .story-reference-image {
+        display: grid;
+        align-content: center;
+        gap: 8px;
+        width: min(38%, 380px);
+        flex: 0 1 380px;
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--app-border);
+        border-radius: 4px;
+        background: #fff;
+    }
+    .story-reference-image img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+    .story-image-crop {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+    }
+    .story-image-crop img {
+        position: absolute;
+        max-width: none;
+        max-height: none;
+        object-fit: fill;
+    }
     .reference-box.is-writing .english-line,
     .reference-box.is-writing .korean-line {
         filter: blur(9px);
@@ -161,6 +198,15 @@
         .score-value {
             font-size: 1.5rem;
         }
+        .reference-box.has-story-image {
+            display: block;
+        }
+        .story-reference-image {
+            width: 100%;
+            max-width: none;
+            margin-top: 14px;
+            aspect-ratio: auto;
+        }
     }
     @keyframes pulse {
         0% { opacity: 1; }
@@ -206,10 +252,26 @@
             <span class="learning-chip">듣기 · 말하기 · 쓰기</span>
         </div>
 
-        <div class="reference-box mb-4">
-            <div class="learning-eyebrow mb-2">Text</div>
-            <div class="english-line">{{ story.english_text }}</div>
-            <div class="korean-line">{{ story.korean_text }}</div>
+        <div class="reference-box{% if story_image_paths %} has-story-image{% endif %} mb-4">
+            <div class="story-reference-copy">
+                <div class="learning-eyebrow mb-2">Text</div>
+                <div class="english-line">{{ story.english_text }}</div>
+                <div class="korean-line">{{ story.korean_text }}</div>
+            </div>
+            {% if story_image_paths %}
+            <figure class="story-reference-image">
+                {% for visual in story_visuals %}
+                {% if visual.crop %}
+                <div class="story-image-crop" style="aspect-ratio: {{ '%.9f'|format(visual.crop.aspect_ratio) }}">
+                    <img src="{{ url_for('static', filename=visual.path) }}" alt="{{ chapter.title }} · 문장 {{ story_number }} 그림 {{ loop.index }}" loading="lazy" decoding="async"
+                         style="width: {{ '%.9f'|format(visual.crop.width) }}%; height: {{ '%.9f'|format(visual.crop.height) }}%; left: {{ '%.9f'|format(visual.crop.left) }}%; top: {{ '%.9f'|format(visual.crop.top) }}%">
+                </div>
+                {% else %}
+                <img src="{{ url_for('static', filename=visual.path) }}" alt="{{ chapter.title }} · 문장 {{ story_number }} 그림 {{ loop.index }}" loading="lazy" decoding="async">
+                {% endif %}
+                {% endfor %}
+            </figure>
+            {% endif %}
         </div>
 
         <div class="row g-3 mb-4">
@@ -370,13 +432,13 @@ function updateStatusBadge(status) {
     const badge = document.getElementById("learning-status-badge");
 
     if (status === 2) {
-        badge.textContent = "학습 완료";
+        badge.textContent = "인증완료";
         badge.className = "badge bg-success story-header-status";
         return;
     }
 
     if (status === 1) {
-        badge.textContent = "학습 중";
+        badge.textContent = "학습중";
         badge.className = "badge bg-warning text-dark story-header-status";
         return;
     }
@@ -625,6 +687,7 @@ async function saveProgress() {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                "X-CSRF-Token": {{ (school_token or '') | tojson }},
             },
             body: JSON.stringify({
                 story_id: storyId,
@@ -643,8 +706,8 @@ async function saveProgress() {
         updateStatusBadge(data.status);
 
         showSaveFeedback("success", data.status === 2
-            ? "학습 완료로 저장되었습니다."
-            : "학습 중 상태로 저장되었습니다. 세 점수가 모두 80점 이상이면 학습 완료로 표시됩니다.");
+            ? "인증완료로 저장되었습니다."
+            : "학습중 상태로 저장되었습니다. 세 점수가 모두 80점 이상이면 인증완료로 표시됩니다.");
     } catch (error) {
         console.error(error);
         showSaveFeedback("danger", "학습 결과 저장 중 오류가 발생했습니다.");
@@ -659,8 +722,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (initialStatus > 0) {
         showSaveFeedback("success", initialStatus === 2
-            ? "이전에 저장된 학습 완료 기록이 있습니다."
-            : "이전에 저장된 학습 중 기록이 있습니다. 새 점수로 다시 저장할 수 있습니다.");
+            ? "이전에 저장된 인증완료 기록이 있습니다."
+            : "이전에 저장된 학습중 기록이 있습니다. 새 점수로 다시 저장할 수 있습니다.");
     }
 
     document.getElementById("btn-record").addEventListener("click", startRecording);

@@ -12,4 +12,11 @@ login_manager.login_view = 'auth.login'
 @login_manager.user_loader
 def load_user(user_id):
     from app.models.user import User
-    return User.query.get(int(user_id)) 
+    from app.services.school_security import enabled, session_is_valid
+    try:
+        user = db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
+    if user and enabled() and not session_is_valid(user):
+        return None
+    return user

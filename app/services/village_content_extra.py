@@ -237,7 +237,7 @@ EXTRA_VILLAGE_BLUEPRINTS = {
         ],
     },
     9: {
-        "theme_ko": "레스토랑",
+        "theme_ko": "식당",
         "theme_en": "Restaurant",
         "summary": "식당에서 음식과 음료를 주문하고 맛과 결제를 말하는 표현을 익힙니다.",
         "lessons": [
@@ -790,9 +790,9 @@ EXTRA_VILLAGE_BLUEPRINTS = {
         ],
     },
     16: {
-        "theme_ko": "복습",
-        "theme_en": "Review",
-        "summary": "what, where, when, who, how, why 같은 기본 질문과 핵심 회화 표현을 복습합니다.",
+        "theme_ko": "예술",
+        "theme_en": "Art",
+        "summary": "그림과 색, 작품과 전시에 관한 표현을 배우는 예술 주제 과정입니다.",
         "lessons": [
             {
                 "title": "What is this?",

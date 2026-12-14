@@ -1,0 +1,6 @@
+# Build-only, separate Python 3.12 environment. Never install into the web venv.
+kokoro-onnx==0.6.0
+onnxruntime==1.32.0
+numpy==2.5.5
+lameenc==1.9.0
+soundfile==0.14.0

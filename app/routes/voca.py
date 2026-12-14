@@ -316,11 +316,16 @@ def process_audio():
 @voca_bp.route('/save_progress', methods=['POST'])
 @login_required
 def save_progress():
-    data = request.json
-    vocabulary_id = data.get('vocabulary_id')
-    speaking_score = data.get('speaking_score', 0)
-    english_writing_score = data.get('english_writing_score', 0)
-    korean_writing_score = data.get('korean_writing_score', 0)
+    from app.services.school_activity import record_word, score_fields
+    data = request.get_json(silent=True)
+    try:
+        speaking_score, english_writing_score, korean_writing_score = score_fields(data)
+        vocabulary_id = int(data.get('vocabulary_id', 0))
+    except (ValueError, TypeError, OverflowError):
+        return jsonify({'success': False, 'error': '학습 항목과 0~100 사이의 점수를 확인해주세요.'}), 400
+    word = db.session.get(Vocabulary, vocabulary_id)
+    if not word or word.level.deleted_at:
+        return jsonify({'success': False, 'error': '학습할 수 없는 단어입니다.'}), 404
     
     # 총점 계산 - 듣기 점수 제외하고 말하기, 영어 쓰기, 한글 쓰기 평균
     total_score = (speaking_score + english_writing_score + korean_writing_score) // 3
@@ -358,10 +363,10 @@ def save_progress():
         )
         db.session.add(progress)
     
-    db.session.commit()
-    
-    return jsonify({
-        'success': True,
-        'status': progress.status,
-        'total_score': total_score
-    })
+    record_word(current_user.id, word, total_score, progress.status == 2)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': '결과를 저장하지 못했습니다. 다시 시도해주세요.'}), 409
+    return jsonify({'success': True, 'status': progress.status, 'total_score': total_score})

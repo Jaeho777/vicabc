@@ -107,6 +107,7 @@
                     </div>
                     <div class="card-body text-center">
                         <p class="mb-3" id="listening-instruction">단어의 발음을 들어보세요.</p>
+                        {% include 'shared/speech_controls.html' %}
                         <div class="listening-action">
                             <div id="listen-initial-container">
                                 <button id="btn-listen" class="btn btn-primary">
@@ -119,6 +120,7 @@
                                 </button>
                             </div>
                         </div>
+                        <p id="listening-status" class="small text-muted mt-3 mb-2" role="status" aria-live="polite"></p>
                         <button id="btn-next-to-speaking" class="btn btn-primary" style="display:none;">
                             다음 단계로 <i class="bi bi-arrow-right"></i>
                         </button>
@@ -261,8 +263,32 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261208-common-audio"></script>
 <script>
 // ========== 전역 변수 ==========
+const vocabularyWord = {{ vocabulary.word|tojson }};
+const vocabularyMeaning = {{ vocabulary.meaning|tojson }};
+let completedListens = 0;
+{% set word_audio = voca_audio_path(vocabulary.word) %}
+{% set preview_audio = voca_preview_path() %}
+const wordPlayer = new window.VICSpeechPlayer({commonVoice: true,
+    audioUrl: {{ url_for('static', filename=word_audio)|tojson if word_audio else 'null' }},
+    previewUrl: {{ url_for('static', filename=preview_audio)|tojson if preview_audio else 'null' }},
+    onState(state, message) {
+    const status = document.getElementById('listening-status');
+    status.textContent = message;
+    status.classList.toggle('text-danger', state === 'error');
+    for (const id of ['btn-listen', 'btn-listen-again']) {
+        document.getElementById(id).setAttribute('aria-busy', String(state === 'loading' || state === 'playing'));
+    }
+    if (state === 'ended') {
+        completedListens += 1;
+        document.getElementById('listen-initial-container').style.display = 'none';
+        document.getElementById('listen-again-container').style.display = 'block';
+        status.textContent = completedListens < 2 ? '한 번 더 들어보세요.' : '다시 듣거나 다음 단계로 이동할 수 있습니다.';
+        if (completedListens >= 2) document.getElementById('btn-next-to-speaking').style.display = 'inline-flex';
+    }
+}});
 let currentStep = 1;
 let speakCount = 0;
 let mediaRecorder;
@@ -296,28 +322,12 @@ function getStepName(stepNumber) {
 
 // ========== 발음 함수 ==========
 function speakWord(word) {
-    window.speechSynthesis.cancel();
-    
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = 'en-US';
-    
-    const voices = window.speechSynthesis.getVoices();
-    const usFemaleVoice = voices.find(voice => 
-        voice.lang === 'en-US' && (voice.name.includes('Female') || voice.name.includes('Woman') || voice.name.includes('Google'))
-    );
-    
-    if (usFemaleVoice) {
-        utterance.voice = usFemaleVoice;
-    }
-    
-    utterance.rate = 0.8;
-    utterance.pitch = 1;
-    
-    window.speechSynthesis.speak(utterance);
+    return wordPlayer.play(word);
 }
 
 // ========== 녹음 함수 ==========
 async function startRecording() {
+    wordPlayer.stop();
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         
@@ -377,7 +387,7 @@ function stopRecording() {
 function sendAudioToServer(audioBlob) {
     const formData = new FormData();
     formData.append('audio', audioBlob, 'recording.webm');
-    formData.append('word', "{{ vocabulary.word }}");
+    formData.append('word', vocabularyWord);
     
     document.getElementById('transcription-result').style.display = 'block';
     document.getElementById('transcription-result').textContent = '음성 처리 중...';
@@ -476,8 +486,8 @@ function checkWordMatch() {
     const englishInput = document.getElementById('english-input').value.trim().toLowerCase();
     const koreanInput = document.getElementById('korean-input').value.trim();
     
-    const correctEnglish = "{{ vocabulary.word }}".toLowerCase();
-    const correctKorean = "{{ vocabulary.meaning }}";
+    const correctEnglish = vocabularyWord.toLowerCase();
+    const correctKorean = vocabularyMeaning;
     
     const englishSimilarity = calculateSimilarity(englishInput, correctEnglish);
     const koreanSimilarity = calculateSimilarity(koreanInput, correctKorean);
@@ -501,6 +511,7 @@ function saveProgressToServer(speakingScore, englishWritingScore, koreanWritingS
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': {{ (school_token or '') | tojson }},
         },
         body: JSON.stringify({
             vocabulary_id: vocabularyId,
@@ -517,10 +528,10 @@ function saveProgressToServer(speakingScore, englishWritingScore, koreanWritingS
             const statusElement = document.getElementById('learning-status');
             if (statusElement) {
                 if (data.status === 2) {
-                    statusElement.textContent = '학습 완료';
+                    statusElement.textContent = '인증완료';
                     statusElement.className = 'badge bg-success';
                 } else {
-                    statusElement.textContent = '학습 중';
+                    statusElement.textContent = '학습중';
                     statusElement.className = 'badge bg-warning';
                 }
             }
@@ -548,25 +559,22 @@ function updateFinalScores() {
 
 // ========== 이벤트 리스너 ==========
 document.addEventListener('DOMContentLoaded', function() {
+    wordPlayer.bindVoiceControls(document.getElementById('speech-voice'), document.getElementById('speech-preview'), document.getElementById('speech-voice-note'));
     sessionStorage.setItem('speakingScore', '0');
     sessionStorage.setItem('englishWritingScore', '0');
     sessionStorage.setItem('koreanWritingScore', '0');
     
     // 듣기 버튼
     document.getElementById('btn-listen').addEventListener('click', function() {
-        speakWord("{{ vocabulary.word }}");
-        document.getElementById('listen-initial-container').style.display = 'none';
-        document.getElementById('listen-again-container').style.display = 'block';
+        speakWord(vocabularyWord);
     });
 
     document.getElementById('btn-listen-again').addEventListener('click', function() {
-        speakWord("{{ vocabulary.word }}");
-        document.getElementById('listening-instruction').style.display = 'none';
-        document.querySelector('.listening-action').style.display = 'none';
-        document.getElementById('btn-next-to-speaking').style.display = 'inline-flex';
+        speakWord(vocabularyWord);
     });
     
     document.getElementById('btn-next-to-speaking').addEventListener('click', function() {
+        wordPlayer.stop();
         updateStep(2);
     });
     
@@ -623,11 +631,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     updateStep(1);
     
-    if (window.speechSynthesis.getVoices().length === 0) {
-        window.speechSynthesis.addEventListener('voiceschanged', function() {
-            console.log('음성 목록 로드 완료:', window.speechSynthesis.getVoices().length);
-        });
-    }
 });
 </script>
 {% endblock %}

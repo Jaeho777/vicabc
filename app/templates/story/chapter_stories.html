@@ -3,6 +3,26 @@
 {% block body_class %}theme-learning theme-story{% endblock %}
 {% block title %}{{ chapter.title }} Bible Story 목록{% endblock %}
 
+{% block extra_head %}
+<style>
+    .theme-story .story-list-card-visual {
+        display: flex;
+        width: 100%;
+        aspect-ratio: 3 / 2;
+        margin: 0 0 12px;
+        overflow: hidden;
+        border: 1px solid var(--app-border);
+        border-radius: 4px;
+        background: var(--app-surface-soft);
+    }
+    .theme-story .story-list-card-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 {% set percent = (completed_stories / total_stories * 100) | round if total_stories > 0 else 0 %}
 <div class="learning-shell">
@@ -36,7 +56,7 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <div class="learning-eyebrow mb-1">Progress</div>
-                        <div class="fw-bold">{{ completed_stories }} / {{ total_stories }} 완료</div>
+                        <div class="fw-bold">인증완료 {{ completed_stories }} / {{ total_stories }}</div>
                     </div>
                     <span class="learning-chip">{{ percent }}%</span>
                 </div>
@@ -66,13 +86,18 @@
                         <h4>Story {{ story.order }}</h4>
                     </div>
                     {% if progress and progress.status == 2 %}
-                    <span class="learning-chip">완료 {{ progress.total_score }}점</span>
+                    <span class="learning-chip">인증완료 {{ progress.total_score }}점</span>
                     {% elif progress and progress.status == 1 %}
-                    <span class="learning-chip learning-chip-muted">학습 중</span>
+                    <span class="learning-chip learning-chip-muted">학습중</span>
                     {% else %}
                     <span class="learning-chip learning-chip-muted">미학습</span>
                     {% endif %}
                 </div>
+                {% if chapter_image_path %}
+                <figure class="story-list-card-visual">
+                    <img src="{{ url_for('static', filename=chapter_image_path) }}" alt="{{ chapter.title }}" loading="lazy" decoding="async">
+                </figure>
+                {% endif %}
                 <div class="story-list-card-copy">
                     <p class="story-list-card-english">{{ story.english_text }}</p>
                     <p class="story-list-card-korean">{{ story.korean_text or '해석이 준비되지 않았습니다.' }}</p>

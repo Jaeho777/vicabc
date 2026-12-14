@@ -1,0 +1,333 @@
+.learning-overview {
+    --learning-ink: #203c35;
+    --learning-muted: #687c73;
+    --learning-line: #e2eae4;
+    --learning-accent: #2e7655;
+    background: #fff;
+    border: 1px solid var(--learning-line);
+    border-radius: 16px;
+    color: var(--learning-ink);
+    padding: 25px 28px 18px;
+    margin: 22px 0;
+    font: 14px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif
+}
+
+.learning-overview-heading,
+.learning-course-heading,
+.learning-overview-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap
+}
+
+.learning-overview h2 {
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -.5px;
+    margin: 0
+}
+
+.learning-grade-picker {
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+}
+
+.learning-grade-picker form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.learning-grade-picker select {
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid var(--learning-line);
+    border-radius: 6px;
+    background: #fff;
+}
+
+.learning-student-grade {
+    display: inline-block;
+    font-size: 12px;
+    background: #f0f5f1;
+    color: #4b715a;
+    border-radius: 5px;
+    padding: 2px 8px;
+    margin: 6px 0 0
+}
+
+.learning-last-login {
+    font-size: 11px;
+    color: var(--learning-muted);
+    text-align: right;
+    margin: 0
+}
+
+.learning-last-login time {
+    display: block;
+    color: var(--learning-ink);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums
+}
+
+.learning-course-area {
+    padding: 21px 0
+}
+
+.learning-course-area+.learning-course-area {
+    border-top: 1px solid var(--learning-line)
+}
+
+.learning-overview .learning-course-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 750
+}
+
+.learning-course-heading h3 span {
+    font-size: 12px;
+    font-weight: 400;
+    margin-left: 6px;
+    color: var(--learning-muted)
+}
+
+.learning-course-heading>span {
+    font-size: 11px;
+    color: var(--learning-muted)
+}
+
+.learning-course-heading-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+}
+
+.learning-village-grades {
+    display: flex;
+    gap: 5px;
+}
+
+.learning-village-grades a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 5px 12px;
+    border: 1px solid #cddbd1;
+    border-radius: 6px;
+    background: #fff;
+    color: #526b5d;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.learning-village-grades a:hover {
+    border-color: var(--learning-accent);
+    background: #f0f6f2;
+}
+
+.learning-village-grades a[aria-current="true"] {
+    background: var(--learning-accent);
+    border-color: var(--learning-accent);
+    color: #fff;
+}
+
+.learning-village-grades a:focus-visible {
+    outline: 3px solid #7fbc9c;
+    outline-offset: 3px;
+}
+
+#village-learning {
+    scroll-margin-top: 16px;
+}
+
+.learning-course-grid {
+    list-style: none;
+    padding: 0;
+    margin: 13px 0 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px
+}
+
+.learning-course-grid--many {
+    grid-template-columns: repeat(6, minmax(0, 1fr))
+}
+
+.learning-course-grid li {
+    min-width: 0
+}
+
+.learning-course-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 78px;
+    padding: 10px 8px;
+    border: 1px solid #e0e7e2;
+    border-radius: 9px;
+    background: #f8faf8;
+    color: #748177;
+    text-decoration: none;
+    text-align: center;
+    overflow-wrap: anywhere
+}
+
+.learning-course-box strong {
+    font-size: 16px;
+    font-weight: 700
+}
+
+.learning-course-box span {
+    font-size: 11px
+}
+
+a.learning-course-box:hover {
+    border-color: #739f86;
+    text-decoration: none;
+    color: inherit
+}
+
+a.learning-course-box:focus-visible {
+    outline: 3px solid #7fbc9c;
+    outline-offset: 3px
+}
+
+[data-state="learning"]>.learning-course-box {
+    border: 2px solid #4c7cad;
+    background: #eef5fc;
+    color: #2f5b86;
+    padding: 9px 7px
+}
+
+[data-state="complete"]>.learning-course-box,
+[data-state="viewed"]>.learning-course-box,
+[data-state="certified"]>.learning-course-box {
+    border-color: #2e7655;
+    background: #2e7655;
+    color: #fff
+}
+
+[data-state="unavailable"]>.learning-course-box {
+    border-style: dashed;
+    color: #89938d;
+    background: #fbfcfb
+}
+
+.learning-course-summary {
+    display: flex;
+    gap: 12px 30px;
+    flex-wrap: wrap;
+    font-size: 12px
+}
+
+.learning-course-summary p {
+    margin: 0
+}
+
+.learning-course-summary span {
+    color: var(--learning-muted);
+    margin-right: 6px
+}
+
+.learning-course-summary strong {
+    font-weight: 600
+}
+
+.learning-no-course {
+    grid-column: 1/-1;
+    color: var(--learning-muted);
+    font-size: 12px;
+    padding: 12px 0
+}
+
+.learning-overview-footer {
+    border-top: 1px solid var(--learning-line);
+    padding-top: 13px
+}
+
+.learning-overview-footer p {
+    font-size: 11px;
+    color: var(--learning-muted);
+    margin: 0
+}
+
+.learning-overview-footer a {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--learning-accent);
+    text-decoration: none
+}
+
+@media(max-width:600px) {
+    .learning-village-grades a {
+        padding: 5px 10px;
+    }
+
+    .learning-overview {
+        padding: 19px 17px 15px;
+        border-radius: 12px
+    }
+
+    .learning-overview h2 {
+        font-size: 19px
+    }
+
+    .learning-course-grid {
+        gap: 7px
+    }
+
+    .learning-course-grid--many {
+        grid-template-columns: repeat(4, minmax(0, 1fr))
+    }
+
+    .learning-course-box {
+        min-height: 72px;
+        padding: 8px 3px
+    }
+
+    .learning-course-box strong {
+        font-size: 15px
+    }
+
+    .learning-course-box span {
+        font-size: 10px
+    }
+
+    .learning-course-heading h3 span {
+        display: none
+    }
+
+    .learning-course-summary {
+        gap: 4px;
+        flex-direction: column;
+        font-size: 11px
+    }
+}
+
+@media print {
+    .learning-overview {
+        box-shadow: none
+    }
+
+    .learning-course-area {
+        break-inside: avoid
+    }
+
+    .learning-course-box {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact
+    }
+
+    .learning-overview-footer a {
+        display: none
+    }
+}

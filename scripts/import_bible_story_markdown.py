@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -12,6 +15,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_AUDIO_ROOT = REPO_ROOT / "app" / "static" / "audio" / "stories"
 CHAPTERS_PER_SEMESTER = 2
+CORRECTIONS = REPO_ROOT / "app/data/bible_story_corrections.json"
 
 GRADE_RE = re.compile(r"^Grade\s+(\d+)$")
 TITLE_RE = re.compile(r"^\d+\.\s+(.+)$")
@@ -79,6 +83,20 @@ def parse_markdown(markdown_path: Path) -> dict[int, dict[int, ChapterContent]]:
     for grade_content in parsed.values():
         for chapter in grade_content.values():
             chapter.stories.sort(key=lambda item: item[0])
+
+    # Reimporting the original markdown must not restore a known erroneous title.
+    corrections = json.loads(CORRECTIONS.read_text(encoding="utf-8"))
+    if corrections.get("version") != 1:
+        raise ValueError("Unsupported Bible content corrections")
+    for key, rule in corrections["chapter_titles"].items():
+        grade, order = map(int, key.split(":"))
+        chapter = parsed.get(grade, {}).get(order)
+        if chapter is None or chapter.title != rule["from"]:
+            continue
+        normalized = re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKC", chapter.stories[0][1]).casefold())
+        if hashlib.sha256(normalized.encode()).hexdigest() != rule["first_text_sha256"]:
+            raise ValueError("Chapter title correction needs re-review: " + key)
+        chapter.title = rule["to"]
 
     return parsed
 

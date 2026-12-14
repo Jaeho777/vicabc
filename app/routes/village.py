@@ -4,7 +4,7 @@ import tempfile
 from datetime import datetime
 
 import pytz
-from flask import Blueprint, abort, jsonify, render_template, request, session
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 
 from app.extensions import db
@@ -26,6 +26,119 @@ from app.services.village_service import (
 
 
 village_bp = Blueprint("village", __name__, url_prefix="/village")
+
+
+@village_bp.after_request
+def private_village_response(response):
+    # Authenticated learning pages include session-bound tokens and results.
+    response.cache_control.private = True
+    response.cache_control.no_store = True
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@village_bp.route("/<int:village_number>/certification", methods=["GET", "POST"])
+@login_required
+def course_certification(village_number):
+    from app.services.school_security import csrf_token, validate_csrf
+    from app.services.village_assessment import course_label, start_attempt, PASS_SCORE
+
+    village = get_village(village_number)
+    if not village:
+        abort(404)
+    if request.method == "POST":
+        validate_csrf()
+        attempt = start_attempt(current_user.id, village_number)
+        db.session.commit()
+        return redirect(url_for("village.course_attempt", attempt_id=attempt.id), code=303)
+    return render_template(
+        "village/course_certification.html", village=village,
+        course_label=course_label(village_number), pass_score=PASS_SCORE,
+        assessment=None, school_token=csrf_token(),
+    )
+
+
+def _own_course_attempt(attempt_id):
+    from app.models.village_course_attempt import VillageCourseAttempt
+
+    return VillageCourseAttempt.query.filter_by(
+        id=attempt_id, user_id=current_user.id
+    ).first_or_404()
+
+
+@village_bp.route("/certification/<int:attempt_id>")
+@login_required
+def course_attempt(attempt_id):
+    from app.services.school_security import csrf_token
+    from app.services.village_assessment import state
+
+    attempt = _own_course_attempt(attempt_id)
+    assessment = state(attempt)
+    response = render_template(
+        "village/course_certification.html",
+        village=get_village(attempt.village_number),
+        course_label=assessment["course_label"], pass_score=assessment["pass_score"],
+        assessment=assessment, school_token=csrf_token(),
+    )
+    return response, 200, {"Cache-Control": "private, no-store"}
+
+
+@village_bp.route("/certification/<int:attempt_id>/answers", methods=["POST"])
+@login_required
+def course_answer(attempt_id):
+    from app.services.school_security import validate_csrf
+    from app.services.village_assessment import (
+        AssessmentConflict, MAX_AUDIO_BYTES, save_answer, state,
+    )
+
+    if request.content_length is None:
+        return jsonify(error="녹음 파일 크기를 확인할 수 없습니다."), 411
+    if request.content_length > MAX_AUDIO_BYTES + 65536:
+        return jsonify(error="녹음 파일은 8MB까지 전송할 수 있습니다."), 413
+    validate_csrf()
+    attempt = _own_course_attempt(attempt_id)
+    try:
+        revision = int(request.form.get("revision", ""))
+    except (TypeError, ValueError):
+        return jsonify(error="문제 번호가 올바르지 않습니다."), 400
+    current = state(attempt)
+    if current["completed"] or current["expired"] or revision != attempt.revision:
+        return jsonify(error="시험 상태가 변경되었습니다. 화면을 새로고침해 주세요."), 409
+    audio = request.files.get("audio")
+    if not audio or audio.mimetype not in {
+        "audio/webm", "video/webm", "audio/ogg", "audio/wav", "audio/x-wav",
+        "audio/mp4", "audio/mpeg",
+    }:
+        return jsonify(error="지원되는 녹음 파일을 보내 주세요."), 400
+    payload = audio.stream.read(MAX_AUDIO_BYTES + 1)
+    if len(payload) > MAX_AUDIO_BYTES:
+        return jsonify(error="녹음 파일은 8MB까지 전송할 수 있습니다."), 413
+    if not payload:
+        return jsonify(error="녹음 내용이 없습니다."), 400
+    filename = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".audio") as recording:
+            filename = recording.name
+            recording.write(payload)
+        # Don't hold a read transaction while local speech recognition runs.
+        db.session.rollback()
+        transcript = transcribe_audio(filename)["text"]
+        attempt = _own_course_attempt(attempt_id)
+        result = save_answer(attempt, revision, transcript)
+        db.session.commit()
+        return jsonify(success=True, **result), 200, {"Cache-Control": "private, no-store"}
+    except AssessmentConflict as exc:
+        db.session.rollback()
+        return jsonify(error=str(exc)), 409
+    except Exception:
+        db.session.rollback()
+        from flask import current_app
+
+        current_app.logger.exception("Course assessment processing failed")
+        return jsonify(error="음성 처리에 실패했습니다. 같은 문제를 다시 녹음해 주세요."), 503
+    finally:
+        if filename and os.path.exists(filename):
+            os.unlink(filename)
 
 
 def ensure_village_certification_table():
@@ -64,6 +177,8 @@ def get_latest_village_progress(user_id):
 @village_bp.route("/")
 @login_required
 def index():
+    from app.services.village_assessment import course_label
+
     latest_result = get_latest_village_result(current_user.id)
     latest_progress = get_latest_village_progress(current_user.id)
     return render_template(
@@ -71,6 +186,8 @@ def index():
         latest_result=latest_result,
         latest_progress=latest_progress,
         village_catalog=get_village_catalog(),
+        certification_mode=request.args.get("mode") == "certification",
+        course_labels={number: course_label(number) for number in range(1, 17)},
     )
 
 
@@ -130,6 +247,8 @@ def save_progress():
             )
             db.session.add(progress)
 
+        from app.services.school_activity import record_learning
+        record_learning(current_user.id, 'village', f'{village_number}:{lesson_number}', f'Village {village_number}', lesson_number, action='viewed')
         db.session.commit()
     except Exception as exc:
         db.session.rollback()

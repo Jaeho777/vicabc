@@ -14,11 +14,11 @@
         <span style="width: {{ progress.progress_percent }}%"></span>
     </div>
     <div class="curriculum-card-meta curriculum-card-progress-copy">
-        <span>진도: {{ progress.completed_words }}/{{ progress.total_words }} 단어 완료</span>
+        <span>인증완료: {{ progress.completed_words }}/{{ progress.total_words }} 단어</span>
     </div>
     <div class="curriculum-card-status">
         <span class="status-chip{% if progress.progress_percent >= 100 %} is-success{% endif %}">
-            {% if progress.progress_percent >= 100 %}완료{% elif progress.in_progress_words %}진행 중{% else %}미시작{% endif %}
+            {% if progress.progress_percent >= 100 %}인증완료{% elif progress.in_progress_words %}학습중{% else %}미시작{% endif %}
         </span>
     </div>
     <div class="curriculum-card-actions">
@@ -38,16 +38,17 @@
             </div>
         </div>
 
-        <nav class="section-tabs" aria-label="VOCA 과정 선택">
-            <button class="section-tab active" type="button" data-bs-toggle="tab" data-bs-target="#elementary-voca" aria-controls="elementary-voca" aria-selected="true">초등</button>
-            <button class="section-tab" type="button" data-bs-toggle="tab" data-bs-target="#middle-voca" aria-controls="middle-voca" aria-selected="false">중등</button>
-            <button class="section-tab" type="button" data-bs-toggle="tab" data-bs-target="#high-voca" aria-controls="high-voca" aria-selected="false">고등</button>
-            {% if current_user.is_admin and current_user.admin_type == 'A' %}
-            <button class="section-tab section-tab-trash" type="button" data-bs-toggle="tab" data-bs-target="#voca-trash" aria-controls="voca-trash" aria-selected="false" aria-label="휴지통" title="휴지통"><i class="bi bi-trash3" aria-hidden="true"></i><span class="visually-hidden">휴지통</span></button>
-            {% endif %}
-        </nav>
+        <div class="voca-curriculum-body">
+            <nav class="section-tabs" aria-label="VOCA 과정 선택">
+                <button class="section-tab active" type="button" data-bs-toggle="tab" data-bs-target="#elementary-voca" aria-controls="elementary-voca" aria-selected="true">초등</button>
+                <button class="section-tab" type="button" data-bs-toggle="tab" data-bs-target="#middle-voca" aria-controls="middle-voca" aria-selected="false">중등</button>
+                <button class="section-tab" type="button" data-bs-toggle="tab" data-bs-target="#high-voca" aria-controls="high-voca" aria-selected="false">고등</button>
+                {% if current_user.is_admin and current_user.admin_type == 'A' %}
+                <button class="section-tab section-tab-trash" type="button" data-bs-toggle="tab" data-bs-target="#voca-trash" aria-controls="voca-trash" aria-selected="false" aria-label="휴지통" title="휴지통"><i class="bi bi-trash3" aria-hidden="true"></i><span class="visually-hidden">휴지통</span></button>
+                {% endif %}
+            </nav>
 
-        <div class="tab-content voca-course-content">
+            <div class="tab-content voca-course-content">
         <section class="tab-pane fade show active" id="elementary-voca">
             <nav class="voca-grade-tabs" aria-label="초등 학년 선택">
             {% for grade_group in village_curriculum %}
@@ -145,7 +146,8 @@
             {% endif %}
         </section>
         {% endif %}
-    </div>
+            </div>
+        </div>
     </section>
 </div>
 {% endblock %}

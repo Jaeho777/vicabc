@@ -1,0 +1,24 @@
+# 문서 안내
+
+현재 기준일: 2026-12-14.
+
+| 목적 | 먼저 읽을 문서 |
+| --- | --- |
+| 처음 개발 시작 | [루트 README](../README.md) |
+| 기능·권한·한계·인계 체크리스트 | [HANDOFF](HANDOFF.md) |
+| SSH·DB·백업·배포·복구 | [OPERATIONS](OPERATIONS.md) |
+| 실제 점검 결과·잔여 위험 | [AUDIT_20261214](AUDIT_20261214.md) |
+| MP3·Bible 그림 변경/재생성 | [MEDIA_1208_RELEASE](MEDIA_1208_RELEASE.md) |
+| PPT 첨부·격리 뷰어 | [NOTICE_ATTACHMENTS](NOTICE_ATTACHMENTS.md) |
+| 이름 변경 | [PROFILE_AND_NAVIGATION](PROFILE_AND_NAVIGATION.md) |
+
+## 과거 기록 — 최신 사용 설명서 아님
+
+학습 UI는 잔디형 → 퍼센트 바 → 학년별 과 박스로 변경됐다. 예전 문서의 ‘진행률’·‘설정 탭’·‘아이디 검색 등록’·‘운영 미반영’은 해당 날짜의 상태다.
+
+- [10/30 기획](SCHOOL_1030.md), [11/02 첫 배포](SCHOOL_1030_DEPLOYMENT.md)
+- [11/09 시안](SCHOOL_1109_LOCAL_REVIEW.md), [11/16 검토](SCHOOL_1116_LOCAL_REVIEW.md), [당시 진행률](SCHOOL_1116_PROGRESS_UI.md)
+- [11/19 요청](SCHOOL_1119_LOCAL_REVIEW.md), [11/23 진급·평가 배포](SCHOOL_1123_RELEASE.md)
+- [11/24 계정 등록·표시명](SCHOOL_1124_RELEASE.md), [12/07 검색·학년 조회·관리 UI](SCHOOL_1207_RELEASE.md)
+
+과거 `../outputs/...` 캡처 링크는 개발 컴퓨터 외부 폴더를 가리키므로 clone에 포함되지 않는다. 최신 화면은 로컬 시연으로 재현한다. 캡처 스크립트의 Playwright 경로는 해당 개발 환경용이며 현재 운영의 필수 의존성이 아니다.

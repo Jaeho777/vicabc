@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>비밀번호 재설정 안내</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/school.css') }}">
+    </head>
+    <body>
+        <main class="school-page school-auth">
+            <h1>비밀번호를 잊으셨나요?</h1>
+            <p>학생은 담당 교사나 소속 마스터에게 재설정을 요청해주세요. 교사·마스터는 사이트 관리자에게 문의해주세요.</p>
+            <p>다른 사람의 비밀번호는 조회할 수 없습니다. 본인 확인 없이 비밀번호를 바꾸는 보안 질문 방식은 중단했습니다.</p>
+            <a href="{{ url_for('auth.login') }}">로그인으로 돌아가기</a>
+        </main>
+    </body>
+</html>

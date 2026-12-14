@@ -1,0 +1,14 @@
+# UI, account management, content management and isolated tests.
+# Speech recognition additionally needs requirements.txt and system FFmpeg.
+Flask==3.1.0
+Flask-Login==0.6.3
+Flask-Migrate==4.1.0
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.39
+PyMySQL==1.1.1
+cryptography==44.0.2
+gunicorn==23.0.0
+olefile==0.47
+requests==2.32.3
+pandas==2.2.3
+openpyxl==3.1.5

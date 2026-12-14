@@ -1,0 +1,82 @@
+{% set learner = student if student is defined else current_user %}
+{% macro box_content(stage, selected_grade) %}
+    <strong>{{ stage.lesson|string + '과' if selected_grade else stage.label }}</strong>
+    <span>{{ stage.state_label }}</span>
+{% endmacro %}
+<section class="learning-overview" aria-labelledby="activity-title">
+    <header class="learning-overview-heading">
+        <div>
+            <h2 id="activity-title">{{ learner.full_name }}의 학습현황</h2>
+            <p class="learning-student-grade">{{ grade_label(learner) }}</p>
+        </div>
+        <p class="learning-last-login">
+            최근 접속 <time>{{ activity.last_login.logged_in_at|korean_time if activity.last_login else '기록 없음' }}</time>
+        </p>
+    </header>
+    {% if activity.default_grade is none %}
+        <div class="learning-grade-picker">
+            <p>현재 등록 학년으로 표시할 초등 과정이 없습니다. 실제 학년 등록·수정은 담당 교사에게 요청해 주세요.</p>
+            <form action="{{ request.path }}" method="get">
+                <label for="learning-grade">조회할 초등 학년</label>
+                <select name="grade" id="learning-grade" required>
+                    <option value="">학년 선택</option>
+                    {% for number in range(1, 7) %}
+                        <option value="{{ number }}" {% if activity.learning_map.grade == number %}selected{% endif %}>{{ number }}학년</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">조회</button>
+            </form>
+            <p class="small">조회만 하며 저장된 학년과 진급 기준은 바꾸지 않습니다.</p>
+        </div>
+    {% endif %}
+    {% if activity.learning_map.grade is not none %}
+    <div class="learning-progress-list">
+        {% for area in activity.learning_map.areas %}
+            <article class="learning-course-area" data-domain="{{ area.domain }}"{% if area.domain == 'village' %} id="village-learning"{% endif %}>
+                <div class="learning-course-heading">
+                    <div class="learning-course-heading-group">
+                        <h3>{{ area.label }} <span>{{ area.description }}</span></h3>
+                        {% if area.domain == 'village' %}
+                            <nav class="learning-village-grades" aria-label="Village 조회 학년">
+                                {% for number in range(1, 5) %}
+                                    <a href="{{ village_grade_url(number) }}"{% if area.grade == number %} aria-current="true"{% endif %}>{{ number }}학년</a>
+                                {% endfor %}
+                            </nav>
+                        {% endif %}
+                    </div>
+                    <span>{{ area.scope_label }} · {{ area.expected_stages }}개 과정</span>
+                </div>
+                <ul class="learning-course-grid{% if area.stages|length > 4 %} learning-course-grid--many{% endif %}"
+                    aria-label="{{ area.label }} {{ area.scope_label }} 과정">
+                    {% for stage in area.stages %}
+                        <li data-state="{{ stage.state }}">
+                            {% if stage.link_id %}
+                                {% set destination = url_for('voca.voca_level_words', level_id=stage.link_id) if area.domain == 'voca' else (url_for('village.detail', village_number=stage.link_id) if area.domain == 'village' else url_for('story.chapter_stories', chapter_id=stage.link_id)) %}
+                                <a class="learning-course-box"
+                                   href="{{ destination }}"
+                                   aria-label="{{ area.label }} {{ stage.label }} · {{ stage.state_label }}">{{ box_content(stage, area.grade) }}</a>
+                            {% else %}
+                                <div class="learning-course-box">{{ box_content(stage, area.grade) }}</div>
+                            {% endif %}
+                        </li>
+                    {% else %}
+                        <li class="learning-no-course">이 학년에 등록된 과정이 없습니다.</li>
+                    {% endfor %}
+                </ul>
+                <div class="learning-course-summary">
+                    <p>
+                        <span>인증</span> <strong>{{ area.certification_label }}</strong>
+                    </p>
+                    <p>
+                        <span>{{ area.learning_caption }}</span> <strong>{{ area.learning_label }}</strong>
+                    </p>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <footer class="learning-overview-footer">
+        <p>저장된 학습·열람·시험 기록을 기준으로 상태를 표시합니다.</p>
+        <a href="{{ url_for('school.student_history', user_id=learner.id) }}">학습 기록 보기 <span aria-hidden="true">→</span></a>
+    </footer>
+</section>

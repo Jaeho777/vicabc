@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20260802-voca-alignment-v9">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/account-navigation.css') }}?v=20261016-profile-v1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/account-navigation.css') }}?v=20261207-management-entry">
     {% block extra_head %}{% endblock %}
 
 
@@ -24,6 +24,7 @@
             <ul class="navbar-nav dashboard-account-nav">
                 {% if current_user.is_authenticated %}
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('main.notices') }}">공지사항</a></li>
+                    {% if school_enabled and school_management %}<li class="nav-item"><a class="nav-link account-management-link" href="{{ school_management.url }}">{{ school_management.label }}</a></li>{% endif %}
                     {% if current_user.is_admin %}
                     <li class="nav-item"><a class="nav-link account-write-link" href="{{ url_for('main.notice_create') }}">공지 작성</a></li>
                     {% endif %}
@@ -39,6 +40,9 @@
                 {% endif %}
             </ul>
             {% else %}
+            {% if current_user.is_authenticated and school_enabled and school_management %}
+            <a class="account-management-shortcut d-lg-none" href="{{ school_management.url }}">{{ school_management.label }}</a>
+            {% endif %}
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <i class="bi bi-list" aria-hidden="true"></i>
             </button>
@@ -65,13 +69,14 @@
                         <ul class="dropdown-menu" aria-labelledby="certificationDropdown">
                             <li><a class="dropdown-item" href="{{ url_for('exam.voca_index') }}">VOCA</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('story.story_exam_index') }}">STORY</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('village.exam') }}">Village</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('village.index', mode='certification') }}">Village</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('exam.math_index') }}">수학시험</a></li>
                         </ul>
                     </li>
                 </ul>
                 <ul class="navbar-nav vic-account-nav">
                     {% if current_user.is_authenticated %}
+                        {% if school_enabled and school_management %}<li class="nav-item"><a class="nav-link account-management-link {% if (request.endpoint or '').startswith('school.') %}active{% endif %}" href="{{ school_management.url }}">{{ school_management.label }}</a></li>{% endif %}
                         <li class="nav-item">
                             <a class="nav-link {% if (request.endpoint or '').startswith('main.notice') %}active{% endif %}" href="{{ url_for('main.notices') }}">공지사항</a>
                         </li>
@@ -80,7 +85,7 @@
                             <a class="nav-link account-write-link" href="{{ url_for('main.notice_create') }}">공지 작성</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if (request.endpoint or '').startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.admin') }}">관리자</a>
+                            <a class="nav-link {% if (request.endpoint or '').startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.admin') }}">콘텐츠·회원 관리</a>
                         </li>
                         {% endif %}
                         <li class="nav-item">

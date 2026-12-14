@@ -26,7 +26,7 @@
         <div class="voca-level-hero-body">
             <div class="voca-level-hero-progress" aria-label="학습 진도">
                 <div class="curriculum-progress"><span style="width: {{ percent }}%"></span></div>
-                <span>{{ completed_words }}/{{ total_words }} 단어 완료</span>
+                <span>인증완료 {{ completed_words }}/{{ total_words }} 단어</span>
             </div>
             <a href="{{ url_for('voca.level_practice', level_id=level.id) }}" class="btn btn-primary voca-level-main-action">
                 <i class="bi bi-shuffle" aria-hidden="true"></i>
@@ -63,7 +63,7 @@
                             {% if vocabulary.id in vocabulary_progress %}
                                 {% set progress = vocabulary_progress[vocabulary.id] %}
                                 {% if progress.status == 2 %}
-                                <span class="word-learning-status is-complete">학습완료</span>
+                                <span class="word-learning-status is-complete">인증완료</span>
                                 {% elif progress.status == 1 %}
                                 <span class="word-learning-status is-learning">학습중</span>
                                 {% else %}

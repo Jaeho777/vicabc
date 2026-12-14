@@ -3368,6 +3368,46 @@ body.theme-voca .voca-curriculum-section > .section-tabs {
     }
 }
 
+/* VOCA alignment: one body grid controls every element below the title bar. */
+body.theme-voca .voca-curriculum-section {
+    padding: 0;
+}
+
+body.theme-voca .voca-curriculum-section > .section-heading {
+    margin: 0;
+}
+
+body.theme-voca .voca-curriculum-body {
+    padding: 24px 35px 32px;
+}
+
+body.theme-voca .voca-curriculum-body > .section-tabs {
+    box-sizing: border-box;
+    width: auto;
+    min-height: 32px;
+    margin: 0 -12px 12px;
+    padding: 0 12px;
+}
+
+body.theme-voca .voca-curriculum-body .voca-grade-tabs,
+body.theme-voca .voca-curriculum-body .curriculum-grid {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+@media (max-width: 720px) {
+    body.theme-voca .voca-curriculum-body {
+        padding: 20px 16px 24px;
+    }
+
+    body.theme-voca .voca-curriculum-body > .section-tabs {
+        margin-right: -8px;
+        margin-left: -8px;
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}
+
 body.theme-dashboard .reference-notice-list a {
     min-width: 0;
     overflow: hidden;

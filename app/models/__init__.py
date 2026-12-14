@@ -9,6 +9,8 @@ from app.models.story import Story
 from app.models.story_progress import StoryProgress
 from app.models.story_certification import StoryCertification
 from app.models.village_certification import VillageCertification
+from app.models.village_course_attempt import VillageCourseAttempt
 from app.models.village_progress import VillageProgress
 from app.models.notice import Notice
 from app.models.notice_attachment import NoticeAttachment
+from app.models.school import SCHOOL_MODELS

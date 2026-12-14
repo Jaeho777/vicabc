@@ -1,0 +1,5 @@
+{% macro context_fields() %}
+    <input type="hidden" name="csrf_token" value="{{ school_token }}">
+    {% if org %}<input type="hidden" name="organization_id" value="{{ org.id }}">{% endif %}
+    <input type="hidden" name="tab" value="{{ tab }}">
+{% endmacro %}

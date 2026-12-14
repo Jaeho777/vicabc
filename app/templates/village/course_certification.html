@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ course_label }} 인증시험{% endblock %}
+{% block body_class %}theme-learning theme-village{% endblock %}
+{% block content %}
+<div class="learning-shell text-break" id="course-assessment"
+      {% if assessment %}data-answer-url="{{ url_for('village.course_answer', attempt_id=assessment.attempt_id) }}"{% endif %}>
+    <section class="learning-hero">
+        <p class="learning-eyebrow">Village 과별 인증</p>
+        <h1 class="learning-hero-title">{{ course_label }}</h1>
+        <p>{{ village.theme_ko }} · {{ village.lessons|length }}개 레슨의 응답 문장을 모두 평가합니다.</p>
+        <p class="small text-muted mb-0">녹음된 말을 문자로 인식한 뒤 교재 응답 문장과 비교합니다.
+            전체 평균 {{ pass_score }}점 이상이면 이 과의 인증완료입니다. 공인 어학시험이나 발음 전문 평가는 아닙니다.</p>
+    </section>
+    {% if not assessment or assessment.expired %}
+        {% if assessment and assessment.expired %}<p class="alert alert-warning">24시간이 지나 시험이 만료되었습니다. 다시 시작해 주세요.</p>{% endif %}
+        <section class="card mb-4"><div class="card-body">
+            <h2 class="h5">질문을 듣고 배운 응답 문장을 말해 주세요.</h2>
+            <p>마이크 사용을 허용해야 합니다. 각 답변은 최대 20초입니다. 중간에 나가도 24시간 동안 이어서 응시할 수 있습니다.</p>
+            <form action="{{ url_for('village.course_certification', village_number=village.number) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ school_token }}">
+                <button class="btn btn-primary" type="submit">시험 시작·이어하기</button>
+            </form>
+        </div></section>
+    {% else %}
+        <section class="card mb-4"><div class="card-body">
+            <p id="assessment-position" class="small text-muted"></p>
+            <h2 class="h4" id="assessment-prompt"></h2>
+            <div class="d-flex flex-wrap gap-2 my-3" id="assessment-controls">
+                <button type="button" id="assessment-listen" class="btn btn-outline-primary">질문 듣기</button>
+                <button type="button" id="assessment-record" class="btn btn-primary">답변 녹음</button>
+                <button type="button" id="assessment-stop" class="btn btn-outline-danger" disabled>녹음 종료·제출</button>
+            </div>
+            <p id="assessment-message" role="status" aria-live="polite"></p>
+            <div id="assessment-result" class="alert" hidden></div>
+            <form id="assessment-retry" action="{{ url_for('village.course_certification', village_number=village.number) }}" method="post" {% if not assessment.completed %}hidden{% endif %}>
+                <input type="hidden" name="csrf_token" value="{{ school_token }}">
+                <button class="btn btn-outline-primary" type="submit">다시 응시</button>
+            </form>
+        </div></section>
+        <section class="card mb-4"><div class="card-body">
+            <h2 class="h5">답변 기록</h2>
+            <ol id="assessment-history" class="ps-4 mb-0"></ol>
+        </div></section>
+        <script type="application/json" id="assessment-state">{{ assessment|tojson }}</script>
+        <input id="assessment-csrf" type="hidden" value="{{ school_token }}">
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" href="{{ url_for('village.detail', village_number=village.number) }}">이 과 학습으로</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('auth.profile') }}">내 학습현황</a>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if assessment and not assessment.expired %}
+<script src="{{ url_for('static', filename='js/village-assessment.js') }}?v=20261130-status" defer></script>
+{% endif %}
+{% endblock %}

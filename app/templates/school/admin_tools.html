@@ -1,0 +1,44 @@
+{% if applications %}
+    <details class="school-panel" id="applications">
+        <summary>가입 신청 {{ applications|length }}건</summary>
+        <ul>
+            {% for entry in applications %}
+                <li>{{ entry.user.full_name }} · {{ entry.user.username }} · {{ entry.organization_name }}</li>
+            {% endfor %}
+        </ul>
+        <p class="school-note">교회 추가에서 총관리자를 지정하거나 ‘교사’에서 가입 아이디를 검색해 연결하세요.</p>
+    </details>
+{% endif %}
+{% if request.args.get('reset') == '1' or request.endpoint == 'school.admin_password' %}
+    <details class="school-panel school-admin-reset" open>
+        <summary>계정 비밀번호 재설정</summary>
+        <p class="school-note">분실 신고 시 본인 확인 후 사용하세요. 기존 비밀번호는 조회할 수 없습니다.</p>
+        <form method="post"
+              action="{{ url_for('school.admin_password') }}"
+              class="school-form">
+            {{ context_fields() }}
+            <label>
+                대상 아이디
+                <input name="username"
+                       required
+                       maxlength="80"
+                       value="{{ form_values.get('username', '') }}">
+            </label>
+            <label>
+                새 비밀번호
+                <input name="password"
+                       type="password"
+                       required
+                       minlength="4"
+                       maxlength="128"
+                       autocomplete="new-password">
+            </label>
+            <div class="school-form-actions">
+                <button class="school-button">비밀번호 재설정</button>
+            </div>
+        </form>
+    </details>
+{% else %}
+    <a class="school-text-link school-reset-link"
+       href="{{ url_for('school.dashboard', tab='organizations', reset=1) }}">계정 비밀번호 재설정</a>
+{% endif %}

@@ -1,0 +1,60 @@
+<section class="school-account-editor" id="account-editor" aria-labelledby="account-editor-title">
+    <div class="school-panel-head">
+        <h3 id="account-editor-title">{{ label }} 등록</h3>
+        <a class="school-text-link"
+           href="{{ url_for('school.dashboard', organization_id=org.id, tab=tab) }}">닫기</a>
+    </div>
+    <p class="school-note">새 아이디를 직접 등록합니다. 이미 사용 중인 아이디는 등록할 수 없습니다.</p>
+    <form method="post" action="{{ url_for('school.account_create') }}" class="school-form">
+        {{ context_fields() }}
+        <input type="hidden" name="role" value="{{ 'student' if is_students else 'teacher' }}">
+        <label for="registration-name">이름
+            <input id="registration-name" name="full_name" required maxlength="100"
+                   value="{{ form_values.get('full_name', '') }}" autocomplete="off">
+        </label>
+        <label for="registration-username">아이디
+            <input id="registration-username" name="username" required minlength="3" maxlength="80"
+                   pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,79}"
+                   value="{{ form_values.get('username', '') }}" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <small>영문·숫자·밑줄·점·하이픈 3~80자. 중복 여부는 저장 시 확인합니다.</small>
+        </label>
+        <label for="registration-password">초기 비밀번호
+            <input id="registration-password" name="password" type="password" required
+                   minlength="{{ 4 if is_students else 10 }}" maxlength="128" autocomplete="new-password">
+            <small>{{ '4' if is_students else '10' }}자 이상. 기존 비밀번호는 조회할 수 없습니다.</small>
+        </label>
+        {% if is_students %}
+            <label for="registration-grade">학년
+                <select id="registration-grade" name="grade" required>
+                    <option value="">학년 선택</option>
+                    {% for value, text in grade_options %}
+                        <option value="{{ value }}" {% if form_values.get('grade') == value %}selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        {% endif %}
+        <label for="registration-phone">{{ '학생 연락처' if is_students else '교사 연락처 (선택)' }}
+            <input id="registration-phone" name="phone" type="tel" maxlength="24"
+                   {% if is_students %}required{% endif %} value="{{ form_values.get('phone', '') }}" autocomplete="off">
+        </label>
+        {% if is_students %}
+            <label for="registration-parent-phone">학부모 연락처
+                <input id="registration-parent-phone" name="parent_phone" type="tel" required maxlength="24"
+                       value="{{ form_values.get('parent_phone', '') }}" autocomplete="off">
+            </label>
+            {% if school_role != 'teacher' %}
+                <label for="registration-teacher">담당 교사
+                    <select id="registration-teacher" name="teacher_id">
+                        <option value="">미배정</option>
+                        {% for teacher in teachers if teacher.active %}
+                            <option value="{{ teacher.user_id }}" {% if form_values.get('teacher_id') == teacher.user_id|string %}selected{% endif %}>{{ teacher.user.full_name }} ({{ school_role_labels[teacher.role] }})</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% else %}
+                <p class="school-note">담당 교사: {{ current_user.full_name }} · 등록 시 자동 배정됩니다.</p>
+            {% endif %}
+        {% endif %}
+        <div class="school-form-actions"><button class="school-button" type="submit">{{ label }} 등록</button></div>
+    </form>
+</section>

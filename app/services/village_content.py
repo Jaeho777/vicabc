@@ -2,10 +2,17 @@ from app.services.village_content_extra import EXTRA_VILLAGE_BLUEPRINTS
 
 
 VILLAGE_TOTAL_COUNT = 16
+VILLAGE_IMAGE_NUMBERS = frozenset(set(range(1, VILLAGE_TOTAL_COUNT + 1)) - {16})
 
 
 def _audio_path(village_number, filename):
     return f"audio/village/{village_number}/{filename}"
+
+
+def _image_path(village_number, lesson_number):
+    if village_number not in VILLAGE_IMAGE_NUMBERS:
+        return None
+    return f"images/village/{village_number:02d}/lesson{lesson_number}.png"
 
 
 def _lesson(village_number, lesson_number, prompt, response, practice_keywords, title=None):
@@ -25,6 +32,7 @@ def _lesson(village_number, lesson_number, prompt, response, practice_keywords, 
         "practice_audio_filename": practice_audio_filename,
         "base_audio_path": _audio_path(village_number, base_audio_filename),
         "practice_audio_path": _audio_path(village_number, practice_audio_filename),
+        "image_path": _image_path(village_number, lesson_number),
         "practice_reference_text": None,
         "practice_keywords": practice_keywords,
     }
@@ -133,22 +141,22 @@ VILLAGE_CONTENT = {
     },
     5: {
         "number": 5,
-        "theme_ko": "식당",
-        "theme_en": "Restaurant",
-        "summary": "식당에서 주문하고 맛을 표현하며 식사 상황에서 쓰는 기본 회화를 연습합니다.",
+        "theme_ko": "친구",
+        "theme_en": "Friend",
+        "summary": "친구를 만나 인사하고 함께 놀며 마음을 나누는 상황의 기본 회화를 연습합니다.",
         "lessons": [
-            _lesson(5, 1, "Are you hungry?", "Yes, I am.", ["thirsty", "full", "starving"]),
-            _lesson(5, 2, "What do you want to eat?", "I want a burger.", ["pizza", "taco", "sandwich"]),
-            _lesson(5, 3, "Can I have some water?", "Sure. Here you are.", ["juice", "milk", "soda"]),
-            _lesson(5, 4, "How does it taste?", "It's delicious!", ["spicy", "sweet", "salty"]),
-            _lesson(5, 5, "Is it hot?", "No, it's cold.", ["warm", "cool", "freezing"]),
-            _lesson(5, 6, "Do you like spaghetti?", "Yes, I like it.", ["steak", "salad", "soup"]),
-            _lesson(5, 7, "Where is the spoon?", "It's on the table.", ["fork", "knife", "napkin"]),
-            _lesson(5, 8, "Can I have more bread?", "Of course.", ["butter", "jam", "honey"]),
-            _lesson(5, 9, "Are you finished?", "Not yet.", ["ready", "done", "almost"]),
-            _lesson(5, 10, "Do you want dessert?", "Yes, ice cream please.", ["cake", "cookie", "fruit"]),
-            _lesson(5, 11, "How much is it?", "It's five dollars.", ["ten", "seven", "twelve"]),
-            _lesson(5, 12, "Did you enjoy the meal?", "Yes, it was great.", ["wonderful", "nice", "good"]),
+            _lesson(5, 1, "Hello!", "Hi! Nice to meet you.", ["Good morning", "How are you", "Nice to see you"]),
+            _lesson(5, 2, "What's your name?", "I'm Lily.", ["Tom", "Mina", "my friend"]),
+            _lesson(5, 3, "Let's be friends.", "Yes! I'd love that.", ["best friends", "classmates", "friends forever"]),
+            _lesson(5, 4, "Join my team!", "Okay. Let's win!", ["group", "club", "game"]),
+            _lesson(5, 5, "Can I sit with you?", "Sure! Come here.", ["next to you", "with us", "by me"]),
+            _lesson(5, 6, "Can I help you?", "Yes, please. Thank you!", ["need help", "help me", "thanks"]),
+            _lesson(5, 7, "Do you want ice cream?", "Yes, it's my favorite!", ["cookie", "juice", "pizza"]),
+            _lesson(5, 8, "Let's talk.", "Sure. I have a question.", ["chat", "tell me", "listen"]),
+            _lesson(5, 9, "Can I ask you something?", "Yes. What is it?", ["a question", "about school", "one thing"]),
+            _lesson(5, 10, "That's a good answer.", "Thank you!", ["great idea", "nice job", "good work"]),
+            _lesson(5, 11, "Goodbye, my friend.", "See you tomorrow!", ["See you later", "Take care", "Bye for now"]),
+            _lesson(5, 12, "I feel happy when I'm with you!", "Me too! Friends forever!", ["glad", "excited", "happy"]),
         ],
     },
 }

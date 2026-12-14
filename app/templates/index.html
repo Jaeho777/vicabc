@@ -1,89 +1,110 @@
 {% extends "base.html" %}
-
 {% block body_class %}theme-dashboard{% endblock %}
 {% block title %}학습 대시보드 - VIC 에듀케이션{% endblock %}
-
+{% block extra_head %}
+    {% if school_enabled %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/learning-map.css') }}?v=20261207-grade-picker">
+    {% endif %}
+{% endblock %}
 {% block content %}
-<div class="reference-dashboard">
-    <section class="reference-welcome" aria-labelledby="welcome-title">
-        <h1 id="welcome-title">{{ current_user.full_name or current_user.username }}님, 환영합니다!</h1>
-        <p>오늘도 즐겁게 영어 공부를 시작해볼까요?</p>
-    </section>
-
-    <section class="reference-products" aria-label="학습 영역">
-        <article class="reference-product reference-product-voca">
-            <div class="reference-product-copy">
-                <div class="reference-product-title-row">
-                    <h2>VOCA</h2>
-                    <a href="{{ url_for('exam.voca_index') }}" class="reference-certification">인증 시험 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-                </div>
-                <p>듣고 말하고 쓰며 외우는 단어 학습</p>
-            </div>
-            <a href="{{ url_for('voca.index') }}" class="reference-study-action">학습하기 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-        </article>
-
-        <article class="reference-product reference-product-story">
-            <div class="reference-product-copy">
-                <div class="reference-product-title-row">
-                    <h2>Bible Story</h2>
-                    <a href="{{ url_for('story.story_exam_index') }}" class="reference-certification">인증 시험 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-                </div>
-                <p>영어 성경으로 배우는 이야기 영어</p>
-            </div>
-            <a href="{{ url_for('story.index') }}" class="reference-study-action">학습하기 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-        </article>
-
-        <article class="reference-product reference-product-village">
-            <div class="reference-product-copy">
-                <div class="reference-product-title-row">
-                    <h2>Village</h2>
-                    <a href="{{ url_for('village.exam') }}" class="reference-certification">인증 시험 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-                </div>
-                <p>상황별 표현과 문장으로 배우는 실전 영어</p>
-            </div>
-            <a href="{{ url_for('village.index') }}" class="reference-study-action">학습하기 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-        </article>
-    </section>
-
-    <div class="reference-lower-grid">
-        <section class="reference-panel" id="dashboard-notices" aria-labelledby="notice-title">
-            <header class="reference-panel-heading">
-                <h2 id="notice-title"><span class="reference-heading-dot" aria-hidden="true"></span>공지사항</h2>
-                <div class="account-notice-actions">
-                    {% if current_user.is_admin %}<a href="{{ url_for('main.notice_create') }}">공지 작성 · PPT 업로드</a>{% endif %}
-                    <a href="{{ url_for('main.notices') }}">더보기</a>
-                </div>
-            </header>
-            <ul class="reference-notice-list">
-                {% for notice in notices %}
-                <li>
-                    <a href="{{ url_for('main.notice_detail', notice_id=notice.id) }}">{{ notice.title }}</a>
-                    <time datetime="{{ notice.published_at.isoformat() }}">{{ notice.published_at.strftime('%m.%d') }}</time>
-                </li>
-                {% else %}
-                <li class="reference-empty-state">등록된 공지가 없습니다.</li>
-                {% endfor %}
-            </ul>
+    <div class="reference-dashboard">
+        <section class="reference-welcome" aria-labelledby="welcome-title">
+            <h1 id="welcome-title">{{ current_user.full_name or current_user.username }}님, 환영합니다!</h1>
+            <p>오늘도 즐겁게 영어 공부를 시작해볼까요?</p>
         </section>
-
-        <section class="reference-panel" id="dashboard-ranking" aria-labelledby="ranking-title">
-            <header class="reference-panel-heading">
-                <h2 id="ranking-title"><i class="bi bi-trophy-fill" aria-hidden="true"></i> 이번 주 랭킹</h2>
-                <a href="{{ url_for('main.ranking') }}">전체보기</a>
-            </header>
-            <ol class="reference-ranking-list">
-                {% for entry in rankings %}
-                <li class="reference-ranking-item {% if loop.index == 1 %}rank-one{% elif loop.index == 2 %}rank-two{% elif loop.index == 3 %}rank-three{% endif %}">
-                    <span class="reference-rank">{% if loop.index <= 3 %}<i class="bi bi-award-fill" aria-hidden="true"></i>{% endif %} {{ loop.index }}위</span>
-                    <span class="reference-ranking-avatar {{ entry.avatar_class }}">{{ entry.initial }}</span>
-                    <span class="reference-ranking-name">{% if entry.user.id == current_user.id %}나 ({{ entry.display_name }}){% else %}{{ entry.display_name }}{% endif %}</span>
-                    <strong>{{ '{:,}'.format(entry.score) }}점</strong>
-                </li>
-                {% else %}
-                <li class="reference-ranking-empty">이번 주 학습 기록이 아직 없습니다.</li>
-                {% endfor %}
-            </ol>
+        {% include 'school/management_entry.html' %}
+        {% if activity %}
+            {% include 'school/activity.html' %}
+        {% endif %}
+        <section class="reference-products" aria-label="학습 영역">
+            <article class="reference-product reference-product-voca">
+                <div class="reference-product-copy">
+                    <div class="reference-product-title-row">
+                        <h2>VOCA</h2>
+                        <a href="{{ url_for("exam.voca_index") }}"
+                           class="reference-certification">인증 시험 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+                    </div>
+                    <p>듣고 말하고 쓰며 외우는 단어 학습</p>
+                </div>
+                <a href="{{ url_for("voca.index") }}" class="reference-study-action">학습하기 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+            </article>
+            <article class="reference-product reference-product-village">
+                <div class="reference-product-copy">
+                    <div class="reference-product-title-row">
+                        <h2>Village</h2>
+                        <a href="{{ url_for("village.index", mode="certification") }}" class="reference-certification">인증 시험 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+                    </div>
+                    <p>상황별 표현과 문장으로 배우는 실전 영어</p>
+                </div>
+                <a href="{{ url_for("village.index") }}" class="reference-study-action">학습하기 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+            </article>
+            <article class="reference-product reference-product-story">
+                <div class="reference-product-copy">
+                    <div class="reference-product-title-row">
+                        <h2>Bible Story</h2>
+                        <a href="{{ url_for("story.story_exam_index") }}"
+                           class="reference-certification">인증 시험 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+                    </div>
+                    <p>영어 성경으로 배우는 이야기 영어</p>
+                </div>
+                <a href="{{ url_for("story.index") }}" class="reference-study-action">학습하기 <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+            </article>
         </section>
+        <div class="reference-lower-grid">
+            <section class="reference-panel"
+                     id="dashboard-notices"
+                     aria-labelledby="notice-title">
+                <header class="reference-panel-heading">
+                    <h2 id="notice-title">
+                        <span class="reference-heading-dot" aria-hidden="true"></span>공지사항
+                    </h2>
+                    <div class="account-notice-actions">
+                        {% if current_user.is_admin %}<a href="{{ url_for("main.notice_create") }}">공지 작성 · PPT 업로드</a>{% endif %}
+                        <a href="{{ url_for("main.notices") }}">더보기</a>
+                    </div>
+                </header>
+                <ul class="reference-notice-list">
+                    {% for notice in notices %}
+                        <li>
+                            <a href="{{ url_for('main.notice_detail', notice_id=notice.id) }}">{{ notice.title }}</a>
+                            <time datetime="{{ notice.published_at.isoformat() }}">{{ notice.published_at.strftime("%m.%d") }}</time>
+                        </li>
+                    {% else %}
+                        <li class="reference-empty-state">등록된 공지가 없습니다.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="reference-panel"
+                     id="dashboard-ranking"
+                     aria-labelledby="ranking-title">
+                <header class="reference-panel-heading">
+                    <h2 id="ranking-title">
+                        <i class="bi bi-trophy-fill" aria-hidden="true"></i> 이번 주 랭킹
+                    </h2>
+                    <a href="{{ url_for("main.ranking") }}">전체보기</a>
+                </header>
+                <ol class="reference-ranking-list">
+                    {% for entry in rankings %}
+                        <li class="reference-ranking-item {% if loop.index == 1 %}rank-one{% elif loop.index == 2 %}rank-two{% elif loop.index == 3 %}rank-three{% endif %}">
+                            <span class="reference-rank">
+                                {% if loop.index <= 3 %}<i class="bi bi-award-fill" aria-hidden="true"></i>{% endif %}
+                            {{ loop.index }}위</span>
+                            <span class="reference-ranking-avatar {{ entry.avatar_class }}">{{ entry.initial }}</span>
+                            <span class="reference-ranking-name">
+                                {% if entry.user.id == current_user.id %}
+                                    나 ({{ entry.display_name }})
+                                {% else %}
+                                    {{ entry.display_name }}
+                                {% endif %}
+                            </span>
+                            <strong>{{ '{:,}'.format(entry.score) }}점</strong>
+                        </li>
+                    {% else %}
+                        <li class="reference-ranking-empty">이번 주 학습 기록이 아직 없습니다.</li>
+                    {% endfor %}
+                </ol>
+            </section>
+        </div>
     </div>
-</div>
 {% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}학생·교사 관리 - VICABC{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/school.css') }}?v=20261102">
+    {% block school_extra_head %}{% endblock %}
+{% endblock %}
+{% block content %}
+    <section class="school-page {% block school_page_class %}{% endblock %}">
+        <header class="school-heading">
+            <div>
+                <p class="school-eyebrow">{{ school_position or 'VICABC 학습 관리' }}</p>
+                <h1>
+                    {% block school_title %}소속 관리{% endblock %}
+                </h1>
+            </div>
+            {% block school_header_actions %}
+                <a class="school-button secondary" href="{{ url_for('auth.profile') }}">마이페이지</a>
+            {% endblock %}
+        </header>
+        {% block school_navigation %}
+            <nav class="school-tabs" aria-label="계정 메뉴">
+                <a href="{{ url_for('auth.profile') }}">내 정보·학습현황</a>
+                {% if school_role in ['admin','master','teacher'] %}
+                    <a href="{{ url_for('school.dashboard') }}">
+                        {% if school_role == 'teacher' %}
+                            담당 학생
+                        {% else %}
+                            소속·계정 관리
+                        {% endif %}
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('main.notices') }}">수업자료·PPT 보기</a>
+            </nav>
+        {% endblock %}
+        {% block school_content %}{% endblock %}
+    </section>
+{% endblock %}

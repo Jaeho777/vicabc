@@ -1,0 +1,32 @@
+<nav class="school-tabs" aria-label="마이페이지 메뉴">
+    <a href="#activity-title">학습현황</a><a href="#profile-info-title">내 정보</a>
+    {% if school_management %}
+        <a href="{{ school_management.url }}">{{ school_management.label }}</a>
+    {% endif %}
+    <a href="{{ url_for('main.notices') }}">수업자료·PPT 보기</a>
+</nav>
+{% if school_application %}
+    <p class="school-panel">교사·단체 가입 승인 대기 중입니다. 관리자가 소속·권한을 지정한 뒤 학생 관리 메뉴가 열립니다.</p>
+{% endif %}
+{% if school_counts %}
+    <section class="school-panel">
+        <h2>{{ school_member.organization.name }} 인원 현황</h2>
+        <div class="school-metrics">
+            <div>
+                <span>교사 · 총관리자 교사 포함</span><strong>{{ school_counts.teachers }}<small>명</small></strong>
+                <p class="school-note">일반교사 등록 한도 {{ school_counts.teacher_limit }}명</p>
+            </div>
+            <div>
+                <span>학생</span><strong>{{ school_counts.students }}<small>/ {{ school_counts.student_limit }}명</small></strong>
+            </div>
+        </div>
+    </section>
+{% endif %}
+{% if school_role == 'student' %}
+    {% include 'school/activity.html' %}
+{% else %}
+    <details class="school-panel">
+        <summary>내 학습현황</summary>
+        {% include 'school/activity.html' %}
+    </details>
+{% endif %}

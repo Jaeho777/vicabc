@@ -28,6 +28,7 @@
                         {% endwith %}
                         
                         <form method="POST" action="{{ url_for('auth.register') }}">
+                            <input type="hidden" name="csrf_token" value="{{ auth_csrf_token() }}">
                             <div class="row">
                                 <!-- 기본 정보 섹션 -->
                                 <div class="col-md-6">
@@ -64,7 +65,7 @@
                                     <div class="mb-3">
                                         <label for="security_answer" class="form-label">보안 질문 답변 *</label>
                                         <input type="text" class="form-control" id="security_answer" name="security_answer" required>
-                                        <div class="form-text">비밀번호 찾기에 사용됩니다. 기억하기 쉬운 답변을 입력하세요.</div>
+                                        <div class="form-text">자동 비밀번호 복구에는 사용하지 않습니다. 분실 시 담당 교사에게 문의해주세요.</div>
                                     </div>
                                 </div>
                                 
