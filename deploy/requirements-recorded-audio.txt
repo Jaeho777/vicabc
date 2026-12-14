@@ -1,0 +1,4 @@
+# Build-only, Python 3.12; no new web-server dependency or runtime speech API.
+numpy==2.5.5
+soundfile==0.13.1
+lameenc==1.8.1

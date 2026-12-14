@@ -23,7 +23,7 @@
 | 서버 | Ubuntu 22.04.5 LTS, Nginx 1.18 → Gunicorn 23.0.0 |
 | DB | MySQL 8.0.46 / `voca_app` / utf8mb4 / SQLAlchemy 2.0.39 / PyMySQL |
 | 음성 인식 | 서버 Whisper `small`, PyTorch, 시스템 FFmpeg |
-| VOCA 듣기 | 오프라인 생성 MP3. 기본 재생은 기기 TTS나 유료 API를 쓰지 않음 |
+| VOCA 듣기 | 사이트 MP3만 재생. 기기 TTS·저장된 기기 음성 선택·유료 API 사용 안 함. [녹음 보정](docs/VOCA_AUDIO_20261214.md) |
 | PPT 보기 | LibreOffice + Poppler, 비권한 격리 변환 작업 |
 | 운영 위치 | `/var/www/voca_app`, `voca_app.service`, 진입점 `wsgi:app` |
 

@@ -22,3 +22,13 @@ def voca_audio_path(word):
 
 def voca_preview_path():
     return audio_manifest()["preview"].get("path")
+
+
+def voca_audio_credit(word):
+    key = " ".join(unicodedata.normalize("NFKC", word or "").strip().casefold().split())
+    credit = audio_manifest()['words'].get(key, {}).get('recording')
+    if not isinstance(credit, dict) or credit.get('license') != 'CC0-1.0':
+        return None
+    if not str(credit.get('source_url', '')).startswith('https://commons.wikimedia.org/wiki/File:'):
+        return None
+    return {'creator': credit.get('creator', ''), 'source_url': credit['source_url']}

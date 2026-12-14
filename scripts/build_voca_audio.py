@@ -35,13 +35,16 @@ def build(arguments):
     session = rt.InferenceSession(str(arguments.model), sess_options=options, providers=["CPUExecutionProvider"])
     voice = Kokoro.from_session(session, str(arguments.voices))
     target = arguments.output_root / "app/data/voca_audio.json"
-    existing = json.loads(target.read_text()) if arguments.only else None
+    current = json.loads(target.read_text()) if target.exists() else None
+    existing = current if arguments.only else None
     inventory = json.loads(arguments.inventory.read_text()) if arguments.inventory else None
     words = {normalized_word(word) for word in arguments.only} if arguments.only else {
         normalized_word(item["word"]) for item in inventory["words"]
     }
     if existing and not words.issubset(existing["words"]):
         raise ValueError("Partial rebuild must only replace existing words")
+    if current and any(current['words'].get(word, {}).get('recording') for word in words):
+        raise ValueError('Refusing to replace reviewed human recordings with synthesized speech; exclude those words.')
     corrections = json.loads((arguments.output_root / "app/data/voca_pronunciation_overrides.json").read_text())["words"]
     if "" in words:
         raise ValueError("Empty vocabulary word")

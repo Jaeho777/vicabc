@@ -32,10 +32,11 @@ def _batches(query, model):
 
 
 def register_school(app):
-    from app.services.voca_audio import voca_audio_path, voca_preview_path
+    from app.services.voca_audio import voca_audio_path, voca_preview_path, voca_audio_credit
 
     app.register_blueprint(school_bp)
-    app.jinja_env.globals.update(voca_audio_path=voca_audio_path, voca_preview_path=voca_preview_path)
+    app.jinja_env.globals.update(voca_audio_path=voca_audio_path, voca_preview_path=voca_preview_path,
+                                voca_audio_credit=voca_audio_credit)
     app.jinja_env.filters["korean_time"] = korean_time
 
     @app.context_processor

@@ -209,13 +209,13 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261214-audio-rate"></script>
+<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261214-mp3-only-v2"></script>
 <script>
 const vocabularyWord = {{ vocabulary.word|tojson }};
 const vocabularyMeaning = {{ vocabulary.meaning|tojson }};
 {% set word_audio = voca_audio_path(vocabulary.word) %}
 {% set preview_audio = voca_preview_path() %}
-const wordPlayer = new window.VICSpeechPlayer({commonVoice: true,
+const wordPlayer = new window.VICSpeechPlayer({
     audioUrl: {{ url_for('static', filename=word_audio)|tojson if word_audio else 'null' }},
     previewUrl: {{ url_for('static', filename=preview_audio)|tojson if preview_audio else 'null' }},
     onState(state, message) {
@@ -490,7 +490,7 @@ function saveExamResult() {
 
 // 이벤트 리스너 등록
 document.addEventListener('DOMContentLoaded', function() {
-    wordPlayer.bindVoiceControls(document.getElementById('speech-voice'), document.getElementById('speech-preview'), document.getElementById('speech-voice-note'));
+    wordPlayer.bindPreviewControls(document.getElementById('speech-preview'), document.getElementById('speech-voice-note'));
     // 초기 세션 스토리지 설정
     sessionStorage.setItem('speakingScore', '0');
     sessionStorage.setItem('englishWritingScore', '0');

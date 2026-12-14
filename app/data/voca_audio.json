@@ -1077,11 +1077,22 @@
       "bytes": 9408
     },
     "class": {
-      "path": "audio/voca/kokoro-heart-v1/0889113e04d3203f0c401c17.mp3",
-      "sha256": "30eb49e9b77d293aed1f82f85f9991bdee5aeedfd9a889461a800b38737a8cb4",
-      "duration": 1.177,
-      "rms": 0.058413,
-      "bytes": 9984
+      "path": "audio/voca/recorded-cc0-v1/f2765b9663c733901f5e4896.mp3",
+      "sha256": "f2765b9663c733901f5e4896097d27dd0f860ac60e41b540597298da435bd45d",
+      "bytes": 14592,
+      "duration": 0.912,
+      "rms": 0.07592,
+      "recording": {
+        "source_sha256": "b0ffec51640904fdef8f168ec452e087d1eab9b063976372339b10063d3dfca5",
+        "source_sha1": "c8fc99280ab67b473ca2c2d9191eeffe95ad73f9",
+        "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Grendelkhan-class.wav",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/LL-Q1860_%28eng%29-Grendelkhan-class.wav",
+        "creator": "Grendelkhan",
+        "language": "en",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "changes": "Converted original WAV to mono MP3 (128 kbps); no added leading silence."
+      }
     },
     "clean": {
       "path": "audio/voca/kokoro-heart-v1/3b066804f6d1d077173cfe4d.mp3",
@@ -4122,17 +4133,21 @@
       "bytes": 9216
     },
     "school": {
-      "path": "audio/voca/kokoro-heart-v1/1c103c228f8349c7a23c879a.mp3",
-      "sha256": "12dea22ab60eddc7c1be97c22ebf80c38fafd376ab9cb20a216804b84bff4e2e",
-      "duration": 1.007,
-      "rms": 0.05667,
-      "bytes": 8448,
-      "pronunciation": {
-        "ipa": "skuːl",
-        "model_phonemes": "skˈul",
-        "voice": "af_bella",
-        "reference": "https://dictionary.cambridge.org/pronunciation/english/school",
-        "note": "단어 앞에 모음을 추가하지 않는 단일 음절. 교재 철자·정답은 변경하지 않음."
+      "path": "audio/voca/recorded-cc0-v1/9e3586c8fa5433770fabcca6.mp3",
+      "sha256": "9e3586c8fa5433770fabcca6d5398e87ba3d78eaabe8a5f27b66e1c48aa36e8c",
+      "bytes": 11520,
+      "duration": 0.72,
+      "rms": 0.019046,
+      "recording": {
+        "source_sha256": "4f6347ca0ebf4549c686b7a36ef450f2c8b2ca01a427f673e72030f4ffdacac7",
+        "source_sha1": "6a20366fd0846ba331ddc3e65c2dea135e6af2eb",
+        "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Grendelkhan-school.wav",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/LL-Q1860_%28eng%29-Grendelkhan-school.wav",
+        "creator": "Grendelkhan",
+        "language": "en",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "changes": "Converted original WAV to mono MP3 (128 kbps); no added leading silence."
       }
     },
     "science": {

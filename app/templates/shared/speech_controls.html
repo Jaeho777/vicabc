@@ -1,10 +1,11 @@
 <div class="speech-voice-controls mx-auto mb-3" style="max-width:340px">
-    <label for="speech-voice" class="form-label small">듣기 음성</label>
-    <div class="d-flex gap-2">
-        <select id="speech-voice" class="form-select form-select-sm" style="min-width:0" aria-describedby="speech-voice-note">
-            <option value="">공통 여성 음성 · 모든 기기 동일</option>
-        </select>
+    <div class="d-flex align-items-center justify-content-between gap-2">
+        <span class="small">공통 영어 음원</span>
         <button id="speech-preview" type="button" class="btn btn-outline-secondary btn-sm" style="min-width:auto;flex-shrink:0">미리 듣기</button>
     </div>
-    <p id="speech-voice-note" class="small text-muted mt-1 mb-0" role="status">기본은 모든 기기에서 같은 여성 음성입니다.</p>
+    <p id="speech-voice-note" class="small text-muted mt-1 mb-0" role="status">모든 기기에서 같은 영어 음원으로 재생합니다.</p>
+    {% set recording_credit = voca_audio_credit(vocabulary.word) %}
+    {% if recording_credit %}
+    <p class="small text-muted mb-0">실제 녹음 · {{ recording_credit.creator }} · CC0 · <a href="{{ recording_credit.source_url }}" target="_blank" rel="noopener noreferrer">출처</a></p>
+    {% endif %}
 </div>

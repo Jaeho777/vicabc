@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "words": {
+    "class": {
+      "input_filename": "class-recorded.wav",
+      "source_sha256": "b0ffec51640904fdef8f168ec452e087d1eab9b063976372339b10063d3dfca5",
+      "source_sha1": "c8fc99280ab67b473ca2c2d9191eeffe95ad73f9",
+      "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Grendelkhan-class.wav",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/LL-Q1860_%28eng%29-Grendelkhan-class.wav",
+      "creator": "Grendelkhan",
+      "language": "en",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "school": {
+      "input_filename": "school-recorded.wav",
+      "source_sha256": "4f6347ca0ebf4549c686b7a36ef450f2c8b2ca01a427f673e72030f4ffdacac7",
+      "source_sha1": "6a20366fd0846ba331ddc3e65c2dea135e6af2eb",
+      "source_url": "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Grendelkhan-school.wav",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/LL-Q1860_%28eng%29-Grendelkhan-school.wav",
+      "creator": "Grendelkhan",
+      "language": "en",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  }
+}
