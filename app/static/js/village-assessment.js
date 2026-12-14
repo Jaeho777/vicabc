@@ -103,7 +103,7 @@
         window.speechSynthesis.cancel();
         const speech = new SpeechSynthesisUtterance(state.prompt);
         speech.lang = "en-US";
-        speech.rate = 0.85;
+        speech.rate = 0.8;
         window.speechSynthesis.speak(speech);
     });
     window.addEventListener("pagehide", () => {

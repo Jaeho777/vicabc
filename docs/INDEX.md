@@ -7,6 +7,7 @@
 | 처음 개발 시작 | [루트 README](../README.md) |
 | 기능·권한·한계·인계 체크리스트 | [HANDOFF](HANDOFF.md) |
 | SSH·DB·백업·배포·복구 | [OPERATIONS](OPERATIONS.md) |
+| 일일 암호화 백업·외부 사본·실제 복원 검사 | [RECOVERY](RECOVERY.md) |
 | 실제 점검 결과·잔여 위험 | [AUDIT_20261214](AUDIT_20261214.md) |
 | MP3·Bible 그림 변경/재생성 | [MEDIA_1208_RELEASE](MEDIA_1208_RELEASE.md) |
 | PPT 첨부·격리 뷰어 | [NOTICE_ATTACHMENTS](NOTICE_ATTACHMENTS.md) |

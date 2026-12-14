@@ -23,6 +23,10 @@ PROJECT = Path('/var/www/voca_app')
 BACKUPS = Path('/opt/vicabc-backups')
 CONFIG_PATHS = (
     '/etc/vicabc/school-1030.env',
+    '/etc/vicabc/backup.json',
+    '/etc/apparmor.d/local/usr.sbin.mysqld',
+    '/etc/systemd/system/vicabc-backup.service',
+    '/etc/systemd/system/vicabc-backup.timer',
     '/etc/systemd/system/voca_app.service',
     '/etc/systemd/system/voca_app.service.d',
     '/etc/systemd/system/vicabc-promote-students.service',

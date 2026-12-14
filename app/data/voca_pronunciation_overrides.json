@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "words": {
+    "school": {
+      "ipa": "skuːl",
+      "model_phonemes": "skˈul",
+      "voice": "af_bella",
+      "reference": "https://dictionary.cambridge.org/pronunciation/english/school",
+      "note": "단어 앞에 모음을 추가하지 않는 단일 음절. 교재 철자·정답은 변경하지 않음."
+    }
+  }
+}

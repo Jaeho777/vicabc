@@ -125,6 +125,16 @@ function addAudio(x) {
     const player=new x.window.VICSpeechPlayer({commonVoice:true,audioUrl:'/static/common.mp3',onState:(...e)=>x.events.push(e)});
     return {player,files};
 }
+test('common MP3 is slightly slower without changing pitch',()=>{
+    const x=setup(),{player,files}=addAudio(x);
+    player.play('school');
+    assert.equal(files[0].playbackRate,0.94);
+    assert.equal(files[0].preservesPitch,true);
+});
+test('device fallback uses the slightly slower English rate',()=>{
+    const x=setup(); x.player.play('school');
+    assert.equal(x.spoken.at(-1).rate,0.76);
+});
 test('common MP3 playback works without any device speech synthesis support',()=>{
     const x=setup(),{player,files}=addAudio(x);delete x.window.speechSynthesis;delete x.window.SpeechSynthesisUtterance;
     assert.equal(player.play('book'),true);assert.equal(files[0].src,'/static/common.mp3');

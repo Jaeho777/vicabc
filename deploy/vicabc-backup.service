@@ -1,0 +1,23 @@
+[Unit]
+Description=VICABC consistent encrypted backup
+After=mysql.service network.target
+StartLimitIntervalSec=2h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/var/www/voca_app
+ExecStart=/var/www/voca_app/venv/bin/python -B scripts/managed_backup.py
+ExecStopPost=/var/www/voca_app/venv/bin/python -B scripts/managed_backup.py --resume-web
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=20min
+# Kill the Python worker first so its finally block restarts the web service.
+KillMode=mixed
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=15min

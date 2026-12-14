@@ -18,6 +18,30 @@ class LearningMediaTests(TestCase):
     tearDown = fixtures.SchoolTests.tearDown
     sign_in = fixtures.SchoolTests.sign_in
 
+    def test_original_story_recording_is_primary_and_ai_is_hidden_backup(self):
+        self.story.audio_filename = 'reference.m4a'
+        db.session.commit()
+        self.sign_in(self.student)
+        html = self.client.get(f'/story/chapter/{self.chapter.id}/practice/1').get_data(as_text=True)
+        self.assertLess(html.index('id="btn-replay-audio"'), html.index('id="btn-tts-listen"'))
+        self.assertIn('id="btn-tts-listen" class="btn btn-outline-secondary d-none"', html)
+        self.assertIn('playing.catch(showFallback)', html)
+
+    def test_missing_original_recording_keeps_accessible_slower_ai_fallback(self):
+        self.story.audio_filename = None
+        db.session.commit()
+        self.sign_in(self.student)
+        html = self.client.get(f'/story/chapter/{self.chapter.id}/practice/1').get_data(as_text=True)
+        self.assertNotIn('id="btn-replay-audio"', html)
+        self.assertIn('id="btn-tts-listen" class="btn btn-outline-secondary"', html)
+        self.assertIn('utterance.rate = 0.8', html)
+
+    def test_school_search_hint_is_just_church_name(self):
+        self.sign_in(self.admin)
+        html = self.client.get('/school/?tab=organizations').get_data(as_text=True)
+        self.assertIn('placeholder="교회 이름"', html)
+        self.assertNotIn('placeholder="교회 이름·총관리자 이름·아이디"', html)
+
     def test_practice_uses_shared_player_and_retains_replay_after_two_listens(self):
         self.sign_in(self.student)
         html = self.client.get(f"/voca/level/{self.level.id}/practice/word/{self.word.id}").get_data(as_text=True)

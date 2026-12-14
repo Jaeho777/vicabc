@@ -1,6 +1,6 @@
 # VICABC · 영어 학습 플랫폼
 
-[운영 사이트](https://www.vicabc.kr/) · [인수인계](docs/HANDOFF.md) · [서버·DB·배포·복구](docs/OPERATIONS.md) · [12/14 점검](docs/AUDIT_20261214.md) · [변경 기록](docs/INDEX.md)
+[운영 사이트](https://www.vicabc.kr/) · [인수인계](docs/HANDOFF.md) · [서버·DB·배포](docs/OPERATIONS.md) · [백업·복원](docs/RECOVERY.md) · [12/14 점검](docs/AUDIT_20261214.md) · [변경 기록](docs/INDEX.md)
 
 현재 운영 제품은 **Python/Flask 기반 별도 웹 애플리케이션**이다. Moodle/PHP 프로젝트가 아니다. 같은 서버의 별도 Moodle 경로와 다른 사이트는 이 저장소의 관리 대상이 아니다.
 
@@ -44,7 +44,7 @@ python scripts/preview_school.py
 
 열기: **http://127.0.0.1:8097/__preview__/** → 역할 선택. 임시 SQLite·더미 사용자만 사용한다. 역할 전환은 로컬 전용 시연 실행기에만 존재한다. `0.0.0.0`으로 바꿔 공개하지 않는다. Bible 시연 문장은 더미이며 운영 DB 복제본이 아니다.
 
-웹 최소 설치만으로 실제 녹음 채점까지 되지는 않는다. 실제 음성 인식 개발에는 Python 3.10/Linux의 `requirements.txt`, FFmpeg, Whisper 모델이 추가로 필요하다. 공통 MP3·그림은 저장소에 포함한다.
+웹 최소 설치만으로 실제 녹음 채점까지 되지는 않는다. 실제 음성 인식에는 FFmpeg·Whisper 모델이 필요하다. 복구 검증한 Python 3.10/Linux x86_64 CPU 설치는 `deploy/requirements-recovery.txt`와 [복원 절차](docs/RECOVERY.md)를 사용한다. 공통 MP3·그림은 저장소에 포함한다.
 
 `.env.example`은 참고용이며 자동 로드되지 않는다. 실제 셸/systemd에서 환경변수를 주입한다. **운영에서 `init_db.py`를 실행하거나 운영 DB로 테스트하지 않는다.** 실데이터 복제는 승인된 비공개 백업을 별도 개발 DB에 복원한다.
 

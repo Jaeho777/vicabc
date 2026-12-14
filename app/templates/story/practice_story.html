@@ -289,11 +289,12 @@
                     {% endif %}
 
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                        <button type="button" id="btn-tts-listen" class="btn btn-outline-primary">AI 발음 듣기</button>
                         {% if story.audio_filename %}
-                        <button type="button" id="btn-replay-audio" class="btn btn-outline-secondary">원본 다시 재생</button>
+                        <button type="button" id="btn-replay-audio" class="btn btn-primary">원본 재생</button>
                         {% endif %}
+                        <button type="button" id="btn-tts-listen" class="btn btn-outline-secondary{% if story.audio_filename %} d-none{% endif %}">AI 발음 듣기 · 보조</button>
                     </div>
+                    <p id="story-audio-status" class="small text-secondary mt-2 mb-0" aria-live="polite">{% if story.audio_filename %}원본 녹음으로 학습합니다.{% else %}원본 녹음이 없어 AI 보조 음성을 사용합니다.{% endif %}</p>
                 </div>
             </div>
 
@@ -470,11 +471,16 @@ function setRecordingUI(isRecording) {
 }
 
 function speakText(text) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        document.getElementById("story-audio-status").textContent = "이 기기는 AI 보조 음성을 지원하지 않습니다.";
+        return;
+    }
+    document.getElementById("story-audio")?.pause();
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";
-    utterance.rate = 0.85;
+    utterance.rate = 0.8;
     utterance.pitch = 1;
 
     const voices = window.speechSynthesis.getVoices();
@@ -747,13 +753,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const replayButton = document.getElementById("btn-replay-audio");
     const storyAudio = document.getElementById("story-audio");
     if (replayButton && storyAudio) {
+        const showFallback = () => {
+            document.getElementById("btn-tts-listen").classList.remove("d-none");
+            document.getElementById("story-audio-status").textContent = "원본을 재생하지 못했습니다. 다시 재생하거나 AI 보조 음성을 이용해주세요.";
+        };
+        storyAudio.addEventListener("error", showFallback, true);
         replayButton.addEventListener("click", () => {
+            window.speechSynthesis?.cancel();
             storyAudio.currentTime = 0;
-            storyAudio.play();
+            const playing = storyAudio.play();
+            if (playing?.catch) playing.catch(showFallback);
         });
     }
 
-    if (window.speechSynthesis.getVoices().length === 0) {
+    if (window.speechSynthesis && window.speechSynthesis.getVoices().length === 0) {
         window.speechSynthesis.addEventListener("voiceschanged", () => {});
     }
 });

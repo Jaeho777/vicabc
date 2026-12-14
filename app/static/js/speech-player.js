@@ -2,9 +2,10 @@
 "use strict";
 
 window.VICSpeechPlayer = class {
-    constructor({onState = () => {}, rate = 0.8, commonVoice = false, audioUrl = null, previewUrl = null} = {}) {
+    constructor({onState = () => {}, rate = 0.76, audioRate = 0.94, commonVoice = false, audioUrl = null, previewUrl = null} = {}) {
         this.onState = onState;
         this.rate = rate;
+        this.audioRate = audioRate;
         this.utterance = null;
         this.generation = 0;
         this.timer = null;
@@ -48,7 +49,7 @@ window.VICSpeechPlayer = class {
 
     bindVoiceControls(select, button, note) {
         if (!select || !button) return;
-        this.previewPlayer = new window.VICSpeechPlayer({rate: 0.9, commonVoice: this.commonVoice, audioUrl: this.previewUrl, onState(state, message) {
+        this.previewPlayer = new window.VICSpeechPlayer({rate: 0.85, audioRate: this.audioRate, commonVoice: this.commonVoice, audioUrl: this.previewUrl, onState(state, message) {
             const busy = state === "loading" || state === "playing";
             button.textContent = busy ? "재생 중" : "미리 듣기";
             button.setAttribute("aria-busy", String(busy));
@@ -135,6 +136,8 @@ window.VICSpeechPlayer = class {
     playAudio(url) {
         const token = ++this.generation;
         const audio = new window.Audio(url);
+        audio.playbackRate = this.audioRate;
+        audio.preservesPitch = true;
         this.audio = audio;
         const fail = () => {
             if (token !== this.generation) return;

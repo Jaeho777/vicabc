@@ -1,0 +1,9 @@
+# BEGIN VICABC PRIVATE RESTORE DRILL
+# Only a separate socket-only test daemon; no public network listener.
+/opt/vicabc-restore-drills/ r,
+/opt/vicabc-restore-drills/drill-*/ r,
+/opt/vicabc-restore-drills/drill-*/mysql-data/ rw,
+/opt/vicabc-restore-drills/drill-*/mysql-data/** rwk,
+/opt/vicabc-restore-drills/drill-*/mysql-run/ rw,
+/opt/vicabc-restore-drills/drill-*/mysql-run/** rwk,
+# END VICABC PRIVATE RESTORE DRILL

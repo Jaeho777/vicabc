@@ -1,5 +1,13 @@
 # VOCA 듣기·Bible Story 그림 수정 — 2026-12-08
 
+## 12/14 후속 음성 조정
+
+- 기기 공통 MP3는 `playbackRate=0.94`, 음높이 유지. 기기 TTS 기본 0.76, 미리 듣기 0.85. Village 시험 보조 음성은 각각 0.80/0.85로 소폭 늦췄다. Village 연습의 원본 녹음 속도는 변경하지 않았다.
+- `school`은 [Cambridge의 /skuːl/](https://dictionary.cambridge.org/pronunciation/english/school)을 참고해 `app/data/voca_pronunciation_overrides.json`의 명시적 음소·`af_bella` 음성으로 해당 단어만 재생성했다. 기본/나머지 단어는 `af_heart`다. 전체 801 MP3 합계 7,985,088바이트. 새 음원 URL은 해시 기반이라 이전 캐시와 충돌하지 않는다.
+- 발음 보정은 `build_voca_audio.py --only school --model ... --voices ...`로 재현한다. 모델·보이스 해시를 검증하고 다른 799단어와 미리 듣기는 그대로 둔다. 채점 정답/기준은 바꾸지 않는다.
+- Bible Story의 두 재생 버튼은 원본을 먼저 배치하고 원본이 있는 동안 AI를 숨긴다. 원본 부재/재생 실패 시에만 AI 보조를 보인다. Village에 새 AI 버튼을 추가하지 않는다. Bible AI 보조는 기기 영어 음성이므로 VOCA MP3처럼 모든 기기에서 같은 목소리는 아니다.
+- 실제 Windows/휴대폰에서 수정본을 사람이 듣는 검수는 아직 아니다. 음성인식의 단독 단어 결과는 발음 정확도 보증이 아니다.
+
 ## 수정 내용
 
 - VOCA 학습·인증시험의 중복 음성 코드를 `app/static/js/speech-player.js`로 통합했다. 재생 중 음성 객체를 보관하고, 일시정지 상태를 해제하며, 지연·실패를 화면에 알린다. 시작 지연의 자동 재시도는 한 번으로 제한한다. 페이지 이동·녹음 시작 때 이전 음성을 취소한다.

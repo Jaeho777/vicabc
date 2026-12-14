@@ -9,7 +9,7 @@
     <input type="hidden" name="tab" value="organizations">
     <label for="church-query">교회 검색</label>
     <div class="school-church-search-controls">
-        <input type="search" id="church-query" name="church_q" value="{{ church_query }}" maxlength="100" placeholder="교회 이름·총관리자 이름·아이디">
+        <input type="search" id="church-query" name="church_q" value="{{ church_query }}" maxlength="100" placeholder="교회 이름">
         <button class="school-button" type="submit">검색</button>
         {% if church_query %}<a class="school-button secondary" href="{{ url_for('school.dashboard', tab='organizations') }}">전체 보기</a>{% endif %}
     </div>

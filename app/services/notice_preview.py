@@ -329,6 +329,9 @@ def prepare_preview(attachment):
             # The converter cannot create host files: its only writable directory
             # is a size-capped temporary filesystem mounted inside this job.
             job.mkdir(mode=0o711)
+            # mkdir's mode is masked by the caller's umask (e.g. backup 0077).
+            # The unprivileged worker needs traversal, never directory listing.
+            job.chmod(0o711)
             source = attachment_path(storage_name)
             input_path = job / ("input" + source.suffix)
             with source.open("rb") as input_file, input_path.open("xb") as output_file:

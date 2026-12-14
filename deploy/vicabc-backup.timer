@@ -1,0 +1,10 @@
+[Unit]
+Description=VICABC daily encrypted backup (Korea time)
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 Asia/Seoul
+Persistent=true
+Unit=vicabc-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,25 @@
+{
+  "archive_sha256": "71b5f82caa329896740a23a5d0a6535c96f4cce98589a154bceed8b473ef2b9a",
+  "production_restored": false,
+  "files_verified": 3114,
+  "tables_verified": 25,
+  "users_restored": 49,
+  "all_table_fingerprints_equal": true,
+  "authentication_hashes_preserved": true,
+  "socket_only": true,
+  "web": {
+    "anonymous": true,
+    "admin": true,
+    "master": true,
+    "student": true,
+    "password_login_fixture": true
+  },
+  "features": {
+    "speech_preview_sentence_recognized": true,
+    "restored_model_sha256": "9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794",
+    "torch": "2.2.2+cpu",
+    "ppt_pages_rendered": 4
+  },
+  "success": true,
+  "seconds": 47.72
+}

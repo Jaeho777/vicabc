@@ -4122,11 +4122,18 @@
       "bytes": 9216
     },
     "school": {
-      "path": "audio/voca/kokoro-heart-v1/d64debd942d7dc26a8512315.mp3",
-      "sha256": "00207bc50695cf723e993c1175f29fb8d40d6a6f567b31463ad55751e1492ad0",
-      "duration": 1.199,
-      "rms": 0.064733,
-      "bytes": 9984
+      "path": "audio/voca/kokoro-heart-v1/1c103c228f8349c7a23c879a.mp3",
+      "sha256": "12dea22ab60eddc7c1be97c22ebf80c38fafd376ab9cb20a216804b84bff4e2e",
+      "duration": 1.007,
+      "rms": 0.05667,
+      "bytes": 8448,
+      "pronunciation": {
+        "ipa": "skuːl",
+        "model_phonemes": "skˈul",
+        "voice": "af_bella",
+        "reference": "https://dictionary.cambridge.org/pronunciation/english/school",
+        "note": "단어 앞에 모음을 추가하지 않는 단일 음절. 교재 철자·정답은 변경하지 않음."
+      }
     },
     "science": {
       "path": "audio/voca/kokoro-heart-v1/790fad4744a9da8d301e23c8.mp3",

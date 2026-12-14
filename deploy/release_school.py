@@ -7,6 +7,7 @@ No passwords, account names or student records are printed.
 """
 
 import hashlib
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -136,7 +137,7 @@ def validate_release(stage, project=PROJECT):
     return files
 
 
-def main():
+def release_main():
     stage = Path(sys.argv[1]).resolve()
     if os.geteuid() != 0 or stage.parent != Path("/opt/vicabc-staging"):
         raise RuntimeError("Use a private staging directory on the designated server.")
@@ -240,6 +241,14 @@ def main():
         raise
     finally:
         engine.dispose()
+
+
+def main():
+    if os.geteuid() != 0:
+        raise RuntimeError('Run the release as root on the designated server.')
+    with Path('/run/lock/vicabc-maintenance.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return release_main()
 
 
 if __name__ == "__main__":

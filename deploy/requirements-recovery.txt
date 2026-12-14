@@ -1,0 +1,13 @@
+# Tested recovery target: CPython 3.10, Linux x86_64, CPU inference.
+# Official CPU wheel replaces unused production CUDA dependencies.
+-r ../requirements-web.txt
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.2.2%2Bcpu-cp310-cp310-linux_x86_64.whl#sha256=02c4fac3c964e73f5f49003e0060c697f73b67c10cc23f51c592facb29e1bd53
+numpy==1.26.4
+openai-whisper==20240930
+numba==0.61.0
+llvmlite==0.44.0
+tiktoken==0.9.0
+more-itertools==10.6.0
+regex==2024.11.6
+tqdm==4.67.1
+ffmpeg-python==0.2.0

@@ -382,6 +382,17 @@ class NoticePreviewServiceTests(unittest.TestCase):
         ):
             return notice_preview.prepare_preview(self.attachment)
 
+    def test_worker_can_traverse_job_even_with_private_backup_umask(self):
+        def renderer(job):
+            self.assertEqual(job.stat().st_mode & 0o777, 0o711)
+            self.fake_renderer(job)
+
+        previous_mask = os.umask(0o077)
+        try:
+            self.assertEqual(self.prepare_with_fake_worker(renderer)["state"], "ready")
+        finally:
+            os.umask(previous_mask)
+
     def test_missing_cache_is_pending_only_when_isolated_renderer_is_available(self):
         with patch.object(notice_preview, "_renderer_available", return_value=True):
             self.assertEqual(notice_preview.preview_status(self.attachment)["state"], "pending")
