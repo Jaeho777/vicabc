@@ -209,7 +209,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261214-mp3-only-v2"></script>
+<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261214-all-recorded-v3"></script>
 <script>
 const vocabularyWord = {{ vocabulary.word|tojson }};
 const vocabularyMeaning = {{ vocabulary.meaning|tojson }};

@@ -23,7 +23,7 @@
 | 서버 | Ubuntu 22.04.5 LTS, Nginx 1.18 → Gunicorn 23.0.0 |
 | DB | MySQL 8.0.46 / `voca_app` / utf8mb4 / SQLAlchemy 2.0.39 / PyMySQL |
 | 음성 인식 | 서버 Whisper `small`, PyTorch, 시스템 FFmpeg |
-| VOCA 듣기 | 사이트 MP3만 재생. 기기 TTS·저장된 기기 음성 선택·유료 API 사용 안 함. [녹음 보정](docs/VOCA_AUDIO_20261214.md) |
+| VOCA 듣기 | 전체 800단어 실제 녹음 MP3. 기기 TTS·AI 합성·유료 API 사용 안 함. [음원·재빌드](docs/VOCA_AUDIO_20261214.md) |
 | PPT 보기 | LibreOffice + Poppler, 비권한 격리 변환 작업 |
 | 운영 위치 | `/var/www/voca_app`, `voca_app.service`, 진입점 `wsgi:app` |
 
@@ -77,4 +77,4 @@ GitHub Actions는 Python 3.10/3.12와 Node 22의 격리 검사만 실행하며 �
 
 GitHub에는 소스·테스트·완성 교육 미디어·문서만 올린다. **DB 덤프, 학생 개인정보, 운영 환경변수, 비밀번호, 공지 원본, 서버 키는 올리지 않는다.** 서버/도메인 권한과 비공개 백업은 별도 전달해야 한다.
 
-원본 교재의 사용·재배포 권한은 운영자가 확인해야 한다. 프로젝트 전체 라이선스는 확정되지 않았으며 이 문서로 새 권리를 부여하지 않는다. 음성 생성 도구 라이선스는 [third_party](docs/third_party/)에 있다.
+원본 교재의 사용·재배포 권한은 운영자가 확인해야 한다. 프로젝트 전체 라이선스는 확정되지 않았으며 이 문서로 새 권리를 부여하지 않는다. 현재 VOCA 녹음의 개별 라이선스·출처는 [음원 안내](docs/VOCA_AUDIO_20261214.md)에 있다. 과거 음성 생성 도구 라이선스는 [third_party](docs/third_party/)에 있으며 현재 VOCA 합성에 사용하지 않는다.

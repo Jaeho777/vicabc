@@ -51,6 +51,8 @@ class LearningMediaTests(TestCase):
         self.assertIn('id="listening-status"', html)
         self.assertNotIn('id="speech-voice"', html)
         self.assertIn('공통 영어 음원', html)
+        self.assertIn('실제 녹음', html)
+        self.assertIn('원본 라이선스 유지', html)
         self.assertIn('id="speech-preview"', html)
         self.assertNotIn("document.querySelector('.listening-action').style.display = 'none'", html)
         self.assertNotIn("window.speechSynthesis.getVoices()", html)

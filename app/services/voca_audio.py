@@ -5,6 +5,12 @@ from functools import lru_cache
 from pathlib import Path
 
 MANIFEST = Path(__file__).resolve().parents[1] / "data/voca_audio.json"
+LICENSES = Path(__file__).resolve().parents[1] / 'data/voca_recording_licenses.json'
+
+
+@lru_cache(maxsize=1)
+def recording_licenses():
+    return json.loads(LICENSES.read_text())
 
 
 @lru_cache(maxsize=1)
@@ -27,8 +33,13 @@ def voca_preview_path():
 def voca_audio_credit(word):
     key = " ".join(unicodedata.normalize("NFKC", word or "").strip().casefold().split())
     credit = audio_manifest()['words'].get(key, {}).get('recording')
-    if not isinstance(credit, dict) or credit.get('license') != 'CC0-1.0':
+    if not isinstance(credit, dict):
+        return None
+    license_info = recording_licenses().get(credit.get('license'))
+    if not license_info or license_info['url'] != credit.get('license_url'):
         return None
     if not str(credit.get('source_url', '')).startswith('https://commons.wikimedia.org/wiki/File:'):
         return None
-    return {'creator': credit.get('creator', ''), 'source_url': credit['source_url']}
+    return {'creator': credit.get('creator', ''), 'source_url': credit['source_url'],
+            'title': credit.get('title', key), 'license_label': license_info['label'],
+            'license_url': license_info['url']}
