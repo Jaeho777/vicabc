@@ -52,13 +52,15 @@ class LearningMediaTests(TestCase):
         self.assertNotIn('id="speech-voice"', html)
         for removed in ('단어의 발음을 들어보세요.', '공통 영어 음원', '모든 기기에서 같은 영어 음원으로 재생합니다.'):
             self.assertNotIn(removed, html)
-        self.assertIn('role="status" aria-live="polite" hidden></p>', html)
-        self.assertIn('js/speech-player.js?v=20261215-voca-clean-controls-v2', html)
-        self.assertIn('Google 미국 영어 발음', html)
+        for removed in ('미리 듣기', '전체 발음 듣기', 'speech-preview', 'speech-voice-note', 'previewUrl', 'bindPreviewControls'):
+            self.assertNotIn(removed, html)
+        self.assertIn('js/speech-player.js?v=20261215-voca-word-only-v3', html)
+        self.assertNotIn('Google 미국 영어 발음', html)
         self.assertIn('audio/voca/google-neural2-v1/', html)
         self.assertIn('audioRate: 1', html)
         self.assertNotIn('실제 녹음', html)
-        self.assertIn('id="speech-preview"', html)
+        self.assertIn('id="btn-listen"', html)
+        self.assertIn('id="btn-listen-again"', html)
         self.assertNotIn("document.querySelector('.listening-action').style.display = 'none'", html)
         self.assertNotIn("window.speechSynthesis.getVoices()", html)
 
@@ -81,8 +83,11 @@ class LearningMediaTests(TestCase):
         self.assertNotIn('id="speech-voice"', html)
         for removed in ('단어의 발음을 들어보세요.', '공통 영어 음원', '모든 기기에서 같은 영어 음원으로 재생합니다.'):
             self.assertNotIn(removed, html)
-        self.assertIn('role="status" aria-live="polite" hidden></p>', html)
-        self.assertIn('js/speech-player.js?v=20261215-voca-clean-controls-v2', html)
+        for removed in ('미리 듣기', '전체 발음 듣기', 'speech-preview', 'speech-voice-note', 'previewUrl', 'bindPreviewControls'):
+            self.assertNotIn(removed, html)
+        self.assertIn('js/speech-player.js?v=20261215-voca-word-only-v3', html)
+        self.assertIn('id="btn-listen"', html)
+        self.assertIn('id="btn-listen-again"', html)
         self.assertIn('audio/voca/google-neural2-v1/', html)
         self.assertIn('audioRate: 1', html)
         self.assertIn("speakWord(vocabularyWord)", html)

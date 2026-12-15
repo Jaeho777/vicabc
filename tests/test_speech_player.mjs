@@ -22,7 +22,7 @@ function setup(options = {}) {
     };
     vm.runInNewContext(source, {window});
     const player = new window.VICSpeechPlayer({
-        audioUrl: '/static/word.mp3', previewUrl: '/static/preview.mp3',
+        audioUrl: '/static/word.mp3',
         onState: (...event) => events.push(event), ...options,
     });
     const tick = () => {
@@ -30,15 +30,6 @@ function setup(options = {}) {
         timers.delete(id); callback();
     };
     return {window, player, files, events, timers, listeners, tick};
-}
-
-function controls() {
-    const callbacks = {}, attributes = {};
-    const button = {textContent: '', disabled: false,
-        addEventListener: (name, callback) => { callbacks[name] = callback; },
-        setAttribute: (name, value) => { attributes[name] = value; }};
-    const note = {textContent: '', hidden: true, classList: {toggle() {}}};
-    return {button, note, callbacks, attributes};
 }
 
 test('preload fetches audio but never plays it or completes a listen', () => {
@@ -57,12 +48,9 @@ test('a click preserves the approved pre-generated pacing without slowing twice'
     assert.equal(prepared.playbackRate, 1);
     assert.equal(prepared.preservesPitch, true);
 });
-test('explicit rollback playback rate is passed to the main and preview audio', () => {
+test('explicit rollback playback rate is passed to the word audio', () => {
     const x = setup({audioRate: .94});
-    const c = controls();
-    x.player.bindPreviewControls(c.button, c.note);
     assert.equal(x.files[0].playbackRate, .94);
-    assert.equal(x.player.previewPlayer.audioRate, .94);
 });
 test('no device speech API is needed', () => {
     const x = setup();
@@ -164,58 +152,11 @@ test('browser back-forward cache restoration rearms the MP3 player', () => {
     x.player.audio.onended();
     assert.equal(x.events.at(-1)[0], 'ended');
 });
-test('preview uses its own MP3 and never increments the lesson listen counter', () => {
-    const x = setup(), ui = controls();
-    x.player.bindPreviewControls(ui.button, ui.note);
-    ui.callbacks.click(); const preview = x.player.previewPlayer.audio;
-    assert.equal(preview.src, '/static/preview.mp3');
-    preview.onplaying(); preview.onended();
-    assert.equal(x.events.filter(e => e[0] === 'ended').length, 0);
-    assert.equal(ui.button.textContent, '미리 듣기');
-});
-test('successful preview keeps redundant voice guidance hidden throughout playback', () => {
-    const x = setup(), ui = controls();
-    x.player.bindPreviewControls(ui.button, ui.note);
-    ui.callbacks.click();
-    const preview = x.player.previewPlayer.audio;
-    for (const transition of [() => {}, () => preview.onplaying(), () => preview.onended()]) {
-        transition();
-        assert.equal(ui.note.textContent, '');
-        assert.equal(ui.note.hidden, true);
-    }
-});
-test('preview failures remain visible and a retry clears the error', () => {
-    const x = setup(), ui = controls();
-    x.player.bindPreviewControls(ui.button, ui.note);
-    ui.callbacks.click();
-    x.player.previewPlayer.audio.onerror();
-    assert.equal(ui.note.hidden, false);
-    assert.match(ui.note.textContent, /음성을 재생하지 못했습니다/);
-    ui.callbacks.click();
-    assert.equal(ui.note.textContent, '');
-    assert.equal(ui.note.hidden, true);
-});
-test('recording stop also cancels a playing preview', () => {
-    const x = setup(), ui = controls();
-    x.player.bindPreviewControls(ui.button, ui.note);
-    ui.callbacks.click(); const preview = x.player.previewPlayer.audio;
-    x.player.stop(); preview.onended();
-    assert.equal(preview.paused, true);
-    assert.equal(preview.src, '');
-    assert.equal(x.player.previewPlayer.audio, null);
-});
-test('main playback stops preview before the word is spoken', () => {
-    const x = setup(), ui = controls();
-    x.player.bindPreviewControls(ui.button, ui.note);
-    ui.callbacks.click(); const preview = x.player.previewPlayer.audio;
-    x.player.play();
-    assert.equal(preview.paused, true);
-    assert.equal(x.player.audio.src, '/static/word.mp3');
-});
-test('a missing preview file disables its button', () => {
-    const x = setup({previewUrl: null}), ui = controls();
-    x.player.bindPreviewControls(ui.button, ui.note);
-    assert.equal(ui.button.disabled, true);
+test('removed preview controls cannot create a second audio path', () => {
+    const x = setup();
+    assert.equal(x.player.bindPreviewControls, undefined);
+    assert.equal(x.player.previewPlayer, undefined);
+    assert.doesNotMatch(source, /previewUrl|previewPlayer|bindPreviewControls/);
 });
 test('a late rejected promise after cancellation cannot fail the new audio', async () => {
     const x = setup(); let reject;

@@ -2,11 +2,10 @@
 "use strict";
 
 window.VICSpeechPlayer = class {
-    constructor({onState = () => {}, audioRate = 1, audioUrl = null, previewUrl = null} = {}) {
+    constructor({onState = () => {}, audioRate = 1, audioUrl = null} = {}) {
         this.onState = onState;
         this.audioRate = audioRate;
         this.audioUrl = audioUrl;
-        this.previewUrl = previewUrl;
         this.audio = null;
         this.generation = 0;
         this.timer = null;
@@ -49,7 +48,6 @@ window.VICSpeechPlayer = class {
     stop({preload = true} = {}) {
         this.generation += 1;
         this.clearTimer();
-        if (this.previewPlayer) this.previewPlayer.stop({preload});
         if (this.audio) {
             this.releaseAudio(this.audio);
             this.audio = null;
@@ -63,7 +61,6 @@ window.VICSpeechPlayer = class {
         this.stop({preload: false});
         this.releaseAudio(this.preloadedAudio);
         this.preloadedAudio = null;
-        if (this.previewPlayer) this.previewPlayer.dispose();
     }
 
     play() {
@@ -115,27 +112,4 @@ window.VICSpeechPlayer = class {
         return true;
     }
 
-    bindPreviewControls(button, note) {
-        if (!button) return;
-        this.previewPlayer = new window.VICSpeechPlayer({
-            audioRate: this.audioRate,
-            audioUrl: this.previewUrl,
-            onState(state, message) {
-                const busy = state === "loading" || state === "playing";
-                button.textContent = busy ? "재생 중" : "미리 듣기";
-                button.setAttribute("aria-busy", String(busy));
-                if (note) {
-                    const failed = state === "error";
-                    note.textContent = failed ? message : "";
-                    note.hidden = !failed;
-                    note.classList.toggle("text-danger", failed);
-                }
-            },
-        });
-        button.disabled = !this.previewUrl;
-        button.addEventListener("click", () => {
-            this.stop();
-            this.previewPlayer.play();
-        });
-    }
 };
