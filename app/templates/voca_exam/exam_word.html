@@ -209,13 +209,14 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261214-all-recorded-v3"></script>
+<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261215-google-neural2-v1"></script>
 <script>
 const vocabularyWord = {{ vocabulary.word|tojson }};
 const vocabularyMeaning = {{ vocabulary.meaning|tojson }};
 {% set word_audio = voca_audio_path(vocabulary.word) %}
 {% set preview_audio = voca_preview_path() %}
 const wordPlayer = new window.VICSpeechPlayer({
+    audioRate: {{ voca_playback_rate()|tojson }},
     audioUrl: {{ url_for('static', filename=word_audio)|tojson if word_audio else 'null' }},
     previewUrl: {{ url_for('static', filename=preview_audio)|tojson if preview_audio else 'null' }},
     onState(state, message) {

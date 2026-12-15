@@ -127,11 +127,13 @@ def feature_checks(application, project, runtime):
     expected_model = whisper._MODELS['small'].split('/')[-2]
     if not model.is_file() or sha256(model) != expected_model:
         raise RuntimeError('Verified restored Whisper model is missing; refusing download fallback')
-    manifest = json.loads((project / 'app/data/voca_audio.json').read_text())
     # A full, fixed sentence is an intelligibility smoke fixture. An isolated
     # "school" can be transcribed as "it's cool" even in the original audio;
     # ASR is not a phonetic correctness assessment of single words.
-    pronunciation = project / 'app/static' / manifest['preview']['path']
+    # Fixed historical sentence fixture; current VOCA preview is a single word.
+    pronunciation = project / 'app/static/audio/voca/kokoro-heart-v1/d109e565bb7874778a876af3.mp3'
+    if sha256(pronunciation) != '03bc05384e109a906b37ea540917155f29793950c1ea71c505e96f743b0e5051':
+        raise RuntimeError('Speech recovery fixture changed')
     transcript = transcribe_audio(str(pronunciation))['text']
     if re.sub(r'[^a-z]', '', transcript.casefold()) != 'helloletslearnenglishtogether':
         raise RuntimeError('Restored speech recognition smoke test failed')

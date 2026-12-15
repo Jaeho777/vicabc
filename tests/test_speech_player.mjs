@@ -49,13 +49,20 @@ test('preload fetches audio but never plays it or completes a listen', () => {
     assert.equal(x.files[0].plays, 0);
     assert.equal(x.events.length, 0);
 });
-test('a click uses the preloaded MP3 at the slower pitch-preserving rate', () => {
+test('a click preserves the approved pre-generated pacing without slowing twice', () => {
     const x = setup(), prepared = x.files[0];
     assert.equal(x.player.play('class'), true);
     assert.equal(x.player.audio, prepared);
     assert.equal(prepared.plays, 1);
-    assert.equal(prepared.playbackRate, 0.94);
+    assert.equal(prepared.playbackRate, 1);
     assert.equal(prepared.preservesPitch, true);
+});
+test('explicit rollback playback rate is passed to the main and preview audio', () => {
+    const x = setup({audioRate: .94});
+    const c = controls();
+    x.player.bindPreviewControls(c.button, c.note);
+    assert.equal(x.files[0].playbackRate, .94);
+    assert.equal(x.player.previewPlayer.audioRate, .94);
 });
 test('no device speech API is needed', () => {
     const x = setup();

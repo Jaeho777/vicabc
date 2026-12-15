@@ -2,7 +2,7 @@
 "use strict";
 
 window.VICSpeechPlayer = class {
-    constructor({onState = () => {}, audioRate = 0.94, audioUrl = null, previewUrl = null} = {}) {
+    constructor({onState = () => {}, audioRate = 1, audioUrl = null, previewUrl = null} = {}) {
         this.onState = onState;
         this.audioRate = audioRate;
         this.audioUrl = audioUrl;

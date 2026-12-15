@@ -8,5 +8,7 @@
     {% if recording_credit %}
     <p class="small text-muted mb-0">실제 녹음 · {{ recording_credit.creator }} · <a href="{{ recording_credit.license_url }}" target="_blank" rel="noopener noreferrer">{{ recording_credit.license_label }}</a> · <a href="{{ recording_credit.source_url }}" title="{{ recording_credit.title }}" target="_blank" rel="noopener noreferrer">원본 출처</a></p>
     <p class="small text-muted mb-0">원본을 MP3로 변환 · 원본 라이선스 유지 · <a href="{{ url_for('static', filename='audio/voca/recorded-v2/credits.html') }}" target="_blank" rel="noopener noreferrer">전체 음원 정보</a></p>
+    {% elif (voca_audio_path(vocabulary.word) or '').startswith('audio/voca/google-neural2-v1/') %}
+    <p class="small text-muted mb-0">Google 미국 영어 발음 · <a href="{{ url_for('static', filename='audio/voca/google-neural2-v1/index.html') }}" target="_blank" rel="noopener noreferrer">전체 발음 듣기</a></p>
     {% endif %}
 </div>

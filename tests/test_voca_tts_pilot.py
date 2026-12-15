@@ -16,10 +16,10 @@ OUTPUT = ROOT / 'app/static/audio/voca/tts-pilot-20261214-v1'
 class VocaTTSPilotTests(TestCase):
     def setUp(self):
         self.pilot = json.loads((OUTPUT / 'pilot.json').read_text())
-        self.active_path = ROOT / 'app/data/voca_audio.json'
+        self.active_path = ROOT / 'app/data/archive/voca_audio_recorded_20261214.json'
         self.active = json.loads(self.active_path.read_text())
 
-    def test_pilot_keeps_the_active_learning_manifest_unchanged(self):
+    def test_rejected_pilot_retains_its_original_human_recording_reference(self):
         self.assertEqual(self.pilot['status'], 'listening-review-only')
         self.assertFalse(self.pilot['active_learning_audio_changed'])
         self.assertEqual(hashlib.sha256(self.active_path.read_bytes()).hexdigest(), self.pilot['active_manifest_sha256'])

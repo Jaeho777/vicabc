@@ -65,7 +65,7 @@ class GoogleTTSPreviewTests(TestCase):
         html = builder.render_preview({'samples': [], 'test': '</script>'})
         self.assertIn('\\u003c/script', html)
         self.assertNotIn('speechSynthesis', html)
-        self.assertIn('전체 800단어의 학습 음원은 아직 교체하지 않았습니다', html)
+        self.assertIn('전체 800단어 발음 듣기', html)
 
     def test_build_uses_three_requests_preserves_manifest_and_blocks_rerun(self):
         with TemporaryDirectory() as tmp:

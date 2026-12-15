@@ -30,6 +30,12 @@ def voca_preview_path():
     return audio_manifest()["preview"].get("path")
 
 
+def voca_playback_rate():
+    """Do not slow already-paced Neural2 audio a second time; support rollback."""
+    rate = audio_manifest().get('playback_rate', .94)
+    return rate if type(rate) in (int, float) and .5 <= rate <= 1.5 else .94
+
+
 def voca_audio_credit(word):
     key = " ".join(unicodedata.normalize("NFKC", word or "").strip().casefold().split())
     credit = audio_manifest()['words'].get(key, {}).get('recording')
