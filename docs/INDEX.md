@@ -6,6 +6,7 @@
 | --- | --- |
 | 처음 개발 시작 | [루트 README](../README.md) |
 | 기능·권한·한계·인계 체크리스트 | [HANDOFF](HANDOFF.md) |
+| VOCA 기기 공통 음성·반복 재생 비용·새 음원 생성 시 주의 | [HANDOFF — VOCA 재생과 비용](HANDOFF.md#voca-재생과-비용) |
 | SSH·DB·백업·배포·복구 | [OPERATIONS](OPERATIONS.md) |
 | 일일 암호화 백업·외부 사본·실제 복원 검사 | [RECOVERY](RECOVERY.md) |
 | 실제 점검 결과·잔여 위험 | [AUDIT_20261214](AUDIT_20261214.md) |
