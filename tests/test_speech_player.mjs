@@ -37,7 +37,7 @@ function controls() {
     const button = {textContent: '', disabled: false,
         addEventListener: (name, callback) => { callbacks[name] = callback; },
         setAttribute: (name, value) => { attributes[name] = value; }};
-    const note = {textContent: '', classList: {toggle() {}}};
+    const note = {textContent: '', hidden: true, classList: {toggle() {}}};
     return {button, note, callbacks, attributes};
 }
 
@@ -172,6 +172,28 @@ test('preview uses its own MP3 and never increments the lesson listen counter', 
     preview.onplaying(); preview.onended();
     assert.equal(x.events.filter(e => e[0] === 'ended').length, 0);
     assert.equal(ui.button.textContent, '미리 듣기');
+});
+test('successful preview keeps redundant voice guidance hidden throughout playback', () => {
+    const x = setup(), ui = controls();
+    x.player.bindPreviewControls(ui.button, ui.note);
+    ui.callbacks.click();
+    const preview = x.player.previewPlayer.audio;
+    for (const transition of [() => {}, () => preview.onplaying(), () => preview.onended()]) {
+        transition();
+        assert.equal(ui.note.textContent, '');
+        assert.equal(ui.note.hidden, true);
+    }
+});
+test('preview failures remain visible and a retry clears the error', () => {
+    const x = setup(), ui = controls();
+    x.player.bindPreviewControls(ui.button, ui.note);
+    ui.callbacks.click();
+    x.player.previewPlayer.audio.onerror();
+    assert.equal(ui.note.hidden, false);
+    assert.match(ui.note.textContent, /음성을 재생하지 못했습니다/);
+    ui.callbacks.click();
+    assert.equal(ui.note.textContent, '');
+    assert.equal(ui.note.hidden, true);
 });
 test('recording stop also cancels a playing preview', () => {
     const x = setup(), ui = controls();

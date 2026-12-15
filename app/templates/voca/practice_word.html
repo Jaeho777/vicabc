@@ -106,7 +106,6 @@
                         <h3 class="m-0">1. 듣기 (Listening)</h3>
                     </div>
                     <div class="card-body text-center">
-                        <p class="mb-3" id="listening-instruction">단어의 발음을 들어보세요.</p>
                         {% include 'shared/speech_controls.html' %}
                         <div class="listening-action">
                             <div id="listen-initial-container">
@@ -263,7 +262,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261215-google-neural2-v1"></script>
+<script src="{{ url_for('static', filename='js/speech-player.js') }}?v=20261215-voca-clean-controls-v2"></script>
 <script>
 // ========== 전역 변수 ==========
 const vocabularyWord = {{ vocabulary.word|tojson }};

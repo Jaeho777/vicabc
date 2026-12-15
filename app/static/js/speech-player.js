@@ -125,8 +125,10 @@ window.VICSpeechPlayer = class {
                 button.textContent = busy ? "재생 중" : "미리 듣기";
                 button.setAttribute("aria-busy", String(busy));
                 if (note) {
-                    note.textContent = state === "error" ? message : "모든 기기에서 같은 영어 음원으로 재생합니다.";
-                    note.classList.toggle("text-danger", state === "error");
+                    const failed = state === "error";
+                    note.textContent = failed ? message : "";
+                    note.hidden = !failed;
+                    note.classList.toggle("text-danger", failed);
                 }
             },
         });
