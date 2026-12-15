@@ -12,7 +12,7 @@
 | MP3·Bible 그림 변경/재생성 | [MEDIA_1208_RELEASE](MEDIA_1208_RELEASE.md) |
 | 최신 VOCA 전체 800단어 실제 녹음·출처·재빌드 | [VOCA_AUDIO_20261214](VOCA_AUDIO_20261214.md) |
 | Qwen TTS 시범 — 사용자 평가 미채택, 운영 적용 금지 | [VOCA_TTS_PILOT_20261214](VOCA_TTS_PILOT_20261214.md) |
-| Google Neural2 검토 — 무료 잔여량 확인 전 생성 금지 | [GOOGLE_TTS_FREE_CHECK](GOOGLE_TTS_FREE_CHECK.md) |
+| Google Neural2 3단어 청취 확인 — 전체 교체 전, 생성 API 차단 상태 | [GOOGLE_TTS_FREE_CHECK](GOOGLE_TTS_FREE_CHECK.md) |
 | PPT 첨부·격리 뷰어 | [NOTICE_ATTACHMENTS](NOTICE_ATTACHMENTS.md) |
 | 이름 변경 | [PROFILE_AND_NAVIGATION](PROFILE_AND_NAVIGATION.md) |
 

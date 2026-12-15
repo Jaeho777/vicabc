@@ -1,0 +1,40 @@
+{
+  "mode": "listening-review-only",
+  "voice": "en-US-Neural2-F",
+  "words": [
+    "class",
+    "school",
+    "book"
+  ],
+  "total_input_characters": 15,
+  "maximum_requests": 3,
+  "automatic_retries": 0,
+  "active_learning_audio_changed": false,
+  "provider": "Google Cloud Text-to-Speech",
+  "generated_at": "2026-12-15T09:33:12.777287+00:00",
+  "playback_rate": 1,
+  "active_manifest_sha256": "e581302c054d31fa48933950f3f5f4a33c8e2a751d5af84a3fc5fc8e9bd401b8",
+  "samples": [
+    {
+      "word": "class",
+      "file": "class-5dc14eb946df.mp3",
+      "sha256": "5dc14eb946df95cab7c8bc51de0113c5fe541e8c3a0fa567c30c389165d9b179",
+      "bytes": 8064,
+      "input_characters": 5
+    },
+    {
+      "word": "school",
+      "file": "school-29c9e5de2d3f.mp3",
+      "sha256": "29c9e5de2d3f7c02bd95fd1deda4dae4aa85ce12507321c5b4367029537fe7d4",
+      "bytes": 7488,
+      "input_characters": 6
+    },
+    {
+      "word": "book",
+      "file": "book-8083cdb9883c.mp3",
+      "sha256": "8083cdb9883cc4debeeb20e76eefd44ae545f21fb2f598d543beba4607bbe2ce",
+      "bytes": 5760,
+      "input_characters": 4
+    }
+  ]
+}

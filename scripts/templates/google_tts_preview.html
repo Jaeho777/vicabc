@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>새 VOCA 발음 확인 · VICABC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#20334e;font-family:system-ui,-apple-system,sans-serif;line-height:1.65}main{max-width:760px;margin:auto;padding:40px 20px}h1{font-size:clamp(26px,5vw,36px);line-height:1.25;margin:10px 0 18px}.eyebrow{font-size:13px;font-weight:750;letter-spacing:.12em;color:#336b95}p{color:#53657a}.cards{display:grid;gap:16px;margin:28px 0}.card{background:#fff;border:1px solid #dce5ee;border-radius:16px;padding:22px}h2{font-size:26px;margin:0 0 14px}audio{display:block;width:100%;min-height:54px}.note{border-left:4px solid #467da7;padding:4px 16px;font-size:14px}a{color:#225d8f}footer{font-size:13px;margin-top:24px;color:#61738a}button:focus-visible,a:focus-visible,audio:focus-visible{outline:3px solid #4685bd;outline-offset:5px}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">VICABC · 발음 확인</div>
+<h1>새 VOCA 발음, 바로 들어보세요.</h1>
+<p>Google Neural2의 미국 영어 여성 음성입니다.<br>기본 속도보다 약간 느리게 만들었으며, 모든 기기에서 같은 MP3를 재생합니다.</p>
+<div class="cards" id="samples"></div>
+<p class="note">이 페이지는 <strong>class · school · book 3단어</strong> 확인용입니다.<br>전체 800단어의 학습 음원은 아직 교체하지 않았습니다. 재생할 때 Google TTS를 새로 호출하지 않습니다.</p>
+<footer><a href="/">학습 사이트로 돌아가기</a> · 음성: en-US-Neural2-F · 생성 속도 0.94배 / 재생 속도 1배</footer>
+</main><script>
+const preview = __PREVIEW_JSON__;
+const players = [];
+for (const sample of preview.samples) {
+  const card = document.createElement('section');
+  card.className = 'card';
+  const heading = document.createElement('h2');
+  heading.textContent = sample.word;
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.preload = 'none';
+  audio.src = sample.file;
+  audio.setAttribute('aria-label', sample.word + ' 새 발음 재생');
+  audio.addEventListener('play', () => players.forEach(other => { if (other !== audio) other.pause(); }));
+  players.push(audio);
+  card.append(heading, audio);
+  document.getElementById('samples').append(card);
+}
+</script></body></html>
