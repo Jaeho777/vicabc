@@ -84,6 +84,14 @@ ROLLBACK;
 
 조회 프로그램의 자동 커밋·데이터 편집을 꺼두고 운영 개인정보를 개인 PC에 대량 내보내지 않는다. DB 3306을 공개하지 말고 SSH를 사용한다.
 
+### 사이트 전체관리자 인계
+
+현재 관리자 아이디 목록은 비공개 인계 폴더의 `SITE-ADMINS-PRIVATE.json`에서 확인한다. 비밀번호 원문/해시는 내보내지 않았다. 기존 소유자의 로그인과 권한을 확인한 뒤, 전체관리자 계정의 담당자를 미팅에서 확정한다.
+
+기존 `/admin/change_admin` 화면은 신규 A 전체관리자 부여를 차단한다. 따라서 버튼만으로 새 최고관리자를 만들 수 있다고 안내하지 않는다. 소유자 승인 없이 `create_admin.py`로 최고권한 계정을 늘리거나 기존 관리자 비밀번호를 바꾸지 않는다. 신규 담당자 지정/기존 담당자 권한 회수는 실제 계정 확인·백업·세션 무효화·정상 로그인 검사를 포함한 별도 승인 작업이다. 일반 교회 관리자/교사/학생 지정은 `/school/`의 정상 소속 관리 흐름을 쓴다.
+
+서버 개발 권한, DB 조회 권한, 사이트 역할, GitHub 권한은 서로 다르다. GitHub 초대만으로 위 권한이 생기지 않는다.
+
 ## 4. 백업
 
 **기본 운영 방식은 [일일 암호화 백업·복원 절차](RECOVERY.md)다.** 매일 03:10(KST)에 일관된 묶음을 만들고 실제 격리 복원 검사를 통과한 뒤 암호화·최근 성공 7개를 보관한다. 아래 `server_backup.py`는 추가 수동 온라인 백업용이며 대체재가 아니다.
@@ -117,7 +125,15 @@ root 전용 `/opt/vicabc-backups/handoff-20261214-.../`에 `database.sql`, `proj
 python scripts/check_project.py
 ```
 
-MySQL 동시성 검사는 **폐기 가능한 별도 DB** 이름이 `vicabc_test_`로 시작해야 한다. 새 DB를 만든 뒤 테스트 프로세스에만 `VICABC_TEST_DATABASE_URI`를 주입한다. 운영 `voca_app`에 연결하면 안 된다. 기본 SQLite 검사에서 해당 2개는 skip된다. 이번 최신 점검에서 MySQL 통합 검사를 새로 실행하지는 않았다.
+MySQL 동시성 검사는 **폐기 가능한 별도 DB** 이름이 `vicabc_test_`로 시작해야 한다. 새 DB를 만든 뒤 테스트 프로세스에만 `VICABC_TEST_DATABASE_URI`를 주입한다. 운영 `voca_app`에 연결하면 안 된다. 기본 SQLite 검사에서 해당 2개는 skip된다. 12/21에는 별도 socket-only MySQL로 진급 중복 방지·Village 중복 답안 2건을 실제 실행해 통과했다.
+
+준비한 폐기용 DB에만 연결한 셸에서 선택 실행하는 테스트 이름은 다음과 같다. `check_project.py`는 안전한 기본 검사를 위해 이 DB 환경변수를 제거하므로, 아래 별도 명령을 쓴다.
+
+```sh
+PYTHONPATH=tests:. python -B -m unittest -v test_school_1119.SchoolNovember19Tests.test_mysql_two_requests_do_not_promote_twice test_village_assessment.VillageAssessmentTests.test_mysql_parallel_answers_advance_only_once
+```
+
+이 테스트는 테스트 DB의 테이블을 생성/삭제한다. URL 이름만 바꿔 운영 DB에 연결하거나 운영 DB로 쓰기 권한을 주면 안 된다. 새 개인 테스트 DB/서버에서 수행한다.
 
 ### 운영 반영
 

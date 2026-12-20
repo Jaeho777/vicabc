@@ -35,12 +35,12 @@
 
 ## 개발 시작
 
-VS Code에서 이 README와 `app/`, `tests/`가 있는 저장소 루트를 연다. 다른 컴퓨터의 가상환경을 복사하지 않는다. Python 3.10 또는 3.12를 사용한다. 개발 실행은 macOS/Linux, **Windows는 WSL2 Ubuntu 안에서** 진행한다(`fcntl`/`pwd` 의존성).
+VS Code에서 이 README와 `app/`, `tests/`가 있는 저장소 루트를 연다. 다른 컴퓨터의 가상환경을 복사하지 않는다. **새 웹 개발은 Python 3.12**를 사용한다. 3.10 검사는 기존 운영/복원 호환성 확인용이다. 개발 실행은 macOS/Linux, **Windows는 WSL2 Ubuntu 안에서** 진행한다(`fcntl`/`pwd` 의존성).
 
 ```sh
 git clone https://github.com/Jaeho777/vicabc.git
 cd vicabc
-python3.10 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-web.txt
 python scripts/preview_school.py

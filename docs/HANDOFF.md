@@ -15,6 +15,7 @@
 | 서비스 | `voca_app.service`, `nginx`, `mysql`, 진급 timer, `vicabc-backup.timer` |
 | 비밀값 | `/etc/vicabc/school-1030.env`, 0600/root. 값은 별도 안전 채널로만 전달 |
 | 배포 | 수동 검증·백업·파일 반영·재시작. GitHub 자동 배포 없음 |
+| DNS | 12/21 조회 기준 Cloudflare 권한 NS. 등록기관·서버 계약/청구 소유권은 별도 확인 |
 
 ```text
 브라우저 → HTTPS/Nginx → 127.0.0.1:5000/Gunicorn → Flask
@@ -23,7 +24,7 @@
                                                 └─ instance: 공지 원본·뷰어 캐시
 ```
 
-같은 서버에 다른 서비스와 별도 Moodle 경로도 있다. Nginx 전체 교체·전체 DB 초기화·방화벽 일괄 초기화로 다른 서비스를 중단하면 안 된다. 서버/도메인 계약·결제 권한은 GitHub 권한과 별개다. Cafe24의 실제 관리·갱신 담당자는 소유자가 확인해야 한다.
+같은 서버에 다른 서비스와 별도 Moodle 경로도 있다. Nginx 전체 교체·전체 DB 초기화·방화벽 일괄 초기화로 다른 서비스를 중단하면 안 된다. 서버/도메인 계약·결제 권한은 GitHub 권한과 별개다. 과거 Cafe24 연결 설명만으로 현재 DNS 관리처를 추정하지 않는다. **현재 DNS는 Cloudflare NS**이며, Cloudflare 계정·도메인 등록/갱신 계정·실제 서버 계약 계정의 소유자를 각각 확인해야 한다.
 
 ## 2. 기능과 판정 기준
 

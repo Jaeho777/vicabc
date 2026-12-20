@@ -13,6 +13,8 @@
 
 기본 웹 의존성은 `requirements-web.txt`다. 기존 `requirements.txt`는 오래된 전체 환경 목록이며 새 개발자의 첫 설치 명령으로 사용하지 않는다. 검증된 음성 포함 복원 환경은 Ubuntu 22.04 x86_64 / CPython 3.10 + `deploy/requirements-recovery.txt`다. 이 파일의 CPU PyTorch wheel은 Mac/Windows/ARM용이 아니다.
 
+**3.10은 현재 운영 복구를 재현한 버전이지 장기 신규 운영 권장 버전이 아니다.** CPython upstream 3.10은 2026-10-01 지원 종료 상태다([공식 지원표](https://devguide.python.org/versions/)). Ubuntu 패키지 보안 패치는 배포판 지원 정책을 별도로 확인한다. 새 웹 개발/CI는 3.12를 이용하고, 운영 전환은 Whisper·PyTorch·FFmpeg·PPT까지 새 venv에서 검증한 뒤 진행한다. 이번에 운영 Python을 무검증 교체하지 않았다.
+
 `notice_preview.py` 등의 `fcntl`/`pwd`는 Unix 전용이다. **Windows 네이티브 Python은 현재 지원하지 않으며 WSL2 Ubuntu를 사용한다.** 이는 휴대폰/Windows 브라우저로 운영 사이트를 이용하는 것과 다르다.
 
 `.env.example`은 자동 로드되지 않는다. 운영 설정은 systemd의 `/etc/vicabc/school-1030.env`에서 주입한다. 로컬 시연은 자체 가상 설정을 사용한다. `run.py`의 debug 서버를 인터넷에 공개하지 않는다.
@@ -94,5 +96,6 @@ wsgi.py → app.create_app → routes (요청·권한·입력)
 - ‘발음 점수’는 Whisper 인식 텍스트와 교재의 문자열/단어 비교이며 음소 기반 전문 발음 평가가 아니다.
 - 전체 영어 평균·70% 이수완료 기능은 구현 완료가 아니다. 발주자 기준 확정 후 별도 구현한다.
 - 웹 프로세스·앱 DB가 아직 root다. 읽기 전용 조회 계정과는 별개다. 비root 전환 시 PPT 격리 실행·파일 권한까지 테스트해야 한다.
+- CPython 3.10 upstream 지원 종료에 따른 운영 런타임·의존성 업그레이드를 보안 우선 작업에 포함한다. 웹 전용 3.12 통과가 음성 인식까지의 운영 전환 완료를 뜻하지 않는다.
 - 구식 `get_or_404` 내부 경고, 일부 `datetime.utcnow`, 테스트 파일 ResourceWarning, 긴 템플릿, 완전한 의존성 잠금/취약점 점검은 남아 있다. 이번 검사 통과를 보안 인증으로 해석하지 않는다.
 - 20–50명 동시 Whisper 추론, Windows/iOS/Android 실물 기기 전체 테스트, 빈 새 VM의 DNS/TLS까지 포함한 이사는 아직 검증 완료 범위가 아니다.

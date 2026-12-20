@@ -1,0 +1,69 @@
+{
+  "checked_at_kst": "2026-12-21",
+  "runtime_commit": "2c3b9d88c03a17874def8c2788918cab7653a6f3",
+  "github_ci": "https://github.com/Jaeho777/vicabc/actions/runs/50677321641",
+  "ci_python_versions": [
+    "3.10",
+    "3.12"
+  ],
+  "ci_success": true,
+  "new_local_venv": "CPython 3.12",
+  "python_default": {
+    "tests": 424,
+    "passed": 422,
+    "skipped": 2
+  },
+  "mysql_isolated_additional": {
+    "tests": 2,
+    "passed": 2,
+    "skipped": 0,
+    "production_database_connected": false,
+    "socket_only": true
+  },
+  "javascript": {
+    "tests": 23,
+    "passed": 23
+  },
+  "deployed": {
+    "changed_files": 28,
+    "app_files_compared": 4353,
+    "app_files_mismatched": 0,
+    "public_login_status": 200,
+    "public_result_js_matches": true,
+    "backup": "/opt/vicabc-backups/code-20261220T204809Z-cz2didl7"
+  },
+  "backup": {
+    "archive": "daily-v1-20261220T181042Z.tar.gz.age",
+    "encrypted_sha256": "a7eb41de5cceeb22d01218003c7e32338c04ab2c32ba98e7d4d24a6e05228e29",
+    "decrypted_sha256": "c68acc7519d8f749448e032ff937bcb4f6adf96b92ce54c0ae16de7954d7e8e0",
+    "files": 4806,
+    "tables": 25,
+    "users": 50,
+    "server_restore_tested": true,
+    "external_copy_hash_checked": true,
+    "external_copy_decrypted": true,
+    "decrypted_hash_matches_restore_tested_original": true,
+    "independent_vm_test": false,
+    "offsite_automation_configured": false
+  },
+  "media": {
+    "current_google_words": 800,
+    "archived_recorded_words": 800,
+    "bible_images": 212,
+    "integrity": "ok"
+  },
+  "browser": {
+    "synthetic_screenshots": 7,
+    "chromium": true,
+    "webkit_mobile_emulation": true,
+    "real_phone_hardware_test": false,
+    "javascript_errors": 0
+  },
+  "secrets": {
+    "tool": "gitleaks 8.30.1",
+    "history_commits": 82,
+    "history_findings": 0,
+    "staged_findings": 0,
+    "not_a_security_certification": true
+  }
+}
