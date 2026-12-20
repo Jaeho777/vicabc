@@ -245,7 +245,7 @@ def level_practice(level_id, word_index=None, vocabulary_id=None):
         if array_index < 0 or array_index >= len(session[session_key]):
             array_index = 0
         vocabulary_id = session[session_key][array_index]
-        vocabulary = Vocabulary.query.get(vocabulary_id)
+        vocabulary = db.session.get(Vocabulary, vocabulary_id)
         word_number = word_index
     
     # 다음 단어 인덱스 계산

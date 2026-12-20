@@ -1,10 +1,12 @@
 # 서버·DB·배포·백업·복구
 
-2026-12-14 기준. 담당자의 승인·SSH 권한이 전제다. 실제 비밀번호는 이 문서에 없다. 아래 서버 명령은 `/var/www/voca_app`의 기존 영어 사이트 대상이며 다른 사이트를 지우거나 초기화하지 않는다.
+2026-12-21 기준. 담당자의 승인·SSH 권한이 전제다. 실제 비밀번호는 이 문서에 없다. 아래 서버 명령은 `/var/www/voca_app`의 기존 영어 사이트 대상이며 다른 사이트를 지우거나 초기화하지 않는다.
 
 ## 1. 서버 상태와 장애 확인
 
 운영 서버 주소는 도메인 소유자가 관리하는 DNS에서 확인한다. 개별 SSH 키/사용자를 발급받는 것을 원칙으로 한다. 기존 서버는 root 접속이 사용되고 있어 전환이 필요하다.
+
+현재 실제 접속 주소·사용자는 비공개 인계 폴더에도 기록한다. 도메인의 A 레코드가 CDN 주소로 바뀔 수 있으므로 도메인 조회만으로 SSH 원본 IP를 계속 추정하지 않는다.
 
 ```sh
 ssh <서버사용자>@<서버주소>
@@ -15,6 +17,7 @@ sudo systemctl list-timers vicabc-promote-students.timer --no-pager
 df -h /
 free -h
 curl -I https://www.vicabc.kr/auth/login
+sudo /var/www/voca_app/venv/bin/python /var/www/voca_app/scripts/runtime_status.py
 ```
 
 로그에는 요청/개인정보가 섞일 수 있다. 원문을 공개 issue에 붙이지 않는다. 비로그인 홈 `/`의 302 로그인 이동은 정상이며 로그인 페이지 200으로 판단한다.
@@ -39,7 +42,7 @@ curl -I https://www.vicabc.kr/auth/login
 
 **MySQL, 데이터베이스 이름 `voca_app`**. MariaDB/Supabase가 아니다. 실제 사용자·학습 결과는 DB에 있으며 Git clone만으로 가져오지 않는다.
 
-서버 담당자가 조회 전용 계정을 별도로 만든다. 운영 DB는 현재 root 연결을 사용 중이므로 전용 앱 계정 전환도 남은 작업이다. 문서의 예시 계정이 이미 발급돼 있다고 간주하지 않는다.
+12/21에 localhost에서만 접속 가능한 **SELECT·SHOW VIEW 전용 조회 계정**을 만들고 실제 접속·조회·권한을 확인했다. 자격증명은 비공개 인계 폴더의 `DB-READONLY-PRIVATE.json`에 있다. 공유 인계용이므로 인수 후 개인별 계정으로 교체한다. 조회 계정은 학생 데이터와 비밀번호 해시도 읽을 수 있어 지정 개발자에게만 준다. 운영 앱의 root DB 연결은 별개로 남아 있다.
 
 로컬 터미널에서 SSH 터널:
 
@@ -111,9 +114,7 @@ root 전용 `/opt/vicabc-backups/handoff-20261214-.../`에 `database.sql`, `proj
 ### 로컬/CI 검사
 
 ```sh
-python -B -m unittest discover -s tests
-node --test tests/test_speech_player.mjs
-python scripts/verify_media.py
+python scripts/check_project.py
 ```
 
 MySQL 동시성 검사는 **폐기 가능한 별도 DB** 이름이 `vicabc_test_`로 시작해야 한다. 새 DB를 만든 뒤 테스트 프로세스에만 `VICABC_TEST_DATABASE_URI`를 주입한다. 운영 `voca_app`에 연결하면 안 된다. 기본 SQLite 검사에서 해당 2개는 skip된다. 이번 최신 점검에서 MySQL 통합 검사를 새로 실행하지는 않았다.
@@ -122,26 +123,9 @@ MySQL 동시성 검사는 **폐기 가능한 별도 DB** 이름이 `vicabc_test_
 
 GitHub push/Actions는 테스트만 수행한다. 서버에 `git pull`만 실행한다고 배포되는 구조가 아니다. 비밀값·DB·instance를 통째로 덮어쓰는 SFTP 업로드도 금지한다.
 
-1. 변경을 검토·커밋하고 CI 통과를 확인한다. 의존성/스키마/환경변수 변경은 별도 계획한다.
-2. 서버 root 전용 `/opt/vicabc-staging/RELEASE_ID`를 0700으로 만든다. **최신 Git commit의 전체 `git archive`**를 이 폴더에만 해제한다. 경로 `RELEASE_ID`는 매번 새로 정한다. 운영 폴더에는 해제하지 않는다.
-3. 서버의 Python으로 신규 staging 트리의 격리 검사와 변경 패키지를 만든다.
+일반 코드 반영의 정확한 명령은 **[DEPLOYMENT](DEPLOYMENT.md)** 한 문서로 관리한다. `git archive` → 새 private staging → `prepare_release.py` → `release_code.py` dry-run → `--apply` 순서다. DB·설정은 수정하지 않고 코드만 백업/교체/롤백한다.
 
-```sh
-sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/RELEASE_ID/deploy/prepare_release.py /opt/vicabc-staging/RELEASE_ID
-```
-
-4. `server-manifest.json`의 **변경 경로·파일 수**를 검토한다. 전체 테스트 결과·미디어 무결성·원본 해시가 맞는지 확인한다. JS는 개발/CI에서 별도로 검사한다.
-5. 공지한 점검 시간에 같은 staging의 최신 안전 배포기를 실행한다.
-
-```sh
-sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/RELEASE_ID/deploy/release_school.py /opt/vicabc-staging/RELEASE_ID
-```
-
-배포기는 파일별 기존 SHA-256 또는 ‘없어야 함(null)’을 검증한다. 누락된 guard·사라진 원본·새 파일 충돌·패키지와 staging 내용 불일치를 거부한다. 코드/환경/DB 백업 → 짧은 서비스 중지 → 변경 파일 복사 → `init-school`/진급 dry-run → 기존 테이블 행 지문 보존 확인 → 재시작·로그인 상태 검사 → 진급 타이머 확인 순서다.
-
-12/14 후속 음성·검색 안내 변경은 이 사전검사·guard 배포 절차로 운영 반영했다. 배포와 정기 백업은 같은 `/run/lock/vicabc-maintenance.lock`을 사용해 겹치지 않는다. `prepare_release.py`는 staging 준비만 하고 운영 파일·DB는 변경하지 않는다.
-
-제약: 삭제·진입점 변경·pip 설치·Nginx 변경·기존 DB 데이터 보정은 자동 처리하지 않는다. 별도 검토한다. 의미 있는 데이터 변경이 있으면 기존 테이블 지문 보존 검사에서 거부하는 것이 정상이다. 이 검사를 끄는 대신 전용 보정 절차를 사용한다.
+과거 `release_school.py`는 DB 보정·환경·진급 unit까지 다뤘던 도구다. 일반 코드 변경에는 사용하지 않는다. 스키마/의존성/환경변수/진입점/파일 삭제/설치된 PPT 렌더러 변경은 별도 계획한다.
 
 배포 후 로그인, 4역할 접근 범위, 부분 교회 검색, 공지, 학습상태, MP3, 그림, 서비스/타이머를 확인한다. 실제 학생의 성적을 만드는 테스트 제출은 하지 않는다. 정상 로그인 확인은 접속 기록을 남길 수 있다.
 
@@ -157,7 +141,7 @@ sudo systemd-run --wait --pipe --collect -p WorkingDirectory=/var/www/voca_app -
 
 ## 6. 복구와 서버 이전
 
-- **코드 배포 실패**: 배포기가 이전 코드/환경을 자동 복원하고 서비스를 시작한다. 백업의 `release-files.json`, `files/`, `environment.before`, `result.json` 및 로그를 비공개로 확인한다. 신규 보조 테이블은 삭제하지 않는다.
+- **일반 코드 배포 실패**: 새 `release_code.py`는 이전 코드만 복원하고 서비스를 시작한다. `code-.../manifest.json`, `files/`, `result.json`을 확인한다. DB·환경을 바꾸지 않는다. 과거 `release_school.py` 백업과 혼동하지 않는다.
 - **수동 코드 롤백**: 점검 시간 확보 → 해당 배포 전 파일/환경만 복원 → 서비스 재시작 → 로그인/권한/미디어 확인. 새로 생긴 사용자 기록을 보존해야 하므로 예전 전체 DB로 덮어쓰지 않는다.
 - **DB 손상**: 현재 DB도 먼저 격리 보존 → 별도 MySQL DB에 덤프 시험 복원 → 손상 범위·허용 손실 시점 합의 → 쓰기 중단 후 승인된 복구. `mysql ... voca_app < database.sql`을 시험 명령으로 실행하면 안 된다.
 - **서버 이전**: Python 3.10/Linux, MySQL 8/utf8mb4, FFmpeg, Whisper `small`, Nginx/Gunicorn, PPT 변환 작업자 준비 → 새 전용 DB/앱 계정으로 비공개 덤프 복원 → 소스/미디어/instance 복사 → 새 환경 주입 → 격리 도메인에서 4역할·녹음·PPT·백업/진급 확인 → 쓰기 동결·최종 동기화 → DNS 전환·TLS 재발급 → 원 서버 보존.

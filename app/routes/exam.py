@@ -257,7 +257,7 @@ def voca_take_exam(level_id, word_index):
         array_index = 0
     
     vocabulary_id = vocabulary_ids[array_index]
-    vocabulary = Vocabulary.query.get(vocabulary_id)
+    vocabulary = db.session.get(Vocabulary, vocabulary_id)
     
     # 다음 단어 인덱스 계산
     next_index = word_index + 1 if word_index < total_words else 0

@@ -1,0 +1,68 @@
+# 일반 코드 배포와 롤백
+
+대상은 **기존 VICABC 서버 한 곳**이다. 앱/DB 이전·OS 설치·스키마 변경·패키지 업그레이드는 별도 작업이다. `main` push는 자동 배포가 아니다.
+
+## 안전장치
+
+- `prepare_release.py`: 운영을 건드리지 않고 staging의 Python 회귀·미디어 검사, 변경 파일 해시와 원본 해시를 기록한다. JS 검사는 로컬/CI에서 수행한다.
+- `release_code.py`: 기본은 **dry-run**. `--apply`만 변경한다. DB 접속·스키마 보정·환경 파일 변경을 하지 않는다.
+- 같은 maintenance lock으로 백업/다른 배포와 겹치지 않는다. 검사 뒤 운영 파일이 달라지면 거부한다.
+- 기존 파일 백업 → 앱 정지 → 파일별 원자적 교체 → 미디어 검사 → 시작·로그인 health check. 실패 시 이전 코드 복원. 짧은 접속 중단이 있으므로 수업 외 시간에 수행한다.
+- 모델/시작 설정 변경은 거부한다. 파일 삭제·의존성 설치·Nginx·렌더러 별도 설치도 자동 처리하지 않는다.
+
+## 1. 개발 컴퓨터에서
+
+```sh
+git status --short
+python scripts/check_project.py
+git rev-parse HEAD
+```
+
+변경을 검토·커밋·push하고 해당 커밋의 GitHub Actions가 **모두 success**인지 확인한다. 작업 폴더 전체를 업로드하지 않는다.
+
+```sh
+git archive --format=tar.gz --output=../vicabc-release.tar.gz HEAD
+scp ../vicabc-release.tar.gz SERVER_USER@SERVER_HOST:/tmp/vicabc-release-UNIQUE.tar.gz
+```
+
+`SERVER_USER`, `SERVER_HOST`, `UNIQUE`는 인계받은 값과 이번 릴리스 식별자로 바꾼다. 개인 SSH 키를 사용한다. 압축 파일은 공개 소스만 담지만 기존 파일을 덮어쓰지 않게 고유 이름을 사용한다.
+
+## 2. 서버의 새 staging에서
+
+예시의 `20261221-01`을 매번 **새 ID**로 바꾼다. 이미 있는 staging을 재사용하지 않는다.
+
+```sh
+sudo mkdir -m 700 /opt/vicabc-staging/20261221-01
+sudo tar -xzf /tmp/vicabc-release-UNIQUE.tar.gz -C /opt/vicabc-staging/20261221-01
+sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/prepare_release.py /opt/vicabc-staging/20261221-01
+sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/release_code.py /opt/vicabc-staging/20261221-01
+```
+
+마지막 출력은 `dry_run: true`와 변경 파일 목록이다. 필요한 파일만 있는지, 테스트/CI/미디어 검사가 성공했는지 확인한다. 새 모델 컬럼이나 `requirements*` 변경이 있다면 **이 절차를 그대로 실행하면 안 된다**. 자동 설치/마이그레이션을 해주지 않는다.
+
+기존 `deploy/release_school.py`는 과거의 명시적 스키마 보정용이다. 일반 디자인/JS/라우트 수정 때 실행하지 않는다. VOCA 전용 `release_voca_audio.py`도 과거 릴리스 도구로 보존되어 있다.
+
+## 3. 실제 반영과 확인
+
+```sh
+sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/release_code.py /opt/vicabc-staging/20261221-01 --apply
+sudo systemctl is-active voca_app nginx mysql
+curl -I https://www.vicabc.kr/auth/login
+```
+
+출력의 `backup` 경로와 Git 커밋을 릴리스 기록에 적는다. 코드 백업은 `/opt/vicabc-backups/code-...`이며 **DB 백업이 아니다**. 로그인 200 외에 변경된 화면·관리 권한·검색·공통 MP3·PPT를 확인한다. 학생의 실제 시험을 대신 제출하지 않는다. 필요하면 권한이 있는 담당자의 정상 로그인을 사용한다.
+
+매일 생성되는 전체 암호화 백업과 별도로 코드 롤백 자료가 남는다. 배포 도구가 `scripts/`나 `deploy/`를 복사해도 systemd unit/설치된 PPT 렌더러를 자동으로 갱신하지 않는다.
+
+## 4. 수동 코드 롤백
+
+배포 실패 시 자동 복원이 먼저 실행된다. 나중에 기능 이상을 발견하면 **해당 배포의 `code-...` 경로**로 아래를 실행한다. 후속 배포나 수동 수정으로 파일이 달라졌으면 덮어쓰지 않고 거부한다.
+
+```sh
+sudo /var/www/voca_app/venv/bin/python /var/www/voca_app/deploy/release_code.py /opt/vicabc-backups/code-실제경로 --rollback
+sudo /var/www/voca_app/venv/bin/python /var/www/voca_app/deploy/release_code.py /opt/vicabc-backups/code-실제경로 --rollback --apply
+```
+
+`result.json`의 `rolled-back`과 로그인 화면을 확인한다. 코드 문제를 해결하려고 전체 DB를 이전 시점으로 복원하면 새 학생 기록이 사라질 수 있다. **코드 롤백과 데이터 복원은 별개**이며 데이터 복원은 [RECOVERY](RECOVERY.md)를 따른다.
+
+`rollback-failed`이면 반복 적용하지 말고 해당 백업/로그를 보존한 뒤 `systemctl status`, 디스크, 파일 권한을 점검한다. 운영 데이터를 초기화하지 않는다.

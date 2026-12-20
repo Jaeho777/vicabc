@@ -4,7 +4,7 @@ Run with the production Python, as root, on the designated server.
 This prepares a package only. It NEVER stops the service or writes to the DB.
 """
 
-import hashlib
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -12,12 +12,11 @@ import subprocess
 import sys
 import tarfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from deploy.release_guard import checksum
+
 PROJECT = Path('/var/www/voca_app')
 ALLOWED = ('app', 'tests', 'deploy', 'docs', 'scripts')
-
-
-def checksum(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
@@ -54,6 +53,13 @@ def main():
     if not expected:
         raise RuntimeError('No changed release files.')
     (stage / 'server-manifest.json').write_text(json.dumps(expected, indent=2))
+    (stage / 'preflight.json').write_text(json.dumps({
+        'format': 'vicabc-code-preflight-v1',
+        'checked_at_utc': datetime.now(timezone.utc).isoformat(),
+        'python': sys.version.split()[0],
+        'python_tests_passed': True, 'media_passed': True,
+        'candidate': {name: checksum(stage / name) for name in expected},
+    }, indent=2))
     print(json.dumps({'stage': str(stage), 'changed_files': len(expected), 'production_changed': False}))
 
 

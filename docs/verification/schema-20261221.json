@@ -1,0 +1,1861 @@
+{
+  "checked_at_utc": "2026-12-20T20:29:23.860131+00:00",
+  "mysql_version": "8.0.46-0ubuntu0.22.04.6",
+  "metadata_only": true,
+  "schema": {
+    "certifications": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "level_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "passed",
+          "type": "TINYINT",
+          "nullable": true
+        },
+        {
+          "name": "score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "exam_date",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "certifications_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "certifications_ibfk_2",
+          "constrained_columns": [
+            "level_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "levels",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "level_id",
+          "column_names": [
+            "level_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "chapters": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "grade",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "semester",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "order",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(20)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_chapter_grade_semester_order",
+          "column_names": [
+            "grade",
+            "semester",
+            "order"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "levels": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(20)",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR(200)",
+          "nullable": true
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(20)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    "notice_attachments": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "notice_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "original_name",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "storage_name",
+          "type": "VARCHAR(50)",
+          "nullable": false
+        },
+        {
+          "name": "size_bytes",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "uploaded_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "notice_attachments_ibfk_1",
+          "constrained_columns": [
+            "notice_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "notices",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "notice_id",
+          "column_names": [
+            "notice_id"
+          ],
+          "duplicates_index": "notice_id"
+        },
+        {
+          "name": "storage_name",
+          "column_names": [
+            "storage_name"
+          ],
+          "duplicates_index": "storage_name"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "notice_id",
+          "column_names": [
+            "notice_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        },
+        {
+          "name": "storage_name",
+          "column_names": [
+            "storage_name"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "notices": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "body",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "published_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_notices_published_at",
+          "column_names": [
+            "published_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "school_account_security": {
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "session_version",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "changed_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_account_security_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    "school_audit": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "actor_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "target_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "organization_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(40)",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_audit_ibfk_1",
+          "constrained_columns": [
+            "actor_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "school_audit_ibfk_2",
+          "constrained_columns": [
+            "target_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "school_audit_ibfk_3",
+          "constrained_columns": [
+            "organization_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "school_organizations",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "actor_id",
+          "column_names": [
+            "actor_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "organization_id",
+          "column_names": [
+            "organization_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "target_id",
+          "column_names": [
+            "target_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "school_learning_completions": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "domain",
+          "type": "VARCHAR(10)",
+          "nullable": false
+        },
+        {
+          "name": "content_key",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "observed_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_learning_completions_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_school_completion",
+          "column_names": [
+            "user_id",
+            "domain",
+            "content_key"
+          ],
+          "duplicates_index": "uq_school_completion"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uq_school_completion",
+          "column_names": [
+            "user_id",
+            "domain",
+            "content_key"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "school_learning_records": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "domain",
+          "type": "VARCHAR(10)",
+          "nullable": false
+        },
+        {
+          "name": "content_key",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "stage",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "item_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(20)",
+          "nullable": false
+        },
+        {
+          "name": "score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "completed",
+          "type": "TINYINT",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_learning_records_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_school_learning_user_time",
+          "column_names": [
+            "user_id",
+            "recorded_at",
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "school_learning_scopes": {
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "catalog_json",
+          "type": "MEDIUMTEXT",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_learning_scopes_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    "school_login_records": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "logged_in_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_login_records_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_school_login_user_time",
+          "column_names": [
+            "user_id",
+            "logged_in_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "school_login_throttle": {
+      "columns": [
+        {
+          "name": "key",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "window_started_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "key"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    "school_memberships": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "organization_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(10)",
+          "nullable": false
+        },
+        {
+          "name": "teacher_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "student_limit",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "TINYINT",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_memberships_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "school_memberships_ibfk_2",
+          "constrained_columns": [
+            "organization_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "school_organizations",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "school_memberships_ibfk_3",
+          "constrained_columns": [
+            "teacher_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "duplicates_index": "user_id"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_school_memberships_organization_id",
+          "column_names": [
+            "organization_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_school_memberships_teacher_id",
+          "column_names": [
+            "teacher_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "school_organizations": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(12)",
+          "nullable": false
+        },
+        {
+          "name": "plan",
+          "type": "VARCHAR(10)",
+          "nullable": false
+        },
+        {
+          "name": "master_user_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "teacher_limit",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "student_limit",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_organizations_ibfk_1",
+          "constrained_columns": [
+            "master_user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "master_user_id",
+          "column_names": [
+            "master_user_id"
+          ],
+          "duplicates_index": "master_user_id"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "master_user_id",
+          "column_names": [
+            "master_user_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "school_student_academic_years": {
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "academic_year",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_student_academic_years_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    "school_teacher_applications": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(12)",
+          "nullable": false
+        },
+        {
+          "name": "organization_name",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "approved",
+          "type": "TINYINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "school_teacher_applications_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "duplicates_index": "user_id"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "stories": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "chapter_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "order",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "korean_text",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "english_text",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "audio_filename",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "stories_ibfk_1",
+          "constrained_columns": [
+            "chapter_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "chapters",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_story_chapter_order",
+          "column_names": [
+            "chapter_id",
+            "order"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "story_certifications": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "level_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "chapter_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "passed",
+          "type": "TINYINT",
+          "nullable": true
+        },
+        {
+          "name": "score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "exam_date",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_story_certifications_chapter",
+          "constrained_columns": [
+            "chapter_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "chapters",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "story_certifications_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "story_certifications_ibfk_2",
+          "constrained_columns": [
+            "level_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "levels",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_story_certifications_chapter_id",
+          "column_names": [
+            "chapter_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "level_id",
+          "column_names": [
+            "level_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "story_progress": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "story_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "speaking_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "english_writing_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "korean_writing_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "total_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "last_studied_at",
+          "type": "DATETIME",
+          "nullable": true
+        },
+        {
+          "name": "study_count",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "story_progress_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "story_progress_ibfk_2",
+          "constrained_columns": [
+            "story_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "stories",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uix_user_story",
+          "column_names": [
+            "user_id",
+            "story_id"
+          ],
+          "duplicates_index": "uix_user_story"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "story_id",
+          "column_names": [
+            "story_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "uix_user_story",
+          "column_names": [
+            "user_id",
+            "story_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "user_progress": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "vocabulary_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "speaking_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "english_writing_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "korean_writing_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "total_score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "last_studied_at",
+          "type": "DATETIME",
+          "nullable": true
+        },
+        {
+          "name": "study_count",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "user_progress_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "user_progress_ibfk_2",
+          "constrained_columns": [
+            "vocabulary_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "vocabularies",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uix_user_vocabulary",
+          "column_names": [
+            "user_id",
+            "vocabulary_id"
+          ],
+          "duplicates_index": "uix_user_vocabulary"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uix_user_vocabulary",
+          "column_names": [
+            "user_id",
+            "vocabulary_id"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        },
+        {
+          "name": "vocabulary_id",
+          "column_names": [
+            "vocabulary_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "username",
+          "type": "VARCHAR(80)",
+          "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR(256)",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(120)",
+          "nullable": true
+        },
+        {
+          "name": "full_name",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "gender",
+          "type": "VARCHAR(10)",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "church",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "school",
+          "type": "VARCHAR(100)",
+          "nullable": true
+        },
+        {
+          "name": "grade",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "phone",
+          "type": "VARCHAR(20)",
+          "nullable": true
+        },
+        {
+          "name": "parent_phone",
+          "type": "VARCHAR(20)",
+          "nullable": false
+        },
+        {
+          "name": "security_question",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "security_answer",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "registered_date",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "is_admin",
+          "type": "TINYINT",
+          "nullable": true
+        },
+        {
+          "name": "admin_type",
+          "type": "VARCHAR(1)",
+          "nullable": true
+        },
+        {
+          "name": "education_level",
+          "type": "VARCHAR(20)",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": "email",
+          "column_names": [
+            "email"
+          ],
+          "duplicates_index": "email"
+        },
+        {
+          "name": "username",
+          "column_names": [
+            "username"
+          ],
+          "duplicates_index": "username"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "email",
+          "column_names": [
+            "email"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        },
+        {
+          "name": "username",
+          "column_names": [
+            "username"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "village_certifications": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "topic",
+          "type": "VARCHAR(120)",
+          "nullable": false
+        },
+        {
+          "name": "level_label",
+          "type": "VARCHAR(50)",
+          "nullable": false
+        },
+        {
+          "name": "passed",
+          "type": "TINYINT",
+          "nullable": true
+        },
+        {
+          "name": "score",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "turn_count",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "transcript",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "feedback",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "exam_date",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "village_certifications_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "village_course_attempts": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "village_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "prompts_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "results_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "rubric_version",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "completed",
+          "type": "TINYINT",
+          "nullable": false
+        },
+        {
+          "name": "passed",
+          "type": "TINYINT",
+          "nullable": false
+        },
+        {
+          "name": "score",
+          "type": "FLOAT",
+          "nullable": true
+        },
+        {
+          "name": "started_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "completed_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "village_course_attempts_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_village_course_user_course",
+          "column_names": [
+            "user_id",
+            "village_number"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    "village_progress": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "village_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "lesson_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "last_studied_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "study_count",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "village_progress_ibfk_1",
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uix_user_village_progress",
+          "column_names": [
+            "user_id",
+            "village_number"
+          ],
+          "duplicates_index": "uix_user_village_progress"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uix_user_village_progress",
+          "column_names": [
+            "user_id",
+            "village_number"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ]
+    },
+    "vocabularies": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "word",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "part_of_speech",
+          "type": "VARCHAR(20)",
+          "nullable": true
+        },
+        {
+          "name": "meaning",
+          "type": "VARCHAR(200)",
+          "nullable": false
+        },
+        {
+          "name": "level_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "vocabularies_ibfk_1",
+          "constrained_columns": [
+            "level_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "levels",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "level_id",
+          "column_names": [
+            "level_id"
+          ],
+          "unique": false
+        }
+      ]
+    }
+  }
+}

@@ -17,7 +17,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from deploy.release_school import validate_release
+from deploy.release_guard import validate_release
 
 PROJECT = Path('/var/www/voca_app')
 SERVICE = 'voca_app.service'

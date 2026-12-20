@@ -46,6 +46,9 @@ class LearningMediaTests(TestCase):
         self.sign_in(self.student)
         html = self.client.get(f"/voca/level/{self.level.id}/practice/word/{self.word.id}").get_data(as_text=True)
         self.assertIn("js/speech-player.js", html)
+        self.assertIn("js/speech-result.js", html)
+        self.assertIn("window.VICSpeechResult.render", html)
+        self.assertNotIn("${data.transcribed_text}", html)
         self.assertIn("if (state === 'ended')", html)
         self.assertIn("completedListens >= 2", html)
         self.assertIn('id="listening-status"', html)
@@ -79,6 +82,9 @@ class LearningMediaTests(TestCase):
             session[f"exam_voca_level_{self.level.id}"] = [self.word.id]
         html = self.client.get(f"/exam/voca/level/{self.level.id}/exam/1").get_data(as_text=True)
         self.assertIn("js/speech-player.js", html)
+        self.assertIn("js/speech-result.js", html)
+        self.assertIn("window.VICSpeechResult.render", html)
+        self.assertNotIn("${data.transcribed_text}", html)
         self.assertIn('id="listening-status"', html)
         self.assertNotIn('id="speech-voice"', html)
         for removed in ('단어의 발음을 들어보세요.', '공통 영어 음원', '모든 기기에서 같은 영어 음원으로 재생합니다.'):

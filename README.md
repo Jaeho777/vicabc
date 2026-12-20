@@ -1,6 +1,8 @@
 # VICABC · 영어 학습 플랫폼
 
-[운영 사이트](https://www.vicabc.kr/) · [인수인계](docs/HANDOFF.md) · [서버·DB·배포](docs/OPERATIONS.md) · [백업·복원](docs/RECOVERY.md) · [12/14 점검](docs/AUDIT_20261214.md) · [변경 기록](docs/INDEX.md)
+[운영 사이트](https://www.vicabc.kr/) · **[인수자 시작 안내](docs/START_HERE.md)** · [개발 구조](docs/DEVELOPMENT.md) · [서버·DB](docs/OPERATIONS.md) · [배포·롤백](docs/DEPLOYMENT.md) · [백업·복원](docs/RECOVERY.md) · [최종 점검](docs/HANDOFF_REVIEW_20261221.md)
+
+처음 받은 개발자는 **START_HERE → 로컬 시연 → 검사 → DEVELOPMENT** 순서로 읽는다. 소스 ZIP에는 운영 데이터·비밀번호가 없으며 별도 비공개 복구 자료와 실제 계정 권한까지 수령해야 인계가 끝난다.
 
 현재 운영 제품은 **Python/Flask 기반 별도 웹 애플리케이션**이다. Moodle/PHP 프로젝트가 아니다. 같은 서버의 별도 Moodle 경로와 다른 사이트는 이 저장소의 관리 대상이 아니다.
 
@@ -33,7 +35,7 @@
 
 ## 개발 시작
 
-VS Code에서 이 README와 `app/`, `tests/`가 있는 저장소 루트를 연다. 다른 컴퓨터의 가상환경을 복사하지 않는다. Python 3.10 또는 3.12를 권장한다.
+VS Code에서 이 README와 `app/`, `tests/`가 있는 저장소 루트를 연다. 다른 컴퓨터의 가상환경을 복사하지 않는다. Python 3.10 또는 3.12를 사용한다. 개발 실행은 macOS/Linux, **Windows는 WSL2 Ubuntu 안에서** 진행한다(`fcntl`/`pwd` 의존성).
 
 ```sh
 git clone https://github.com/Jaeho777/vicabc.git
@@ -53,12 +55,10 @@ python scripts/preview_school.py
 ## 검사
 
 ```sh
-python -B -m unittest discover -s tests
-node --test tests/test_speech_player.mjs
-python scripts/verify_media.py
+python scripts/check_project.py
 ```
 
-GitHub Actions는 Python 3.10/3.12와 Node 22의 격리 검사만 실행하며 운영 서버에 연결하지 않는다. MySQL 전용 동시성 검사 2개는 기본 SQLite 검사에서 제외된다. 상세는 [운영 문서](docs/OPERATIONS.md)에 있다.
+Python 의존성·회귀, 모든 `tests/test_*.mjs`, 미디어 무결성을 검사한다. Node.js 22를 PATH에 준비한다. GitHub Actions는 Python 3.10/3.12와 Node 22의 같은 격리 검사를 실행하며 운영 서버에 연결하지 않는다. MySQL 전용 동시성 검사 2개는 기본 SQLite 검사에서 제외된다. 상세는 [개발 안내](docs/DEVELOPMENT.md)에 있다.
 
 ## 수정 위치
 
@@ -70,10 +70,13 @@ GitHub Actions는 Python 3.10/3.12와 Node 22의 격리 검사만 실행하며 �
 | 학년·학습 상태 | `grade_curriculum.py`, `student_grades.py`, `school_activity.py` |
 | Village 문항·평가 | `village_content*.py`, `village_assessment.py` |
 | VOCA 음성 | `app/static/js/speech-player.js`, `app/data/voca_audio.json` |
+| VOCA 인식 결과 텍스트 표시 | `app/static/js/speech-result.js` |
 | Bible 그림 | `app/services/bible_images.py`, `app/data/bible_story_*.json` |
 | 공지 뷰어 | `notice_attachments.py`, `notice_preview.py`, `scripts/render_notice_preview.py` |
 
 파일명만 있는 서비스는 `app/services/` 아래에 있다.
+
+일반 코드 반영은 [배포 안내](docs/DEPLOYMENT.md)의 `prepare_release.py` → `release_code.py`를 사용한다. 기본 미리 검사 후 `--apply`로만 실제 반영하며 DB를 수정하지 않는다. 이전 `release_school.py`는 일반 배포 명령이 아니다.
 
 ## 별도 인계가 필요한 것
 

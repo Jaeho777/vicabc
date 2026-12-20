@@ -265,11 +265,11 @@ def _get_latest_story_learning():
     if not progress:
         return None
 
-    story = Story.query.get(progress.story_id)
+    story = db.session.get(Story, progress.story_id)
     if not story:
         return None
 
-    chapter = Chapter.query.get(story.chapter_id)
+    chapter = db.session.get(Chapter, story.chapter_id)
     if not chapter:
         return None
 
@@ -570,7 +570,7 @@ def save_progress():
     if not story_id:
         return jsonify({'success': False, 'error': '학습 정보가 올바르지 않습니다.'}), 400
 
-    story = Story.query.get(story_id)
+    story = db.session.get(Story, story_id)
     if not story:
         return jsonify({'success': False, 'error': '존재하지 않는 스토리입니다.'}), 404
     
@@ -710,7 +710,7 @@ def story_take_exam(chapter_id, story_index):
         array_index = 0
     
     story_id = story_ids[array_index]
-    story = Story.query.get(story_id)
+    story = db.session.get(Story, story_id)
     if not story or story.chapter_id != chapter_id:
         flash('시험 스토리를 불러오지 못했습니다.', 'danger')
         return redirect(url_for('story.story_start_exam', chapter_id=chapter_id))

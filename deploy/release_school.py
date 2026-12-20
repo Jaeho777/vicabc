@@ -11,17 +11,18 @@ import fcntl
 import json
 import os
 from pathlib import Path
-import re
 import runpy
 import shutil
 import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 import urllib.request
 
 from sqlalchemy import create_engine, inspect, text
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from deploy.release_guard import validate_release
 
 PROJECT = Path("/var/www/voca_app")
 ENVIRONMENT = Path("/etc/vicabc/school-1030.env")
@@ -97,44 +98,6 @@ def install_environment(uri):
     ENVIRONMENT.write_text("\n".join(lines) + "\n")
     ENVIRONMENT.chmod(0o600)
     return dict(os.environ, **replacements, VICABC_MAINTENANCE_ONLY="1")
-
-
-def validate_release(stage, project=PROJECT):
-    """Fail closed on missing manifest guards, drift or a substituted payload."""
-    stage, project = stage.resolve(), project.resolve()
-    expected = json.loads((stage / "server-manifest.json").read_text())
-    with tarfile.open(stage / "release.tar.gz") as bundle:
-        entries = bundle.getmembers()
-        files = [entry.name for entry in entries]
-        if (
-            not isinstance(expected, dict) or not files
-            or len(files) != len(set(files)) or set(files) != set(expected)
-            or any(not entry.isfile() for entry in entries)
-        ):
-            raise RuntimeError("Release requires one manifest guard per regular file")
-        payload = {}
-        for entry in entries:
-            with bundle.extractfile(entry) as stream:
-                payload[entry.name] = hashlib.sha256(stream.read()).hexdigest()
-    for name in files:
-        path = Path(name)
-        if (
-            path.is_absolute() or ".." in path.parts or not (stage / path).is_file()
-            or (name != "README.md" and path.parts[0] not in ("app", "tests", "deploy", "docs", "scripts"))
-            or not (project / path).resolve().is_relative_to(project.resolve())
-            or not (stage / path).resolve().is_relative_to(stage)
-        ):
-            raise RuntimeError("Invalid release file")
-        if hashlib.sha256((stage / path).read_bytes()).hexdigest() != payload[name]:
-            raise RuntimeError("Staged file differs from archive: " + name)
-        previous = expected[name]
-        if previous is not None and (not isinstance(previous, str) or not re.fullmatch(r"[0-9a-f]{64}", previous)):
-            raise RuntimeError("Invalid preflight checksum")
-        target = project / path
-        actual = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else None
-        if actual != previous or (previous is None and target.exists()):
-            raise RuntimeError("Production changed since preflight: " + name)
-    return files
 
 
 def release_main():

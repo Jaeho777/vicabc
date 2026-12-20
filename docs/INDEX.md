@@ -1,15 +1,19 @@
 # 문서 안내
 
-현재 기준일: 2026-12-15.
+현재 기준일: 2026-12-21. **새 인수자는 START_HERE부터** 읽는다. 아래 현재 문서와 날짜별 과거 기록을 구분한다.
 
 | 목적 | 먼저 읽을 문서 |
 | --- | --- |
+| 인계 미팅·수락표·첫 실행 | [START_HERE](START_HERE.md) |
+| 코드 구조·DB 관계·개발 규칙·기술 부채 | [DEVELOPMENT](DEVELOPMENT.md) |
+| 일반 코드 배포·롤백 명령 | [DEPLOYMENT](DEPLOYMENT.md) |
+| 이번 실제 서버·개발·복구 검사 | [HANDOFF_REVIEW_20261221](HANDOFF_REVIEW_20261221.md) |
 | 처음 개발 시작 | [루트 README](../README.md) |
 | 기능·권한·한계·인계 체크리스트 | [HANDOFF](HANDOFF.md) |
 | VOCA 기기 공통 음성·반복 재생 비용·새 음원 생성 시 주의 | [HANDOFF — VOCA 재생과 비용](HANDOFF.md#voca-재생과-비용) |
 | SSH·DB·백업·배포·복구 | [OPERATIONS](OPERATIONS.md) |
 | 일일 암호화 백업·외부 사본·실제 복원 검사 | [RECOVERY](RECOVERY.md) |
-| 실제 점검 결과·잔여 위험 | [AUDIT_20261214](AUDIT_20261214.md) |
+| 과거 점검 결과·당시 잔여 위험 | [AUDIT_20261214](AUDIT_20261214.md) — 최신 점검과 구분 |
 | MP3·Bible 그림 변경/재생성 | [MEDIA_1208_RELEASE](MEDIA_1208_RELEASE.md) |
 | 최신 VOCA Google Neural2 전체 800단어·운영·재생성·복구 | [VOCA_GOOGLE_20261215](VOCA_GOOGLE_20261215.md) |
 | 보존된 이전 실제 녹음·출처·재빌드 | [VOCA_AUDIO_20261214](VOCA_AUDIO_20261214.md) |
