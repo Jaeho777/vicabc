@@ -88,7 +88,7 @@ ROLLBACK;
 
 현재 관리자 아이디 목록은 비공개 인계 폴더의 `SITE-ADMINS-PRIVATE.json`에서 확인한다. 비밀번호 원문/해시는 내보내지 않았다. 기존 소유자의 로그인과 권한을 확인한 뒤, 전체관리자 계정의 담당자를 미팅에서 확정한다.
 
-기존 `/admin/change_admin` 화면은 신규 A 전체관리자 부여를 차단한다. 따라서 버튼만으로 새 최고관리자를 만들 수 있다고 안내하지 않는다. 소유자 승인 없이 `create_admin.py`로 최고권한 계정을 늘리거나 기존 관리자 비밀번호를 바꾸지 않는다. 신규 담당자 지정/기존 담당자 권한 회수는 실제 계정 확인·백업·세션 무효화·정상 로그인 검사를 포함한 별도 승인 작업이다. 일반 교회 관리자/교사/학생 지정은 `/school/`의 정상 소속 관리 흐름을 쓴다.
+기존 `/admin/change_admin` 화면은 신규 A 전체관리자 부여를 차단한다. 따라서 버튼만으로 새 최고관리자를 만들 수 있다고 안내하지 않는다. 소유자 승인 없이 최고권한 계정을 늘리거나 기존 관리자 비밀번호를 바꾸지 않는다. 옛 `create_admin.py`는 현행 권한 흐름에 맞지 않아 제거했다. 신규 담당자 지정/기존 담당자 권한 회수는 실제 계정 확인·백업·세션 무효화·정상 로그인 검사를 포함한 별도 승인 작업이다. 일반 교회 관리자/교사/학생 지정은 `/school/`의 정상 소속 관리 흐름을 쓴다.
 
 서버 개발 권한, DB 조회 권한, 사이트 역할, GitHub 권한은 서로 다르다. GitHub 초대만으로 위 권한이 생기지 않는다.
 
@@ -130,7 +130,7 @@ MySQL 동시성 검사는 **폐기 가능한 별도 DB** 이름이 `vicabc_test_
 준비한 폐기용 DB에만 연결한 셸에서 선택 실행하는 테스트 이름은 다음과 같다. `check_project.py`는 안전한 기본 검사를 위해 이 DB 환경변수를 제거하므로, 아래 별도 명령을 쓴다.
 
 ```sh
-PYTHONPATH=tests:. python -B -m unittest -v test_school_1119.SchoolNovember19Tests.test_mysql_two_requests_do_not_promote_twice test_village_assessment.VillageAssessmentTests.test_mysql_parallel_answers_advance_only_once
+PYTHONPATH=tests:. python -B -m unittest -v test_student_promotion.StudentPromotionTests.test_mysql_two_requests_do_not_promote_twice test_village_assessment.VillageAssessmentTests.test_mysql_parallel_answers_advance_only_once
 ```
 
 이 테스트는 테스트 DB의 테이블을 생성/삭제한다. URL 이름만 바꿔 운영 DB에 연결하거나 운영 DB로 쓰기 권한을 주면 안 된다. 새 개인 테스트 DB/서버에서 수행한다.

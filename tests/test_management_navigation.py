@@ -1,16 +1,13 @@
 """Discoverable management entry points; menus never grant extra authority."""
 
-from unittest import TestCase
+
+from support import school as fixtures
+from support.html import Elements
 
 from app.extensions import db
-import test_school as fixtures
-from test_school_1124 import Elements
 
 
-class ManagementNavigationTests(TestCase):
-    setUp = fixtures.SchoolTests.setUp
-    tearDown = fixtures.SchoolTests.tearDown
-    sign_in = fixtures.SchoolTests.sign_in
+class ManagementNavigationTests(fixtures.SchoolFixture):
 
     def links(self, html, css_class):
         return [attrs for tag, attrs in Elements(html).tags if tag == "a"

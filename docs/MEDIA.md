@@ -1,0 +1,18 @@
+# 교재·이미지·음원 관리
+
+- 현재 VOCA 듣기와 비용: [VOCA_AUDIO](VOCA_AUDIO.md). 새 TTS 생성 없이 저장된 800단어 MP3를 제공한다.
+- Bible 문장별 그림: `app/data/bible_story_images.json`이 원본 PPT 슬라이드·문장·그림 경로를 연결한다. 임의의 파일명 추측으로 그림을 배정하지 않는다.
+- 실제 원본 파일·공지 업로드는 Git에 없을 수 있으므로 [비공개 백업](RECOVERY.md)을 함께 인계한다. 교재 저작권/재배포 권한은 운영자 확인 대상이다.
+
+## Bible 원본 교체
+
+1. 원본 ZIP과 교재 목록 JSON(`chapters`, `stories`; 학생·비밀번호·성적 제외)을 별도 개발 환경에 준비한다.
+2. Pillow가 준비된 이미지 빌드 환경에서 `python scripts/import_bible_story_images.py --archive SOURCE.zip --inventory CONTENT.json`을 실행한다.
+3. 생성된 그림·매핑 JSON을 함께 검토한다. 누락/모호한 문장은 자동 추정하지 않는다. `python scripts/check_project.py`로 매핑·무결성을 검사한다.
+4. 변경 파일과 그에 맞는 DB 교재 변경을 구분하여 배포한다. **단순 코드 배포 도구가 교재 DB를 자동 갱신하지 않는다.**
+
+공지 PPT 변환은 [별도 기능](features/notice-attachments.md)이다. 콘텐츠 관리의 Bible 엑셀 가져오기는 문장·기존 음원 파일명 저장용이다. 구현되지 않은 오디오 ZIP 업로드/저장 전 미리보기는 제공하지 않는다. 새 음원 파일은 검토한 미디어 배포로 전달한다.
+
+## 보존하는 미디어
+
+현재 교육용 이미지·MP3 외에 이전 사람 녹음의 출처·라이선스·롤백 manifest, 실제 Whisper 복원 검사용 한 문장 MP3를 보존한다. [과거 자료](history/2026-12-08-media-release.md)는 당시 구현 기록이며 현재 기기 TTS를 다시 켜라는 지침이 아니다. `scripts/verify_media.py`와 `scripts/restore_drill.py` 참조를 확인하지 않고 파일을 일괄 삭제하지 않는다.

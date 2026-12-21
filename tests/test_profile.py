@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 from flask import g
 from sqlalchemy.exc import SQLAlchemyError
+from support import notices as fixtures
 
-import test_notice_attachments as fixtures
 from app.extensions import db
 from app.models.notice import Notice
 from app.models.user import User
@@ -32,13 +32,13 @@ class _Elements(HTMLParser):
 
 
 class ProfileTests(unittest.TestCase):
-    tearDown = fixtures.NoticeAttachmentTests.tearDown
-    make_user = staticmethod(fixtures.NoticeAttachmentTests.make_user)
-    sign_in = fixtures.NoticeAttachmentTests.sign_in
-    post_notice = fixtures.NoticeAttachmentTests.post_notice
+    tearDown = fixtures.NoticeFixture.tearDown
+    make_user = staticmethod(fixtures.NoticeFixture.make_user)
+    sign_in = fixtures.NoticeFixture.sign_in
+    post_notice = fixtures.NoticeFixture.post_notice
 
     def setUp(self):
-        fixtures.NoticeAttachmentTests.setUp(self)
+        fixtures.NoticeFixture.setUp(self)
         # Undo the notice fixture's minimal base: navigation is part of this
         # feature and must render correctly on the real site template.
         self.app.jinja_loader = self.app.jinja_loader.loaders[1]

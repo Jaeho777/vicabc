@@ -1,6 +1,6 @@
 # VICABC · 영어 학습 플랫폼
 
-[운영 사이트](https://www.vicabc.kr/) · **[인수자 시작 안내](docs/START_HERE.md)** · [개발 구조](docs/DEVELOPMENT.md) · [서버·DB](docs/OPERATIONS.md) · [배포·롤백](docs/DEPLOYMENT.md) · [백업·복원](docs/RECOVERY.md) · [최종 점검](docs/HANDOFF_REVIEW_20261221.md)
+[운영 사이트](https://www.vicabc.kr/) · **[인수자 시작 안내](docs/START_HERE.md)** · [개발 구조](docs/DEVELOPMENT.md) · [서버·DB](docs/OPERATIONS.md) · [배포·롤백](docs/DEPLOYMENT.md) · [백업·복원](docs/RECOVERY.md) · [최종 점검](docs/VERIFICATION.md)
 
 처음 받은 개발자는 **START_HERE → 로컬 시연 → 검사 → DEVELOPMENT** 순서로 읽는다. 소스 ZIP에는 운영 데이터·비밀번호가 없으며 별도 비공개 복구 자료와 실제 계정 권한까지 수령해야 인계가 끝난다.
 
@@ -25,7 +25,7 @@
 | 서버 | Ubuntu 22.04.5 LTS, Nginx 1.18 → Gunicorn 23.0.0 |
 | DB | MySQL 8.0.46 / `voca_app` / utf8mb4 / SQLAlchemy 2.0.39 / PyMySQL |
 | 음성 인식 | 서버 Whisper `small`, PyTorch, 시스템 FFmpeg |
-| VOCA 듣기 | 승인된 Google Neural2 미국 영어 음성, 800단어 MP3 사전 생성. 재생 시 API 호출·기기 TTS 없음. [음원·복구](docs/VOCA_GOOGLE_20261215.md) |
+| VOCA 듣기 | 승인된 Google Neural2 미국 영어 음성, 800단어 MP3 사전 생성. 재생 시 API 호출·기기 TTS 없음. [음원·복구](docs/VOCA_AUDIO.md) |
 | PPT 보기 | LibreOffice + Poppler, 비권한 격리 변환 작업 |
 | 운영 위치 | `/var/www/voca_app`, `voca_app.service`, 진입점 `wsgi:app` |
 
@@ -42,7 +42,7 @@ git clone https://github.com/Jaeho777/vicabc.git
 cd vicabc
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-web.txt
+python -m pip install -r requirements-dev.txt
 python scripts/preview_school.py
 ```
 
@@ -50,7 +50,7 @@ python scripts/preview_school.py
 
 웹 최소 설치만으로 실제 녹음 채점까지 되지는 않는다. 실제 음성 인식에는 FFmpeg·Whisper 모델이 필요하다. 복구 검증한 Python 3.10/Linux x86_64 CPU 설치는 `deploy/requirements-recovery.txt`와 [복원 절차](docs/RECOVERY.md)를 사용한다. 공통 MP3·그림은 저장소에 포함한다.
 
-`.env.example`은 참고용이며 자동 로드되지 않는다. 실제 셸/systemd에서 환경변수를 주입한다. **운영에서 `init_db.py`를 실행하거나 운영 DB로 테스트하지 않는다.** 실데이터 복제는 승인된 비공개 백업을 별도 개발 DB에 복원한다.
+`.env.example`은 참고용이며 자동 로드되지 않는다. 실제 셸/systemd에서 환경변수를 주입한다. 운영 DB로 테스트하지 않는다. 폐기된 `init_db.py`·`create_admin.py`는 제거했다. 실데이터 복제는 승인된 비공개 백업을 별도 개발 DB에 복원한다.
 
 ## 검사
 
@@ -58,14 +58,14 @@ python scripts/preview_school.py
 python scripts/check_project.py
 ```
 
-Python 의존성·회귀, 모든 `tests/test_*.mjs`, 미디어 무결성을 검사한다. Node.js 22를 PATH에 준비한다. GitHub Actions는 Python 3.10/3.12와 Node 22의 같은 격리 검사를 실행하며 운영 서버에 연결하지 않는다. MySQL 전용 동시성 검사 2개는 기본 SQLite 검사에서 제외된다. 상세는 [개발 안내](docs/DEVELOPMENT.md)에 있다.
+Python 의존성·정적 검사·회귀, 모든 `tests/test_*.mjs`, 미디어 무결성을 검사한다. Node.js 22를 PATH에 준비한다. GitHub Actions는 Python 3.10/3.12와 Node 22의 같은 격리 검사를 실행하며 운영 서버에 연결하지 않는다. MySQL 전용 동시성 검사 2개는 기본 SQLite 검사에서 제외된다. 상세는 [개발 안내](docs/DEVELOPMENT.md)에 있다.
 
 ## 수정 위치
 
 | 수정할 것 | 위치 |
 | --- | --- |
 | 홈·공통 메뉴 | `app/templates/index.html`, `base.html`, `app/routes/main.py` |
-| 관리·검색 | `app/routes/school.py`, `app/templates/school/`, `app/services/account_search.py` |
+| 관리·검색 | `app/routes/school_views/`, `app/templates/school/`, `app/services/school_directory.py` |
 | 소속·권한 | `app/models/school.py`, `school_accounts.py`, `school_security.py` |
 | 학년·학습 상태 | `grade_curriculum.py`, `student_grades.py`, `school_activity.py` |
 | Village 문항·평가 | `village_content*.py`, `village_assessment.py` |
@@ -74,7 +74,7 @@ Python 의존성·회귀, 모든 `tests/test_*.mjs`, 미디어 무결성을 검�
 | Bible 그림 | `app/services/bible_images.py`, `app/data/bible_story_*.json` |
 | 공지 뷰어 | `notice_attachments.py`, `notice_preview.py`, `scripts/render_notice_preview.py` |
 
-파일명만 있는 서비스는 `app/services/` 아래에 있다.
+파일명만 있는 서비스는 `app/services/` 아래에 있다. `routes/school.py`·`story.py`는 주소 등록만 담당하고, 실제 처리 코드는 `school_views/`·`story_views/`에 있다. 테스트 준비 코드는 `tests/support/`, 과거 문서는 `docs/history/`로 구분했다. [도구별 사용법](scripts/README.md)에서 로컬 웹·검사·캡처·ZIP 제작 명령을 확인한다.
 
 일반 코드 반영은 [배포 안내](docs/DEPLOYMENT.md)의 `prepare_release.py` → `release_code.py`를 사용한다. 기본 미리 검사 후 `--apply`로만 실제 반영하며 DB를 수정하지 않는다. 이전 `release_school.py`는 일반 배포 명령이 아니다.
 
@@ -82,4 +82,4 @@ Python 의존성·회귀, 모든 `tests/test_*.mjs`, 미디어 무결성을 검�
 
 GitHub에는 소스·테스트·완성 교육 미디어·문서만 올린다. **DB 덤프, 학생 개인정보, 운영 환경변수, 비밀번호, 공지 원본, 서버 키는 올리지 않는다.** 서버/도메인 권한과 비공개 백업은 별도 전달해야 한다.
 
-원본 교재의 사용·재배포 권한은 운영자가 확인해야 한다. 프로젝트 전체 라이선스는 확정되지 않았으며 이 문서로 새 권리를 부여하지 않는다. 현재 VOCA 음성은 [Google 음원 안내](docs/VOCA_GOOGLE_20261215.md)를 따른다. 보존된 이전 녹음의 개별 라이선스·출처는 [기존 음원 안내](docs/VOCA_AUDIO_20261214.md), 과거 생성 도구 라이선스는 [third_party](docs/third_party/)에 있다.
+원본 교재의 사용·재배포 권한은 운영자가 확인해야 한다. 프로젝트 전체 라이선스는 확정되지 않았으며 이 문서로 새 권리를 부여하지 않는다. 현재 VOCA 음성은 [Google 음원 안내](docs/VOCA_AUDIO.md)를 따른다. 보존된 이전 녹음의 개별 라이선스·출처는 [기존 음원 안내](docs/history/2026-12-14-recorded-audio.md), 과거 생성 도구 라이선스는 [third_party](docs/third_party)에 있다.

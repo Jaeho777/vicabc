@@ -11,6 +11,7 @@
             </div>
             <div class="card-body">
                 <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ school_token }}">
                     <div class="mb-3">
                         <label for="vocabulary_file" class="form-label">엑셀 파일 선택</label>
                         <input class="form-control" type="file" id="vocabulary_file" name="vocabulary_file" accept=".xlsx, .xls" required>

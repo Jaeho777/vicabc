@@ -161,3 +161,70 @@ class CodeReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'startup writes'):
             self.deploy()
         self.services.assert_not_called()
+
+    def retirement(self, name='tests/obsolete.py', content='reviewed old file'):
+        target = self.project / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content)
+        retired = {name: checksum(target)}
+        (self.stage / 'retire-manifest.json').write_text(json.dumps(retired))
+        path = self.stage / 'preflight.json'
+        proof = json.loads(path.read_text())
+        proof['retired'] = retired
+        path.write_text(json.dumps(proof))
+        return target
+
+    def test_reviewed_retirement_is_backed_up_and_manual_rollback_restores_it(self):
+        target = self.retirement()
+        backup = self.deploy()
+        self.assertFalse(target.exists())
+        self.assertEqual((backup / 'files/tests/obsolete.py').read_text(), 'reviewed old file')
+        release.rollback(backup, self.project)
+        self.assertEqual(target.read_text(), 'reviewed old file')
+
+    def test_health_failure_restores_retired_file_too(self):
+        target = self.retirement()
+        self.health.side_effect = [RuntimeError('not healthy'), None]
+        with self.assertRaisesRegex(RuntimeError, 'not healthy'):
+            self.deploy()
+        self.assertEqual(target.read_text(), 'reviewed old file')
+
+    def test_modified_retirement_target_is_never_removed(self):
+        target = self.retirement()
+        target.write_text('another developer changed it')
+        with self.assertRaisesRegex(RuntimeError, 'changed since review'):
+            self.deploy()
+        self.assertTrue(target.is_file())
+        self.services.assert_not_called()
+
+    def test_candidate_file_cannot_also_be_retired(self):
+        self.retirement('app/example.py', 'old')
+        with self.assertRaisesRegex(RuntimeError, 'candidate file'):
+            self.deploy()
+        self.services.assert_not_called()
+
+    def test_retirement_outside_release_tree_is_rejected(self):
+        self.retirement('.env')
+        with self.assertRaisesRegex(RuntimeError, 'release path'):
+            self.deploy()
+        self.services.assert_not_called()
+
+    def test_unreviewed_retirement_proof_is_rejected(self):
+        self.retirement()
+        path = self.stage / 'preflight.json'
+        proof = json.loads(path.read_text())
+        proof.pop('retired')
+        path.write_text(json.dumps(proof))
+        with self.assertRaisesRegex(RuntimeError, 'prepare_release'):
+            self.deploy()
+        self.services.assert_not_called()
+
+    def test_rollback_does_not_overwrite_recreated_retired_file(self):
+        target = self.retirement()
+        backup = self.deploy()
+        target.write_text('new replacement')
+        self.services.reset_mock()
+        with self.assertRaisesRegex(RuntimeError, 'changed after release'):
+            release.rollback(backup, self.project)
+        self.assertEqual(target.read_text(), 'new replacement')
+        self.services.assert_not_called()

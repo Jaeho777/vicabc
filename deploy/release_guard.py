@@ -10,6 +10,10 @@ import tarfile
 
 PROJECT = Path('/var/www/voca_app')
 RELEASE_DIRECTORIES = frozenset({'app', 'tests', 'deploy', 'docs', 'scripts'})
+RELEASE_ROOT_FILES = frozenset({
+    'README.md', 'requirements.txt', 'requirements-web.txt', 'requirements-dev.txt',
+    'pyproject.toml', 'package.json', 'package-lock.json', 'create_admin.py', 'init_db.py',
+})
 
 
 def checksum(path):
@@ -25,7 +29,7 @@ def safe_path(root, name):
     root, path = Path(root).resolve(), Path(name)
     if (not name or path.is_absolute() or '..' in path.parts
             or path.as_posix() != name
-            or (name != 'README.md' and path.parts[0] not in RELEASE_DIRECTORIES)):
+            or (name not in RELEASE_ROOT_FILES and path.parts[0] not in RELEASE_DIRECTORIES)):
         raise RuntimeError('Invalid release path')
     target = root
     for part in path.parts:
@@ -35,6 +39,29 @@ def safe_path(root, name):
     if not target.resolve().is_relative_to(root):
         raise RuntimeError('Release path leaves its root')
     return target
+
+
+def validate_retirements(stage, project=PROJECT):
+    """Only remove explicitly reviewed, unchanged files absent from the candidate.
+
+    Never infer deletions by comparing directories: production uploads, databases
+    and environment files are not part of a Git source archive.
+    """
+    manifest = Path(stage) / 'retire-manifest.json'
+    if not manifest.exists():
+        return {}
+    retired = json.loads(manifest.read_text())
+    if not isinstance(retired, dict):
+        raise RuntimeError('Retirement requires a path/checksum map')
+    for name, expected in retired.items():
+        source, target = safe_path(stage, name), safe_path(project, name)
+        if source.exists():
+            raise RuntimeError('Cannot retire a candidate file: ' + name)
+        if not isinstance(expected, str) or not re.fullmatch(r'[0-9a-f]{64}', expected):
+            raise RuntimeError('Retirement requires an existing file checksum')
+        if not target.is_file() or checksum(target) != expected:
+            raise RuntimeError('Retired file changed since review: ' + name)
+    return retired
 
 
 def validate_release(stage, project=PROJECT):

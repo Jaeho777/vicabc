@@ -7,16 +7,19 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
+from support import school as fixtures
+
 from app.extensions import db
 from app.services import bible_images
-from app.services.bible_images import chapter_cover, crop_layout, story_pictures, story_visuals
-import test_school as fixtures
+from app.services.bible_images import (
+    chapter_cover,
+    crop_layout,
+    story_pictures,
+    story_visuals,
+)
 
 
-class LearningMediaTests(TestCase):
-    setUp = fixtures.SchoolTests.setUp
-    tearDown = fixtures.SchoolTests.tearDown
-    sign_in = fixtures.SchoolTests.sign_in
+class LearningMediaTests(fixtures.SchoolFixture):
 
     def test_original_story_recording_is_primary_and_ai_is_hidden_backup(self):
         self.story.audio_filename = 'reference.m4a'

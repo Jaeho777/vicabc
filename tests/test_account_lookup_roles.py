@@ -1,16 +1,13 @@
 """ID-only lookup, no password disclosure, and explicit scoped staff labels."""
-from unittest import TestCase
+
+from support import school as fixtures
+from support.html import Elements
 
 from app.extensions import db
 from app.models.school import Membership
-import test_school as fixtures
-from test_school_1124 import Elements
 
 
-class AccountLookupRoleTests(TestCase):
-    setUp=fixtures.SchoolTests.setUp
-    tearDown=fixtures.SchoolTests.tearDown
-    sign_in=fixtures.SchoolTests.sign_in
+class AccountLookupRoleTests(fixtures.SchoolFixture):
 
     def test_lookup_by_id_shows_master_teacher_and_student_roles(self):
         self.sign_in(self.admin)

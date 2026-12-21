@@ -1,0 +1,3 @@
+# Isolated web development, regression tests and static checks.
+-r requirements-web.txt
+ruff==0.17.8

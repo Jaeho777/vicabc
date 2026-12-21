@@ -1,19 +1,19 @@
 """A church master is a teacher too, without losing administrative authority."""
-from unittest import TestCase
+
+from support import school as fixtures
 
 from app.extensions import db
 from app.models.school import Membership
 from app.routes.school import organization_counts
-from app.services.school_accounts import add_account, assign_student, create_organization
+from app.services.school_accounts import (
+    add_account,
+    assign_student,
+    create_organization,
+)
 from app.services.school_security import role
-import test_school as fixtures
 
 
-class MasterTeacherDisplayTests(TestCase):
-    setUp=fixtures.SchoolTests.setUp
-    tearDown=fixtures.SchoolTests.tearDown
-    sign_in=fixtures.SchoolTests.sign_in
-    post=fixtures.SchoolTests.post
+class MasterTeacherDisplayTests(fixtures.SchoolFixture):
 
     def test_total_teacher_count_includes_master_once(self):
         counts=organization_counts(self.org)

@@ -22,6 +22,7 @@ def main():
     environment.update(VICABC_BOOTSTRAP_ON_START='0', PYTHONDONTWRITEBYTECODE='1')
     commands = [
         [sys.executable, '-m', 'pip', 'check'],
+        [sys.executable, '-m', 'ruff', 'check', '.'],
         [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests'],
         [node, '--test', *[str(path.relative_to(ROOT)) for path in sorted((ROOT / 'tests').glob('test_*.mjs'))]],
         [sys.executable, '-B', 'scripts/verify_media.py'],
@@ -29,7 +30,7 @@ def main():
     for command in commands:
         print('CHECK:', ' '.join(command), flush=True)
         subprocess.run(command, cwd=ROOT, env=environment, check=True)
-    print('PASS: dependencies, Python, JavaScript and versioned media. No production DB used.')
+    print('PASS: dependencies, static checks, Python, JavaScript and versioned media. No production DB used.')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 # VICABC 인수인계
 
-기준일: **2026-12-21, 한국 시간**. 먼저 [인수자 시작 안내](START_HERE.md)를 읽는다. 현재 기준은 이 문서·[개발 안내](DEVELOPMENT.md)·[운영 절차](OPERATIONS.md)·[배포](DEPLOYMENT.md)·[최종 점검](HANDOFF_REVIEW_20261221.md)이다. 날짜별 문서는 과거 기록이며 상충하면 현재 문서를 우선한다.
+기준일: **2026-12-21, 한국 시간**. 먼저 [인수자 시작 안내](START_HERE.md)를 읽는다. 현재 기준은 이 문서·[개발 안내](DEVELOPMENT.md)·[운영 절차](OPERATIONS.md)·[배포](DEPLOYMENT.md)·[최종 점검](VERIFICATION.md)이다. 날짜별 문서는 과거 기록이며 상충하면 현재 문서를 우선한다.
 
 ## 1. 먼저 알아야 할 사실
 
@@ -59,7 +59,7 @@ VOCA/Bible 기존 점수 저장에는 브라우저가 계산한 점수를 받는
 
 2026-12-15 작업 종료 시 음원 생성용 두 프로젝트는 TTS API 비활성화·결제 연결 해제 상태로 확인했다. **일상 운영을 위해 다시 켜거나 Google 키를 운영 서버에 넣지 않는다.** 음원이 누락되면 GitHub·백업에서 파일을 복원하는 것이 먼저다.
 
-음원: `app/static/audio/voca/google-neural2-v1/` · 단어별 파일 목록: `app/data/voca_audio.json`. [전체 발음 확인](https://www.vicabc.kr/static/audio/voca/google-neural2-v1/index.html) · [코드 근거·생성 제한·비용 근거·복구 절차](VOCA_GOOGLE_20261215.md).
+음원: `app/static/audio/voca/google-neural2-v1/` · 단어별 파일 목록: `app/data/voca_audio.json`. [전체 발음 확인](https://www.vicabc.kr/static/audio/voca/google-neural2-v1/index.html) · [코드 근거·생성 제한·비용 근거·복구 절차](VOCA_AUDIO.md).
 
 ## 3. 사용자·권한
 
@@ -116,7 +116,7 @@ Flask-Migrate는 설치돼 있지만 **모든 운영 변경을 포괄하는 Alem
 | 운영 전체관리자 | 기존 관리자가 후임자를 지정 | 사람 간 확인 필요 |
 | DB 조회 계정 | 로컬 접속 전용 SELECT/SHOW VIEW 계정 | 12/21 생성·접속 검사. 비공개 인계 폴더의 `DB-READONLY-PRIVATE.json`. 수령 후 개인별 계정으로 교체 |
 | DB·공지 원본·운영 설정 | `/opt/vicabc-backups/` root 전용 | [일일 암호화 백업·실제 복원·1회 외부 사본](RECOVERY.md). 외부 자동화는 저장소 지정 필요 |
-| Bible 원본 ZIP·추출 원문 | 비공개 자료로 전달 | [점검 결과](AUDIT_20261214.md)의 위치 확인 |
+| Bible 원본 ZIP·추출 원문 | 비공개 자료로 전달 | [점검 결과](history/2026-12-14-audit.md)의 위치 확인 |
 | 도메인/DNS·서버 계약·결제 | 실제 소유 계정에서 확인 | 청구·갱신 담당 확인 필요 |
 | 개인정보/녹음 정책 | 보관·삭제·연락처 취급 정책 | 운영자 확정 필요 |
 

@@ -1,15 +1,11 @@
 """Accessible student detail action beside, not below, the learning summary."""
 
-from unittest import TestCase
 
-import test_school as fixtures
-from test_school_1124 import Elements
+from support import school as fixtures
+from support.html import Elements
 
 
-class StudentStatusButtonTests(TestCase):
-    setUp = fixtures.SchoolTests.setUp
-    tearDown = fixtures.SchoolTests.tearDown
-    sign_in = fixtures.SchoolTests.sign_in
+class StudentStatusButtonTests(fixtures.SchoolFixture):
 
     def buttons(self, html):
         return [attrs for tag, attrs in Elements(html).tags

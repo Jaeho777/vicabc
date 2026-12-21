@@ -18,7 +18,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from deploy.release_guard import PROJECT, checksum, safe_path, validate_release
+from deploy.release_guard import PROJECT, checksum, safe_path, validate_release, validate_retirements
 
 SERVICE = 'voca_app.service'
 BACKUPS = Path('/opt/vicabc-backups')
@@ -32,15 +32,17 @@ def code_only(name):
 
 def preflight(stage, project=PROJECT):
     files = validate_release(stage, project)
-    if any(not code_only(name) for name in files):
+    retired = validate_retirements(stage, project)
+    if any(not code_only(name) for name in [*files, *retired]):
         raise RuntimeError('Startup/schema/config changes require a separate migration plan')
     proof = json.loads((stage / 'preflight.json').read_text())
     expected = {name: checksum(stage / name) for name in files}
     if (proof.get('format') != 'vicabc-code-preflight-v1'
             or proof.get('python_tests_passed') is not True
-            or proof.get('media_passed') is not True or proof.get('candidate') != expected):
+            or proof.get('media_passed') is not True or proof.get('candidate') != expected
+            or proof.get('retired', {}) != retired):
         raise RuntimeError('Run prepare_release.py on this exact candidate first')
-    return files
+    return [*files, *retired]
 
 
 def install_file(source, target, mode):
@@ -103,7 +105,8 @@ def backup_files(stage, project, files, backup_root):
         target = safe_path(project, name)
         previous = checksum(target) if target.is_file() else None
         mode = stat.S_IMODE(target.stat().st_mode) if previous is not None else 0o644
-        entries[name] = {'before': previous, 'after': checksum(stage / name), 'mode': mode}
+        after = checksum(stage / name) if (stage / name).is_file() else None
+        entries[name] = {'before': previous, 'after': after, 'mode': mode}
         if previous is not None:
             saved = folder / 'files' / name
             saved.parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +137,11 @@ def deploy(stage, project=PROJECT, backup_root=BACKUPS):
         service('stop')
         stopped = True
         for name in files:
-            install_file(stage / name, safe_path(project, name), entries[name]['mode'])
+            target = safe_path(project, name)
+            if entries[name]['after'] is None:
+                target.unlink()
+            else:
+                install_file(stage / name, target, entries[name]['mode'])
         subprocess.run([str(project / 'venv/bin/python'), 'scripts/verify_media.py'], cwd=project, check=True)
         service('start')
         healthy_web()
@@ -161,7 +168,9 @@ def rollback_preflight(folder, project=PROJECT):
         raise RuntimeError('Not a code-only backup')
     for name, entry in entries.items():
         target = safe_path(project, name)
-        if not code_only(name) or not target.is_file() or checksum(target) != entry['after']:
+        actual = checksum(target) if target.is_file() else None
+        if (not code_only(name) or actual != entry['after']
+                or (entry['after'] is None and target.exists())):
             raise RuntimeError('File changed after release; refusing rollback: ' + name)
         mode = entry.get('mode')
         if not isinstance(mode, int) or not 0 <= mode <= 0o777:
@@ -202,7 +211,8 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         files = rollback_preflight(directory) if args.rollback else preflight(directory)
         if not args.apply:
-            print(json.dumps({'dry_run': True, 'files': sorted(files), 'database_changed': False}))
+            removed = [] if args.rollback else sorted(validate_retirements(directory))
+            print(json.dumps({'dry_run': True, 'files': sorted(files), 'retired_files': removed, 'database_changed': False}))
             return
         if args.rollback:
             rollback(directory)

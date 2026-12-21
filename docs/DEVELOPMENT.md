@@ -11,7 +11,7 @@
 | 전체 복원 시험 | 백업을 별도 socket-only MySQL·새 Python venv에 복원 | 실제 데이터 구조·로그인·Whisper·PPT 확인. 운영 DB 대체 안 함 |
 | 운영 | `/var/www/voca_app`, MySQL `voca_app`, `instance/` | 실제 학생 데이터. 실험·디버그·초기화 금지 |
 
-기본 웹 의존성은 `requirements-web.txt`다. 기존 `requirements.txt`는 오래된 전체 환경 목록이며 새 개발자의 첫 설치 명령으로 사용하지 않는다. 검증된 음성 포함 복원 환경은 Ubuntu 22.04 x86_64 / CPython 3.10 + `deploy/requirements-recovery.txt`다. 이 파일의 CPU PyTorch wheel은 Mac/Windows/ARM용이 아니다.
+개발 설치는 `requirements-dev.txt`(웹 + Ruff), 웹 실행만은 `requirements-web.txt`다. 루트 `requirements.txt`도 웹 목록을 참조하며 기기별 ML 패키지를 무작정 설치하지 않는다. 옛 전체 환경 목록은 `docs/history/legacy-python-freeze.txt`에 참고용으로만 보존했다. 검증된 음성 포함 복원 환경은 Ubuntu 22.04 x86_64 / CPython 3.10 + `deploy/requirements-recovery.txt`다. 이 파일의 CPU PyTorch wheel은 Mac/Windows/ARM용이 아니다.
 
 **3.10은 현재 운영 복구를 재현한 버전이지 장기 신규 운영 권장 버전이 아니다.** CPython upstream 3.10은 2026-10-01 지원 종료 상태다([공식 지원표](https://devguide.python.org/versions/)). Ubuntu 패키지 보안 패치는 배포판 지원 정책을 별도로 확인한다. 새 웹 개발/CI는 3.12를 이용하고, 운영 전환은 Whisper·PyTorch·FFmpeg·PPT까지 새 venv에서 검증한 뒤 진행한다. 이번에 운영 Python을 무검증 교체하지 않았다.
 
@@ -32,16 +32,36 @@ wsgi.py → app.create_app → routes (요청·권한·입력)
 | --- | --- | --- |
 | 로그인·마이페이지 | `app/routes/auth.py` | `school_security.py`, `profile.py`; `test_profile.py` |
 | 홈·공지·PPT | `app/routes/main.py` | `notice_attachments.py`, `notice_preview.py`; `test_notice*.py` |
-| 교회/교사/학생 관리 | `app/routes/school.py` | `school_accounts.py`, `account_search.py`, `school_security.py`; `test_school*.py`, `test_roster_search.py` |
+| 교회/교사/학생 관리 | `app/routes/school.py` → `school_views/` | `school_accounts.py`, `account_search.py`, `school_security.py`; `test_school*.py`, `test_student_promotion.py`, `test_roster_search.py` |
 | 학년별 학습현황 | `app/services/school_activity.py` | `grade_curriculum.py`, `student_grades.py`; `test_grade_curriculum.py`, `test_learning_map.py` |
 | VOCA 학습 / 인증 | `app/routes/voca.py`, `exam.py` | `vocabulary_seed.py`, `voca_audio.py`; `test_learning_media.py`, `test_voca_audio.py` |
 | Village 회화 / 과별 시험 | `app/routes/village.py` | `village_content*.py`, `village_assessment.py`; `test_village_assessment.py` |
-| Bible 교재·그림·학습 | `app/routes/story.py` | `bible_images.py`, `app/data/bible_story_*.json`; `test_bible_content_corrections.py` |
+| Bible 교재·그림·학습 | `app/routes/story.py` → `story_views/` | `bible_images.py`, `app/data/bible_story_*.json`; `test_bible_content_corrections.py` |
 | 듣기 / 결과 표시 | `app/static/js/speech-player.js`, `speech-result.js` | `tests/test_speech_*.mjs`; 기기 TTS로 바꾸지 않음 |
 | DB 초기 보정·진급 CLI | `app/school_setup.py` | `init-school`, `promote-students --dry-run`. 일반 배포에 자동 실행하지 않음 |
 | 배포 / 복구 | `deploy/release_code.py`, `release_guard.py` | `test_code_release.py`, `test_release_preflight.py`, `test_recovery.py` |
 
-파일명만 적은 서비스는 `app/services/` 아래에 있다. 모든 화면이 완벽히 작은 컴포넌트로 분리된 상태는 아니다. 특히 `story.py`, `school.py`, 학습 HTML에 긴 로직이 남아 있다. 동작을 먼저 테스트로 고정하고 기능 단위로 분리한다. 전면 이름 변경·포맷 변경과 동작 변경을 한 PR에 섞지 않는다.
+파일명만 적은 서비스는 `app/services/` 아래에 있다. 관리·Bible 라우트는 주소 등록과 실제 처리 코드를 분리했다. 공통 테스트 준비 코드도 실제 테스트에서 분리하여 테스트끼리 import하지 않는다.
+
+```text
+app/
+  routes/
+    school.py             # 기존 주소·endpoint 등록 (외부 호출 유지)
+    school_views/         # dashboard / registration / students / passwords / context
+    story.py              # Bible 주소·endpoint 등록
+    story_views/          # learning / exams / catalog / state
+  services/               # 업무 규칙·검색·평가·미디어
+  models/                 # SQLAlchemy 구조
+  templates/ + static/    # 화면과 교육 자산
+tests/
+  support/                # 격리 DB·가상 계정·PPTX·교육과정·기존 URL 계약
+  test_<기능>.py           # 날짜 대신 기능별 검사
+scripts/                  # 개발·미디어·백업 CLI; README에서 분류
+deploy/                   # 검증·명시적 배포·롤백
+docs/history/             # 과거 의사결정 기록; 현재 실행 지침 아님
+```
+
+새 파일은 날짜/작성자 대신 기능으로 이름 짓는다. DB 저장 파일명·URL·systemd가 참조하는 스크립트명은 미관 때문에 바꾸지 않는다. 날짜는 변경 이력·복구 증거 파일에만 사용한다. 긴 학습 HTML의 세부 컴포넌트화는 아직 남아 있으므로 앞으로도 동작을 테스트로 고정한 후 분리한다.
 
 ## DB에서 무엇을 보는가
 
@@ -86,7 +106,7 @@ wsgi.py → app.create_app → routes (요청·권한·입력)
 
 ## DB 변경과 실제 한계
 
-완성된 Alembic migration 디렉터리는 없다. Flask-Migrate가 설치되었다는 이유로 운영에서 `flask db upgrade`만 하면 된다고 가정하지 않는다. `init_db.py`는 테이블 생성과 교재 동기화를 실행하는 예전 도구다. **운영이나 실데이터 복원본에서 무심코 실행하지 않는다.**
+완성된 Alembic migration 디렉터리는 없다. Flask-Migrate가 설치되었다는 이유로 운영에서 `flask db upgrade`만 하면 된다고 가정하지 않는다. 루트의 `init_db.py`·`create_admin.py`는 현행 소속 관리/개발 흐름과 맞지 않는 초기 도구여서 제거했다. Git 이력에서 복구 가능하지만 **운영 초기화/권한 부여 목적으로 임의 실행하지 않는다.**
 
 스키마 변경은 현황 저장 → 백업 → 격리 복원본에서 멱등 마이그레이션 작성/검증 → 예상 컬럼/기존 행 보존/롤백 방법 검토 → 점검 시간 승인 순서다. `release_code.py`는 모델·시작 설정 변경을 거부한다. 이 보호를 끄는 대신 별도 계획을 세운다.
 

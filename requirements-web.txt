@@ -1,5 +1,5 @@
 # UI, account management, content management and isolated tests.
-# Speech recognition additionally needs requirements.txt and system FFmpeg.
+# Full Linux speech recovery: deploy/requirements-recovery.txt and system FFmpeg.
 Flask==3.1.0
 Flask-Login==0.6.3
 Flask-Migrate==4.1.0

@@ -20,12 +20,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from flask import Flask, g
+from support import notices as fixtures
 
-import test_notice_attachments as fixtures
 from app.extensions import db
 from app.models.notice import Notice
 from app.services import notice_preview
-
 
 TINY_PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4xkAAAAASUVORK5CYII="
@@ -34,14 +33,14 @@ TINY_PNG = base64.b64decode(
 
 class NoticePreviewRouteTests(unittest.TestCase):
     # Reuse only fixture helpers, not the attachment suite's test methods.
-    tearDown = fixtures.NoticeAttachmentTests.tearDown
-    make_user = staticmethod(fixtures.NoticeAttachmentTests.make_user)
-    sign_in = fixtures.NoticeAttachmentTests.sign_in
-    post_notice = fixtures.NoticeAttachmentTests.post_notice
-    create_notice = fixtures.NoticeAttachmentTests.create_notice
+    tearDown = fixtures.NoticeFixture.tearDown
+    make_user = staticmethod(fixtures.NoticeFixture.make_user)
+    sign_in = fixtures.NoticeFixture.sign_in
+    post_notice = fixtures.NoticeFixture.post_notice
+    create_notice = fixtures.NoticeFixture.create_notice
 
     def setUp(self):
-        fixtures.NoticeAttachmentTests.setUp(self)
+        fixtures.NoticeFixture.setUp(self)
         self.preview_directory = tempfile.TemporaryDirectory(prefix="vic-preview-test-")
         self.addCleanup(self.preview_directory.cleanup)
         self.app.config.update(

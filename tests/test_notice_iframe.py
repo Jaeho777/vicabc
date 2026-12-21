@@ -10,8 +10,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from flask import g
+from support import notices as fixtures
 
-import test_notice_attachments as fixtures
 from app.extensions import db
 from app.models.notice import Notice
 
@@ -30,14 +30,14 @@ class _DocumentElements(HTMLParser):
 
 
 class NoticeIframeTests(unittest.TestCase):
-    tearDown = fixtures.NoticeAttachmentTests.tearDown
-    make_user = staticmethod(fixtures.NoticeAttachmentTests.make_user)
-    sign_in = fixtures.NoticeAttachmentTests.sign_in
-    post_notice = fixtures.NoticeAttachmentTests.post_notice
-    create_notice = fixtures.NoticeAttachmentTests.create_notice
+    tearDown = fixtures.NoticeFixture.tearDown
+    make_user = staticmethod(fixtures.NoticeFixture.make_user)
+    sign_in = fixtures.NoticeFixture.sign_in
+    post_notice = fixtures.NoticeFixture.post_notice
+    create_notice = fixtures.NoticeFixture.create_notice
 
     def setUp(self):
-        fixtures.NoticeAttachmentTests.setUp(self)
+        fixtures.NoticeFixture.setUp(self)
         # Isolate the dashboard from unrelated learning blueprints while still
         # rendering its real notice links, including the formerly broken URL.
         for endpoint in (

@@ -2,7 +2,7 @@
 
 기준: 2026-12-21. 대상은 Flask 영어 사이트 `/var/www/voca_app`와 MySQL `voca_app`이다. 같은 서버의 다른 사이트/DB는 대상이 아니다. **이 문서의 복원 검사는 운영 DB를 덮어쓰지 않는다.**
 
-12/21 새벽 정기 백업도 실제 복원 성공을 확인했다. 25테이블·50계정·4,806파일, 로그인/권한·Whisper·PPT 4장 변환 통과. 당시 웹 쓰기 중단은 **31.729초**였다. 과거 2.353초를 고정 중단 시간으로 보장하지 않는다. [최신 점검](HANDOFF_REVIEW_20261221.md).
+12/21 새벽 정기 백업도 실제 복원 성공을 확인했다. 25테이블·50계정·4,806파일, 로그인/권한·Whisper·PPT 4장 변환 통과. 당시 웹 쓰기 중단은 **31.729초**였다. 과거 2.353초를 고정 중단 시간으로 보장하지 않는다. [최신 점검](VERIFICATION.md).
 
 ## 자동 백업
 
@@ -81,7 +81,7 @@ Ubuntu AppArmor는 끄지 않는다. `deploy/install_recovery_permissions.py`는
 
 1. Ubuntu 22.04 x86_64, Python 3.10/venv, MySQL 8/utf8mb4, FFmpeg, LibreOffice, Poppler, Nginx를 준비한다. 이 자료가 OS 전체 디스크 이미지나 무설정 원클릭 서버 생성기를 대신하지는 않는다.
 2. GitHub에서 소스를 받고 새 venv에 `deploy/requirements-recovery.txt`를 설치한다. 기본 웹 전용 개발은 `requirements-web.txt`로 충분하지만 실제 음성인식에는 모델·FFmpeg가 필요하다.
-3. [PPT 설치 절차](NOTICE_ATTACHMENTS.md)에 따라 `vicpreview` 비권한 사용자/렌더러를 설치한다. 원래 서버의 root 웹 실행 구조를 검토하지 않고 다른 권한으로 바꾸면 PPT 변환이 실패할 수 있다.
+3. [PPT 설치 절차](features/notice-attachments.md)에 따라 `vicpreview` 비권한 사용자/렌더러를 설치한다. 원래 서버의 root 웹 실행 구조를 검토하지 않고 다른 권한으로 바꾸면 PPT 변환이 실패할 수 있다.
 4. age 1.4 이상을 공식 릴리스에서 검증·설치하고 개인키는 서버에 남기지 않는다. 비공개 복원 묶음을 먼저 위 격리 검사에 통과시킨다. AppArmor가 있으면 좁은 시험 경로 권한을 설치한다.
 5. 새 운영 전용 DB/앱 계정을 별도로 준비한다. 승인된 점검 시간·손실 허용 시점을 합의한 뒤에만 그 새 DB에 데이터를 넣는다. 환경 파일·첨부 경로·모델 캐시·Nginx 도메인은 새 서버에 맞춘다.
 6. 새 서버에서 로그인/권한/음성/PPT/진급/백업을 확인 → 원 서버 쓰기 중단·최종 동기화 → DNS/TLS 전환. 원 서버/이전 백업은 검증 완료 전 삭제하지 않는다.

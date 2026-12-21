@@ -1,29 +1,29 @@
 """Real course assessment routes with isolated storage and mocked ASR only."""
 
-from datetime import datetime, timedelta
-from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
 import io
 import json
-from unittest import TestCase
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from threading import Barrier
 from unittest.mock import patch
+
+from support import school as fixtures
 
 from app.extensions import db
 from app.models.school import LearningRecord
-from app.models.village_course_attempt import VillageCourseAttempt
 from app.models.village_certification import VillageCertification
+from app.models.village_course_attempt import VillageCourseAttempt
 from app.services.school_activity import roster_learning_briefs, summary
 from app.services.village_assessment import (
-    AssessmentConflict, MAX_AUDIO_BYTES, save_answer, sentence_score, start_attempt,
+    MAX_AUDIO_BYTES,
+    AssessmentConflict,
+    save_answer,
+    sentence_score,
+    start_attempt,
 )
-import test_school as fixtures
 
 
-class VillageAssessmentTests(TestCase):
-    setUp = fixtures.SchoolTests.setUp
-    tearDown = fixtures.SchoolTests.tearDown
-    sign_in = fixtures.SchoolTests.sign_in
-    post = fixtures.SchoolTests.post
+class VillageAssessmentTests(fixtures.SchoolFixture):
 
     def begin(self, number=1):
         self.sign_in(self.student)

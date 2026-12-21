@@ -8,7 +8,7 @@
 - `release_code.py`: 기본은 **dry-run**. `--apply`만 변경한다. DB 접속·스키마 보정·환경 파일 변경을 하지 않는다.
 - 같은 maintenance lock으로 백업/다른 배포와 겹치지 않는다. 검사 뒤 운영 파일이 달라지면 거부한다.
 - 기존 파일 백업 → 앱 정지 → 파일별 원자적 교체 → 미디어 검사 → 시작·로그인 health check. 실패 시 이전 코드 복원. 짧은 접속 중단이 있으므로 수업 외 시간에 수행한다.
-- 모델/시작 설정 변경은 거부한다. 파일 삭제·의존성 설치·Nginx·렌더러 별도 설치도 자동 처리하지 않는다.
+- 모델/시작 설정 변경은 거부한다. 파일 삭제는 아래의 **명시적 해시 목록**이 있을 때만 백업 후 처리한다. 의존성 설치·Nginx·렌더러 별도 설치는 자동 처리하지 않는다.
 
 ## 1. 개발 컴퓨터에서
 
@@ -27,6 +27,17 @@ scp ../vicabc-release.tar.gz SERVER_USER@SERVER_HOST:/tmp/vicabc-release-UNIQUE.
 
 `SERVER_USER`, `SERVER_HOST`, `UNIQUE`는 인계받은 값과 이번 릴리스 식별자로 바꾼다. 개인 SSH 키를 사용한다. 압축 파일은 공개 소스만 담지만 기존 파일을 덮어쓰지 않게 고유 이름을 사용한다.
 
+### 이름 변경·폐기 파일이 있을 때만
+
+GitHub에서 검토한 **직전 운영 커밋**을 `DEPLOYED_COMMIT`에 넣고 실행한다:
+
+```sh
+python deploy/retire_manifest.py DEPLOYED_COMMIT HEAD > ../retire-manifest.json
+scp ../retire-manifest.json SERVER_USER@SERVER_HOST:/tmp/vicabc-retire-UNIQUE.json
+```
+
+출력의 파일명·이전 해시를 검토한다. 아래 staging을 만든 뒤 **prepare 실행 전에** 해당 JSON을 staging의 `retire-manifest.json`으로 복사한다. 현재 서버 파일이 검토 당시 해시와 다르거나 후보에도 같은 파일이 있으면 배포를 거부한다. 단순히 디렉터리를 비교해 운영 파일을 지우지 않는다. `instance/`, 환경 파일, 미추적 운영 데이터는 삭제 대상이 아니다. 삭제 파일도 코드 백업/롤백에 포함한다.
+
 ## 2. 서버의 새 staging에서
 
 예시의 `20261221-01`을 매번 **새 ID**로 바꾼다. 이미 있는 staging을 재사용하지 않는다.
@@ -38,7 +49,7 @@ sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/pr
 sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/release_code.py /opt/vicabc-staging/20261221-01
 ```
 
-마지막 출력은 `dry_run: true`와 변경 파일 목록이다. 필요한 파일만 있는지, 테스트/CI/미디어 검사가 성공했는지 확인한다. 새 모델 컬럼이나 `requirements*` 변경이 있다면 **이 절차를 그대로 실행하면 안 된다**. 자동 설치/마이그레이션을 해주지 않는다.
+마지막 출력은 `dry_run: true`와 변경/폐기 파일 목록이다. 필요한 파일만 있는지, 테스트/CI/미디어 검사가 성공했는지 확인한다. 새 모델 컬럼이나 `requirements*` 변경이 있다면 **이 절차를 그대로 실행하면 안 된다**. 자동 설치/마이그레이션을 해주지 않는다.
 
 기존 `deploy/release_school.py`는 과거의 명시적 스키마 보정용이다. 일반 디자인/JS/라우트 수정 때 실행하지 않는다. VOCA 전용 `release_voca_audio.py`도 과거 릴리스 도구로 보존되어 있다.
 

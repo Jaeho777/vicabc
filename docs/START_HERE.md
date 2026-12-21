@@ -28,7 +28,7 @@ git clone https://github.com/Jaeho777/vicabc.git
 cd vicabc
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-web.txt
+python -m pip install -r requirements-dev.txt
 python scripts/preview_school.py
 ```
 
@@ -55,7 +55,7 @@ python scripts/check_project.py
 | 서버 접속·DB GUI 연결·장애 확인 | [OPERATIONS 1–3](OPERATIONS.md) |
 | 일반 코드 배포·롤백 | [DEPLOYMENT](DEPLOYMENT.md) — 기본은 미리 검사, `--apply`만 실제 반영 |
 | 백업 복호화·격리 복원·서버 이사 | [RECOVERY](RECOVERY.md) |
-| 이번 검사에서 무엇을 확인했나 | [최종 점검](HANDOFF_REVIEW_20261221.md) |
+| 이번 검사에서 무엇을 확인했나 | [최종 점검](VERIFICATION.md) |
 
 ## 미팅 종료 전 수락표 — 문서만 넘기고 완료로 처리하지 않기
 

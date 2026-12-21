@@ -1,18 +1,14 @@
 """Unassigned churches stay admin-only; partial name lookup includes them."""
-from unittest import TestCase
+
+from support import school as fixtures
 
 from app.extensions import db
 from app.models.school import Membership, Organization
 from app.services.school_accounts import add_account, create_organization
 from app.services.school_security import can_view_student
-import test_school as fixtures
 
 
-class PendingChurchTests(TestCase):
-    setUp=fixtures.SchoolTests.setUp
-    tearDown=fixtures.SchoolTests.tearDown
-    sign_in=fixtures.SchoolTests.sign_in
-    post=fixtures.SchoolTests.post
+class PendingChurchTests(fixtures.SchoolFixture):
 
     def test_group_can_be_registered_without_inventing_a_master(self):
         before=Membership.query.count()

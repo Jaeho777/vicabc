@@ -13,7 +13,7 @@ import sys
 import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from deploy.release_guard import checksum
+from deploy.release_guard import RELEASE_ROOT_FILES, checksum, validate_retirements
 
 PROJECT = Path('/var/www/voca_app')
 ALLOWED = ('app', 'tests', 'deploy', 'docs', 'scripts')
@@ -33,7 +33,8 @@ def main():
     environment.update(VICABC_BOOTSTRAP_ON_START='0', PYTHONDONTWRITEBYTECODE='1')
     subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests'], cwd=stage, env=environment, check=True)
     subprocess.run([sys.executable, 'scripts/verify_media.py'], cwd=stage, env=environment, check=True)
-    files = [stage / 'README.md']
+    retired = validate_retirements(stage, PROJECT)
+    files = [stage / name for name in RELEASE_ROOT_FILES]
     for top in ALLOWED:
         files.extend((stage / top).rglob('*'))
     expected = {}
@@ -59,8 +60,9 @@ def main():
         'python': sys.version.split()[0],
         'python_tests_passed': True, 'media_passed': True,
         'candidate': {name: checksum(stage / name) for name in expected},
+        'retired': retired,
     }, indent=2))
-    print(json.dumps({'stage': str(stage), 'changed_files': len(expected), 'production_changed': False}))
+    print(json.dumps({'stage': str(stage), 'changed_files': len(expected), 'retired_files': len(retired), 'production_changed': False}))
 
 
 if __name__ == '__main__':
