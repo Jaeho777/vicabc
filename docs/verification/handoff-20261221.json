@@ -1,7 +1,7 @@
 {
   "checked_at_kst": "2026-12-21",
-  "runtime_commit": "2c3b9d88c03a17874def8c2788918cab7653a6f3",
-  "github_ci": "https://github.com/Jaeho777/vicabc/actions/runs/50677321641",
+  "runtime_commit": "f7a20f23ae96870b9f4d5caaa12fd5d836bf3255",
+  "github_ci": "https://github.com/Jaeho777/vicabc/actions/runs/50729609594",
   "ci_python_versions": [
     "3.10",
     "3.12"
@@ -9,8 +9,8 @@
   "ci_success": true,
   "new_local_venv": "CPython 3.12",
   "python_default": {
-    "tests": 424,
-    "passed": 422,
+    "tests": 444,
+    "passed": 442,
     "skipped": 2
   },
   "mysql_isolated_additional": {
@@ -25,24 +25,27 @@
     "passed": 23
   },
   "deployed": {
-    "changed_files": 28,
-    "app_files_compared": 4353,
+    "changed_files": 94,
+    "retired_files_backed_up": 35,
+    "app_files_compared": 4366,
     "app_files_mismatched": 0,
     "public_login_status": 200,
     "public_result_js_matches": true,
-    "backup": "/opt/vicabc-backups/code-20261220T204809Z-cz2didl7"
+    "backup": "/opt/vicabc-backups/code-20261221T044533Z-xpt6zsdp"
   },
   "backup": {
-    "archive": "daily-v1-20261220T181042Z.tar.gz.age",
-    "encrypted_sha256": "a7eb41de5cceeb22d01218003c7e32338c04ab2c32ba98e7d4d24a6e05228e29",
-    "decrypted_sha256": "c68acc7519d8f749448e032ff937bcb4f6adf96b92ce54c0ae16de7954d7e8e0",
-    "files": 4806,
+    "archive": "daily-v1-20261221T044652Z.tar.gz.age",
+    "encrypted_sha256": "3baba3d891c24693907cb3d99e81ae0cd3965749ce859e38b431b868fa4c4a2b",
+    "decrypted_sha256": "a2cc47f9f034d8ba7c43f000b558495b5b0e60905a81ebe3b132809d59876eaa",
+    "files": 4847,
     "tables": 25,
     "users": 50,
     "server_restore_tested": true,
+    "web_write_freeze_seconds": 2.314,
     "external_copy_hash_checked": true,
     "external_copy_decrypted": true,
     "decrypted_hash_matches_restore_tested_original": true,
+    "plaintext_verification_copy_removed": true,
     "independent_vm_test": false,
     "offsite_automation_configured": false
   },
@@ -53,11 +56,21 @@
     "integrity": "ok"
   },
   "browser": {
-    "synthetic_screenshots": 7,
+    "synthetic_screenshots": 9,
     "chromium": true,
     "webkit_mobile_emulation": true,
     "real_phone_hardware_test": false,
-    "javascript_errors": 0
+    "javascript_errors": 0,
+    "horizontal_overflow": false
+  },
+  "source_cleanup": {
+    "route_contracts_preserved": 32,
+    "templates_compile": true,
+    "ruff_correctness_errors": 0,
+    "test_modules_import_other_test_modules": false,
+    "legacy_capture_scripts_replaced": 8,
+    "documentation_files_reorganized": 20,
+    "all_technical_debt_eliminated": false
   },
   "secrets": {
     "tool": "gitleaks 8.30.1",
