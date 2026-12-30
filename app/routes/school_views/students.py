@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from app.extensions import db
 from app.models.school import LearningRecord, LoginRecord
 from app.models.user import User
+from app.services.grade_curriculum import UNIT_PLACEMENT, curriculum_entry
 from app.services.school_accounts import (
     audit,
     reset_student_password,
@@ -87,6 +88,15 @@ def student_details_update(user_id):
     )
 
 
+def record_course(item):
+    """Show a saved course as "3학년 1과"; the stored record is not changed."""
+    entry = curriculum_entry({"domain": item.domain, "stage": item.stage})
+    number = entry.get("curriculum_number")
+    if item.domain not in ("voca", "village") or number not in UNIT_PLACEMENT:
+        return item.stage
+    return f"{UNIT_PLACEMENT[number][0]}학년 {(number - 1) % 4 + 1}과"
+
+
 @login_required
 def student_history(user_id):
     user = db.session.get(User, user_id)
@@ -109,6 +119,7 @@ def student_history(user_id):
         student=user,
         page=page,
         kind=kind,
+        record_course=record_course,
         **profile_context(current_user),
     )
 

@@ -1,128 +1,20 @@
-{% extends "base.html" %}
-
-{% block body_class %}theme-learning theme-story{% endblock %}
-{% block title %}Bible Story {{ grade }}학년{% if semester %} {{ semester }}학기{% endif %}{% endblock %}
-
-{% block extra_head %}
-<style>
-    .theme-story .story-chapter-card .learning-card-pad {
-        display: flex;
-        min-height: 0;
-        flex-direction: column;
-    }
-    .theme-story .story-chapter-card-image {
-        display: flex;
-        width: 100%;
-        aspect-ratio: 3 / 2;
-        margin: 0 0 14px;
-        overflow: hidden;
-        border: 1px solid var(--app-border);
-        border-radius: 4px;
-        background: var(--app-surface-soft);
-    }
-    .theme-story .story-chapter-card-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-</style>
-{% endblock %}
-
-{% block content %}
-{% set display_chapters = chapters[:2] if semester else chapters %}
-<div class="learning-shell">
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ url_for('story.index') }}">Bible Story</a></li>
-            <li class="breadcrumb-item {% if semester %}{% else %}active{% endif %}" {% if not semester %}aria-current="page"{% endif %}>{{ grade }}학년</li>
-            {% if semester %}
-            <li class="breadcrumb-item active" aria-current="page">{{ semester }}학기</li>
-            {% endif %}
-        </ol>
-    </nav>
-
-    <section class="learning-hero">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-            <div class="story-hero-copy">
-                <div class="learning-eyebrow mb-2">Grade {{ grade }}{% if semester %} · Semester {{ semester }}{% endif %}</div>
-                <h1 class="learning-hero-title mb-3">{{ grade }}학년{% if semester %} {{ semester }}학기{% endif %} 챕터</h1>
-                <p class="learning-hero-text mb-0">
-                    <span class="story-hero-sentence">챕터 카드를 누르면 스토리 목록으로 바로 이동합니다.</span>
-                    <span class="story-hero-sentence">진행률이 높은 챕터와 아직 시작하지 않은 챕터를 한 화면에서 비교할 수 있습니다.</span>
-                </p>
-            </div>
-            <div class="learning-actions">
-                {% if latest_learning and latest_learning.chapter.grade == grade %}
-                <a href="{{ latest_learning.url }}" class="btn btn-primary">이어하기</a>
-                {% endif %}
-                <a href="{{ url_for('story.index') }}" class="btn btn-outline-primary">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    학년 선택
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <div class="learning-card mb-3">
-        <div class="learning-card-pad">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                    <div class="learning-eyebrow mb-1">Quick Jump</div>
-                    <h2 class="fs-5 fw-bold">챕터 번호로 바로 이동</h2>
-                </div>
-                <span class="learning-chip learning-chip-muted">{{ grade }}학년{% if semester %} {{ semester }}학기{% endif %}</span>
-            </div>
-            <form class="learning-form-inline" action="{{ url_for('story.go_to_chapter') }}" method="get">
-                <input type="hidden" name="grade" value="{{ grade }}">
-                <div>
-                    <label class="form-label" for="story-grade-fixed">학년</label>
-                    <input class="form-control" id="story-grade-fixed" value="{{ grade }}학년" disabled>
-                </div>
-                <div>
-                    <label class="form-label" for="story-chapter">챕터</label>
-                    <input class="form-control" id="story-chapter" name="chapter" type="number" min="1" placeholder="10">
-                </div>
-                <button type="submit" class="btn btn-primary">찾아가기</button>
-            </form>
-        </div>
-    </div>
-
-    <div class="learning-section-title">
-        <div>
-            <div class="learning-eyebrow mb-1">Chapters</div>
-            <h3>챕터 목록</h3>
-        </div>
-        <span class="learning-chip">{{ display_chapters|length }}개</span>
-    </div>
-
-    <div class="learning-grid">
-        {% for chapter in display_chapters %}
-        {% set progress = chapter_progress.get(chapter.id, {}) %}
-        {% set percent = progress.get('progress_percent', 0) %}
-        {% set image_path = chapter_image_paths.get(chapter.id) %}
-        <a href="{{ url_for('story.chapter_stories', chapter_id=chapter.id) }}" class="learning-card learning-card-link story-chapter-card">
-            <div class="learning-card-pad">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                    <span class="learning-number">{{ chapter.order }}</span>
-                    <span class="learning-chip">{{ percent }}%</span>
-                </div>
-                {% if image_path %}
-                <figure class="story-chapter-card-image">
-                    <img src="{{ url_for('static', filename=image_path) }}" alt="{{ chapter.title }}" loading="lazy" decoding="async">
-                </figure>
-                {% endif %}
-                <h4 class="fs-6 fw-bold mb-2">{{ chapter.title }}</h4>
-                <div class="learning-progress mb-3" aria-label="학습 진행률">
-                    <div class="learning-progress-bar" style="width: {{ percent }}%;"></div>
-                </div>
-                <div class="learning-meta">
-                    인증완료 {{ progress.get('completed_stories', 0) }} / {{ progress.get('total_stories', 0) }}
-                </div>
-            </div>
-        </a>
-        {% else %}
-        <div class="learning-empty">이 {% if semester %}학기{% else %}학년{% endif %}에 등록된 챕터가 없습니다.</div>
-        {% endfor %}
-    </div>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% set place = grade ~ "학년" ~ (" " ~ semester ~ "학기" if semester else "") %}
+{% block title %}Bible Story {{ place }}{% endblock %}
+{% block page_attr %} style="--web-gap:40px"{% endblock %}
+{% block main %}
+<div class="head">{{ ui.back(url_for("story.index"), "Bible Story") }}
+  <div class="head-row"><div><h1 class="h1">어떤 이야기를 공부할까요?</h1><p class="sub">{{ place }} 이야기 {{ cards|length }}편</p></div>
+  <nav class="tabs six" aria-label="학년">
+    {% for number in grades %}<a href="{{ url_for('story.grade_chapters', grade=number) }}"{% if number == grade %} aria-current="page"{% endif %}>{{ number }}학년</a>{% endfor %}
+  </nav></div></div>
+<div class="cards">
+  {% for c in cards %}
+  {% set note %}{% if c.korean %}{{ c.korean }}<br>{% endif %}인증 {{ c.done }} / {{ c.total }}{% if c.result %}<br>시험 {{ c.result.score }}점, {{ c.result.date }}{% endif %}{% endset %}
+  {{ ui.tale(url_for("story.chapter_stories", chapter_id=c.id), c.cover, c.state, c.order ~ ". " ~ c.title, note, c.last, "en") }}
+  {% else %}
+  <p class="empty">등록된 이야기가 없어요.</p>
+  {% endfor %}
 </div>
 {% endblock %}

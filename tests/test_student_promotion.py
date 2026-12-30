@@ -190,26 +190,13 @@ class StudentPromotionTests(fixtures.SchoolFixture):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         html = response.get_data(as_text=True)
-        self.assertIn("학생 하나의 학습현황", html)
-        self.assertLess(
-            html.index('class="learning-overview"'),
-            html.index('class="reference-products"'),
-        )
-        products = html[
-            html.index('class="reference-products"') : html.index(
-                'class="reference-lower-grid"'
-            )
-        ]
-        self.assertLess(
-            products.index("reference-product-voca"),
-            products.index("reference-product-village"),
-        )
-        self.assertLess(
-            products.index("reference-product-village"),
-            products.index("reference-product-story"),
-        )
-        self.assertNotIn("<progress", html)
+        self.assertLess(html.index("data-continue"), html.index('class="courses"'))
+        order = [html.index(f'data-domain="{name}"') for name in ("voca", "village", "story")]
+        self.assertEqual(order, sorted(order))
+        self.assertLess(order[-1], html.index('id="dashboard-notices"'))
         self.assertTrue(response.cache_control.no_store)
+        # The per-lesson boxes live on the profile page.
+        self.assertIn('class="chip', self.client.get("/auth/profile").get_data(as_text=True))
 
     def test_only_passed_exact_course_records_become_certified_boxes(self):
         db.session.add_all(
@@ -247,15 +234,19 @@ class StudentPromotionTests(fixtures.SchoolFixture):
         self.student.grade, self.student.education_level = 0, None
         db.session.commit()
         self.sign_in(self.student)
-        for path in ("/", "/auth/profile"):
-            response = self.client.get(path)
-            html = response.get_data(as_text=True)
-            self.assertEqual(response.status_code, 200)
-            self.assertIn('id="learning-grade"', html)
-            self.assertNotIn('class="learning-course-box"', html)
-            selected = self.client.get(path + "?grade=2").get_data(as_text=True)
-            self.assertIn("2학년 · 4개 과정", selected)
-            self.assertIn('class="learning-course-box"', selected)
+        home = self.client.get("/").get_data(as_text=True)
+        for number in range(1, 7):
+            self.assertIn(f'href="/?grade={number}"', home)
+        self.assertNotIn("인증 현황", home)
+        self.assertIn("2학년 인증 현황", self.client.get("/?grade=2").get_data(as_text=True))
+        response = self.client.get("/auth/profile")
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('id="learning-grade"', html)
+        self.assertNotIn('class="chip', html)
+        selected = self.client.get("/auth/profile?grade=2").get_data(as_text=True)
+        self.assertIn('<option value="2" selected>2학년', selected)
+        self.assertIn('class="chip', selected)
         db.session.refresh(self.student)
         self.assertEqual(self.student.grade, 0)
 

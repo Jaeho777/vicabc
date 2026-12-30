@@ -1,0 +1,23 @@
+{# 학습과 시험이 같이 쓰는 틀. 위: 나가기·진행·번호, 가운데: 내용, 아래: 버튼 #}
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% set exit_icon %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="#5E6063" stroke-width="2.5" stroke-linecap="round"/></svg>{% endset %}
+{% set speaker %}<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4.66667 11.0834V16.9167H8.75L14 21.5834V6.41669L8.75 11.0834H4.66667Z" fill="#1F86FF"/><path class="wave" d="M18.0833 10.5C18.5799 10.9379 18.9776 11.4765 19.25 12.0799C19.5224 12.6834 19.6633 13.3379 19.6633 14C19.6633 14.6621 19.5224 15.3166 19.25 15.92C18.9776 16.5235 18.5799 17.0621 18.0833 17.5M21 7.58331C22.6411 9.31671 23.5556 11.613 23.5556 14C23.5556 16.387 22.6411 18.6832 21 20.4166" stroke="#1F86FF" stroke-width="2.33333" stroke-linecap="round"/></svg>{% endset %}
+{% set mic %}<svg class="mic" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 3.5C14.9283 3.5 15.8185 3.86875 16.4749 4.52513C17.1313 5.1815 17.5 6.07174 17.5 7V12.8333C17.5 13.7616 17.1313 14.6518 16.4749 15.3082C15.8185 15.9646 14.9283 16.3333 14 16.3333C13.0717 16.3333 12.1815 15.9646 11.5251 15.3082C10.8687 14.6518 10.5 13.7616 10.5 12.8333V7C10.5 6.07174 10.8687 5.1815 11.5251 4.52513C12.1815 3.86875 13.0717 3.5 14 3.5Z" fill="#1F86FF"/><path d="M7 12.8333C7 14.6898 7.7375 16.4703 9.05025 17.7831C10.363 19.0958 12.1435 19.8333 14 19.8333M14 19.8333C15.8565 19.8333 17.637 19.0958 18.9497 17.7831C20.2625 16.4703 21 14.6898 21 12.8333M14 19.8333V24.5" stroke="#1F86FF" stroke-width="2.33333" stroke-linecap="round"/></svg><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{% endset %}
+{% macro tiles() %}<dl class="tiles" data-tiles hidden>{% for k, name in [("say", "말하기"), ("en", "영어 쓰기"), ("ko", "한글 쓰기")] %}<div><dt>{{ name }}</dt><dd><b data-tile="{{ k }}">-</b><span class="small sub" data-mine="{{ k }}"></span></dd></div>{% endfor %}</dl>{% endmacro %}
+{% block body %}
+<div class="study {% block kind %}{% endblock %}" style="--tone:var(--{% block tone %}green{% endblock %})">
+  <h1 class="sr" tabindex="-1">{{ self.title() }}</h1>
+  <header class="study-top">
+    {% if mode == "learn" %}<a class="exit" href="{{ back }}">{{ exit_icon }}<span>나가기</span></a>{% else %}<button class="exit" type="button" data-open="quit">{{ exit_icon }}<span>그만하기</span></button>{% endif %}
+    <div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ at }}" data-bar><i style="--p:{{ [5, at / total * 100]|max|round(1) if at and total else 0 }}"></i></div>
+    <span class="count" data-count-now>{{ at }} / {{ total }}</span>
+  </header>
+  {% block mid %}{% endblock %}
+</div>
+{% if mode != "learn" %}
+<dialog class="dialog" id="quit" aria-labelledby="quit-title"><div class="words"><h2 class="h2" id="quit-title">시험을 그만할까요?</h2><p class="sub">{% block quit_text %}{% endblock %}</p></div>
+  <form method="dialog" class="actions" style="justify-content:center"><a class="btn" href="{{ back }}">그만하기</a><button class="btn blue" autofocus>계속하기</button></form></dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='site/study.js') }}?v=20261231-1" defer></script>{% endblock %}

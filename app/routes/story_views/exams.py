@@ -10,14 +10,8 @@ from app.extensions import db
 from app.models.chapter import Chapter
 from app.models.story import Story
 from app.models.story_certification import StoryCertification
+from app.services.story_courses import chapter_info, exam_results
 
-from .catalog import (
-    ELEMENTARY_GRADES,
-    build_previous_exam_results,
-    get_elementary_grade_counts,
-    get_semester_chapters,
-    get_visible_grade_chapters,
-)
 from .state import (
     calculate_text_similarity_score,
     get_json_payload,
@@ -59,41 +53,20 @@ def evaluate_exam_writing():
     )
 
 
+# 시험 목록 화면은 없앴다. 시험은 각 이야기 안에서 시작하고, 옛 주소는 새 목록으로 보낸다.
 @login_required
 def story_exam_index():
-    return render_template(
-        "story_exam/index.html",
-        grades=ELEMENTARY_GRADES,
-        grade_counts=get_elementary_grade_counts(),
-    )
+    return redirect(url_for("story.index"))
 
 
 @login_required
 def exam_grade_chapters(grade):
-    chapters = get_visible_grade_chapters(grade)
-    previous_results = build_previous_exam_results(chapters)
-
-    return render_template(
-        "story_exam/semester_chapters.html",
-        grade=grade,
-        semester=None,
-        chapters=chapters,
-        previous_results=previous_results,
-    )
+    return redirect(url_for("story.grade_chapters", grade=grade))
 
 
 @login_required
 def exam_semester_chapters(grade, semester):
-    chapters = get_semester_chapters(grade, semester)
-    previous_results = build_previous_exam_results(chapters)
-
-    return render_template(
-        "story_exam/semester_chapters.html",
-        grade=grade,
-        semester=semester,
-        chapters=chapters,
-        previous_results=previous_results,
-    )
+    return redirect(url_for("story.semester_chapters", grade=grade, semester=semester))
 
 
 @login_required
@@ -104,14 +77,14 @@ def story_start_exam(chapter_id):
 
     if not stories:
         flash("이 챕터에 등록된 스토리가 없습니다.", "info")
-        return redirect(url_for("story.story_exam_index"))
+        return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
 
     if any(not story.audio_filename for story in stories):
         flash(
             "이 챕터에는 시험용 음원이 없는 스토리가 있어 시험을 시작할 수 없습니다.",
             "warning",
         )
-        return redirect(url_for("story.exam_grade_chapters", grade=chapter.grade))
+        return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
 
     # 세션에 시험 정보 저장
     session_key = story_exam_session_key(chapter_id)
@@ -162,7 +135,7 @@ def story_take_exam(chapter_id, story_index):
             "이 스토리는 시험용 음원이 등록되지 않아 시험을 진행할 수 없습니다.",
             "warning",
         )
-        return redirect(url_for("story.exam_grade_chapters", grade=chapter.grade))
+        return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
 
     # 다음 스토리 인덱스 계산
     next_index = story_index + 1 if story_index < total_stories else 0
@@ -253,8 +226,21 @@ def story_exam_result(chapter_id):
     session_key = story_exam_session_key(chapter_id)
     results_key = story_exam_results_key(chapter_id)
     if results_key not in session or session_key not in session:
-        flash("시험 결과를 찾을 수 없습니다.", "danger")
-        return redirect(url_for("story.story_exam_index"))
+        # 결과를 본 뒤 뒤로 가기·새로고침으로 다시 온 경우: 저장된 마지막 점수만 보여 준다
+        saved = exam_results(current_user.id, chapter_id).get(chapter_id)
+        if not saved:
+            flash("시험 결과를 찾을 수 없습니다.", "danger")
+            return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
+        return render_template(
+            "story_exam/exam_result.html",
+            chapter=chapter,
+            info=chapter_info(chapter),
+            overall_score=saved["score"],
+            total_stories=0,
+            passed_stories=0,
+            is_passed=saved["passed"],
+            rows=[],
+        )
 
     results = session[results_key]
     story_ids = session[session_key]
@@ -263,7 +249,7 @@ def story_exam_result(chapter_id):
     total_stories = len(story_ids)
     if total_stories == 0:
         flash("시험 결과를 찾을 수 없습니다.", "danger")
-        return redirect(url_for("story.story_exam_index"))
+        return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
 
     missing_story_ids = [
         story_id for story_id in story_ids if str(story_id) not in results
@@ -291,29 +277,16 @@ def story_exam_result(chapter_id):
     korea_tz = pytz.timezone("Asia/Seoul")
     korea_time = datetime.now(korea_tz)
 
-    stories = Story.query.filter(Story.id.in_(story_ids)).order_by(Story.order).all()
-    stories_by_id = {story.id: story for story in stories}
-
-    story_result_rows = []
-    for story_id in story_ids:
-        story = stories_by_id.get(story_id)
-        if not story:
-            continue
-
-        result = results.get(str(story_id), {})
-        story_result_rows.append(
-            {
-                "order": story.order,
-                "english_text": story.english_text,
-                "korean_text": story.korean_text,
-                "speaking_score": result.get("speaking_score", 0),
-                "english_writing_score": result.get("english_writing_score", 0),
-                "korean_writing_score": result.get("korean_writing_score", 0),
-                "total_score": result.get("total_score", 0),
-                "passed": result.get("passed", False),
-            }
-        )
-    story_result_rows.sort(key=lambda row: row["order"])
+    # 문장별 점수: 시험을 본 순서로 번호를 붙이고, 다시 볼 문장부터 보여 준다
+    stories = {
+        story.id: story for story in Story.query.filter(Story.id.in_(story_ids))
+    }
+    rows = [
+        {"number": number, "story": stories[story_id], **results[str(story_id)]}
+        for number, story_id in enumerate(story_ids, start=1)
+        if story_id in stories
+    ]
+    rows.sort(key=lambda row: (row["passed"], row["number"]))
 
     certification = StoryCertification(
         user_id=current_user.id,
@@ -340,9 +313,10 @@ def story_exam_result(chapter_id):
     return render_template(
         "story_exam/exam_result.html",
         chapter=chapter,
+        info=chapter_info(chapter),
         overall_score=overall_score,
         total_stories=total_stories,
         passed_stories=passed_stories,
         is_passed=is_passed,
-        story_result_rows=story_result_rows,
+        rows=rows,
     )

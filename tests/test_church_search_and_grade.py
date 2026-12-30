@@ -15,7 +15,7 @@ from app.services.school_activity import summary
 
 
 def area_html(html, domain):
-    return html.split(f'data-domain="{domain}"', 1)[1].split("</article>", 1)[0]
+    return html.split(f'data-domain="{domain}"', 1)[1].split("</section>", 1)[0]
 
 
 class IndependentVillageGradeTests(TestCase):
@@ -155,21 +155,20 @@ class ChurchSearchAndGradeTests(fixtures.SchoolFixture):
         self.assertIn('id="church-owner-query"', html)
         self.assertIn('name="master_username"', html)
 
-    def test_profile_and_home_show_selected_village_only(self):
+    def test_profile_shows_selected_village_only(self):
         self.student.grade = 2
         db.session.commit()
         self.sign_in(self.student)
-        for path in ("/", "/auth/profile"):
+        for path in ("/auth/profile",):
             base = self.client.get(path).get_data(as_text=True)
             response = self.client.get(path, query_string={"village_grade": "3"})
             self.assertEqual(response.status_code, 200)
             html = response.get_data(as_text=True)
             village = area_html(html, "village")
-            self.assertIn("3학년 · 4개 과정", village)
+            self.assertIn("회화, 3학년", village)
             self.assertIn("/village/9", village)
             self.assertNotIn("/village/5", village)
-            self.assertEqual(village.count('class="learning-course-box"'), 4)
-            self.assertIn('aria-current="true">3학년', village)
+            self.assertEqual(village.count('<li class="chip'), 4)
             for domain in ("voca", "story"):
                 self.assertEqual(area_html(html, domain), area_html(base, domain))
 
@@ -286,7 +285,8 @@ class ChurchSearchAndGradeTests(fixtures.SchoolFixture):
     def test_invalid_query_grades_are_rejected_on_all_learning_pages(self):
         self.sign_in(self.student)
         for grade in ("", "0", "5", "6", "3.0", "true", "<script>"):
-            for path in ("/", "/auth/profile", f"/school/students/{self.student.id}"):
+            # Home has no Village grade picker; the profile page holds it.
+            for path in ("/auth/profile", f"/school/students/{self.student.id}"):
                 with self.subTest(grade=grade, path=path):
                     self.assertEqual(
                         self.client.get(

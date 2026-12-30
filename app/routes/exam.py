@@ -6,7 +6,8 @@ from app.models.level import Level
 from app.models.vocabulary import Vocabulary
 from app.models.certification import Certification
 from app.services.math_exam_data import get_math_exam, get_math_exams
-from app.services.village_curriculum import build_village_curriculum
+from app.services.lessons import level_info, part_of_speech, word_picture
+from app.services.voca_courses import exam_results
 from datetime import datetime
 import random
 import pytz
@@ -14,6 +15,11 @@ import re
 import unicodedata
 
 exam_bp = Blueprint('exam', __name__, url_prefix='/exam')
+
+
+@exam_bp.context_processor
+def word_helpers():
+    return {'part_of_speech': part_of_speech}
 
 
 CIRCLED_DIGITS = str.maketrans({
@@ -53,6 +59,13 @@ def get_math_submitted_answer_display(question, submitted_answer):
     return submitted_answer
 
 
+# How each workbook is introduced on the maths pages: picture and one line.
+MATH_LOOKS = {
+    'grade3-1': {'picture': 'number', 'text': '초등 3학년 1학기, 덧셈과 뺄셈'},
+    'grade6-1': {'picture': 'pizza', 'text': '초등 6학년 1학기, 분수와 소수의 나눗셈'},
+}
+
+
 @exam_bp.route('/math')
 @login_required
 def math_index():
@@ -60,6 +73,7 @@ def math_index():
     return render_template(
         'math_exam/index.html',
         exams=get_math_exams(),
+        looks=MATH_LOOKS,
         latest_results=latest_results,
     )
 
@@ -86,8 +100,6 @@ def math_workbook_page(exam_id, page_number):
         abort(404)
 
     page_filename = f"{workbook['static_directory']}/page-{page_number:03d}.webp"
-    pagination_start = max(1, page_number - 2)
-    pagination_end = min(page_count, page_number + 2)
 
     return render_template(
         'math_exam/workbook.html',
@@ -95,7 +107,7 @@ def math_workbook_page(exam_id, page_number):
         workbook=workbook,
         page_number=page_number,
         page_filename=page_filename,
-        page_numbers=range(pagination_start, pagination_end + 1),
+        look=MATH_LOOKS.get(exam_id, {}),
     )
 
 
@@ -147,63 +159,21 @@ def math_take_exam(exam_id):
             passed=passed,
         )
 
-    return render_template('math_exam/take.html', exam=exam)
+    return render_template(
+        'math_exam/take.html',
+        exam=exam,
+        mode='exam',
+        back=url_for('exam.math_index'),
+        at=0,
+        total=len(exam['questions']),
+    )
+
 
 @exam_bp.route('/voca')
 @login_required
 def voca_index():
-    """VOCA 인증시험 메인 페이지"""
-    # 초등, 중등, 고등 카테고리의 레벨들을 가져옴
-    active_levels = Level.query.filter(Level.deleted_at.is_(None))
-    village_levels = active_levels.filter_by(category='VOCA').all()
-    elementary_levels = active_levels.filter_by(category='초등').all()
-    middle_levels = active_levels.filter_by(category='중등').all()
-    high_levels = active_levels.filter_by(category='고등').all()
-    
-    # 정렬 함수 (레벨 이름 기준) - 수정된 부분
-    def sort_by_group(level):
-        # 새로운 형식: "초등1-G3-학교" 또는 기존 형식: "초등1-G3"
-        try:
-            # 레벨 이름에서 "G" 뒤의 숫자 부분 추출
-            import re
-            # G 다음의 숫자를 찾기 (G1, G2, G3 등)
-            match = re.search(r'-G(\d+)', level.name)
-            if match:
-                return int(match.group(1))
-            return 0  # G가 없으면 0으로 정렬
-        except:
-            return 0  # 변환 오류 시 0으로 정렬
-    
-    # 정렬
-    elementary_levels.sort(key=sort_by_group)
-    middle_levels.sort(key=sort_by_group)
-    high_levels.sort(key=sort_by_group)
-    village_levels.sort(key=lambda level: int(''.join(filter(str.isdigit, level.name.split()[1])) or 0))
-    village_curriculum = build_village_curriculum(village_levels)
-    
-    # 사용자의 이전 인증 시험 결과 가져오기
-    previous_results = {}
-    for level in village_levels + elementary_levels + middle_levels + high_levels:
-        # 해당 레벨의 최근 시험 결과
-        latest_cert = (Certification.query
-                       .filter_by(user_id=current_user.id, level_id=level.id)
-                       .order_by(Certification.exam_date.desc())
-                       .first())
-        
-        if latest_cert:
-            previous_results[level.id] = {
-                'passed': latest_cert.passed,
-                'score': latest_cert.score,
-                'exam_date': latest_cert.exam_date
-            }
-    
-    return render_template('voca_exam/index.html',
-                          village_levels=village_levels,
-                          village_curriculum=village_curriculum,
-                          elementary_levels=elementary_levels,
-                          middle_levels=middle_levels,
-                          high_levels=high_levels,
-                          previous_results=previous_results)
+    """예전 시험 목록 주소. 시험은 이제 각 과의 화면에서 시작한다."""
+    return redirect(url_for('voca.index'))
 
 @exam_bp.route('/voca/level/<int:level_id>/start')
 @login_required
@@ -220,7 +190,7 @@ def voca_start_exam(level_id):
     
     if not vocabularies:
         flash('이 레벨에 등록된 단어가 없습니다.', 'info')
-        return redirect(url_for('exam.voca_index'))
+        return redirect(url_for('voca.index'))
     
     # 세션에 시험 정보 저장
     session_key = f'exam_voca_level_{level_id}'
@@ -269,7 +239,9 @@ def voca_take_exam(level_id, word_index):
     
     return render_template('voca_exam/exam_word.html',
                           level=level,
+                          lesson=level_info(level),
                           vocabulary=vocabulary,
+                          picture=word_picture(vocabulary.word) or level_info(level)['picture'],
                           word_number=word_index,
                           total_words=total_words,
                           next_index=next_index,
@@ -303,7 +275,7 @@ def save_voca_result():
     # session 변경사항을 저장
     session.modified = True
     
-    return jsonify({'success': True})
+    return jsonify({'success': True, 'total_score': total_score, 'passed': total_score >= 80})
 
 @exam_bp.route('/voca/level/<int:level_id>/result')
 @login_required
@@ -317,18 +289,19 @@ def voca_exam_result(level_id):
     
     # 세션에서 결과 가져오기
     results_key = f'exam_voca_results_{level_id}'
-    if results_key not in session:
-        flash('시험 결과를 찾을 수 없습니다.', 'danger')
-        return redirect(url_for('exam.voca_index'))
-    
-    results = session[results_key]
+    results = session.get(results_key)
+    if not results:
+        # 결과를 본 뒤 뒤로 가기·새로고침으로 다시 온 경우: 저장된 마지막 점수만 보여 준다
+        saved = exam_results(current_user.id, level_id).get(level_id)
+        if not saved:
+            flash('시험 결과를 찾을 수 없습니다.', 'danger')
+            return redirect(url_for('voca.index'))
+        return render_template('voca_exam/exam_result.html', level=level,
+                               lesson=level_info(level), overall_score=saved['score'],
+                               total_words=0, passed_words=0, is_passed=saved['passed'], rows=[])
     
     # 총점 및 합격 여부 계산
     total_words = len(results)
-    if total_words == 0:
-        flash('시험 결과를 찾을 수 없습니다.', 'danger')
-        return redirect(url_for('exam.voca_index'))
-    
     passed_words = sum(1 for r in results.values() if r.get('passed', False))
     overall_score = sum(r.get('total_score', 0) for r in results.values()) // total_words
     
@@ -350,17 +323,28 @@ def voca_exam_result(level_id):
     db.session.add(certification)
     db.session.commit()
     
-    # 세션에서 시험 데이터 삭제
-    if results_key in session:
-        del session[results_key]
-    
+    # 단어별 점수: 시험을 본 순서로 번호를 붙이고, 다시 볼 단어부터 보여 준다
     session_key = f'exam_voca_level_{level_id}'
-    if session_key in session:
-        del session[session_key]
+    order = {str(key): place for place, key in enumerate(session.get(session_key, []), start=1)}
+    words = {
+        str(word.id): word
+        for word in Vocabulary.query.filter(Vocabulary.id.in_([int(key) for key in results]))
+    }
+    rows = [
+        {'number': order.get(key, place), 'word': words[key], **result}
+        for place, (key, result) in enumerate(results.items(), start=1) if key in words
+    ]
+    rows.sort(key=lambda row: (row['passed'], row['number']))
+
+    # 세션에서 시험 데이터 삭제
+    del session[results_key]
+    session.pop(session_key, None)
     
     return render_template('voca_exam/exam_result.html',
                           level=level,
+                          lesson=level_info(level),
                           overall_score=overall_score,
                           total_words=total_words,
                           passed_words=passed_words,
-                          is_passed=is_passed)
+                          is_passed=is_passed,
+                          rows=rows)

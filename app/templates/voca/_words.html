@@ -1,0 +1,29 @@
+{# 단어 화면들이 같이 쓰는 부품 #}
+{% macro kind(word) %}{% if word.part_of_speech %}{{ part_of_speech(word.part_of_speech) }}, {% endif %}{% endmacro %}
+
+{# 학습(듣기·말하기·쓰기·결과)과 시험(듣고 말하기·쓰기·결과)의 가운데 부분. 정답은 결과가 나올 때까지 가린다. #}
+{% macro word_page(ui, vocabulary, lesson, picture, speaker, mic, tiles, urls, exam=False) %}
+{% set word_audio = voca_audio_path(vocabulary.word) %}
+<main class="study-mid" id="main" data-word="{{ 'exam' if exam else 'learn' }}">
+  {{ ui.flashes() }}
+  <ol class="tabs flow" aria-label="순서">{% for step in (["듣고 말하기", "쓰기", "결과"] if exam else ["듣기", "말하기", "쓰기", "결과"]) %}<li>{{ step }}</li>{% endfor %}</ol>
+  <section class="card voca" aria-live="polite"><div class="card-text"><div data-words></div>
+    <div class="sounds"><button class="sound" type="button" data-listen>{{ speaker }}<span>눌러서 들어 보세요</span></button>
+    <button class="sound" type="button" data-speak data-idle="누르고 따라 말해 보세요">{{ mic }}<span>누르고 따라 말해 보세요</span></button></div></div>
+    <img class="card-pic" src="{{ ui.img('speak' if exam else picture, 640) }}" width="282" height="282" alt="" data-pic="{{ 'speak' if exam else picture }}"></section>
+  <div class="told" data-told hidden></div>
+  <form class="two" id="write" hidden autocomplete="off">
+    {{ ui.field("en", "영어 단어", attrs='lang="en" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"', need="영어 단어를 써 주세요.") }}
+    {{ ui.field("ko", "한글 뜻" ~ (" (" ~ part_of_speech(vocabulary.part_of_speech) ~ ")" if vocabulary.part_of_speech and not exam else ""), attrs='lang="ko" enterkeyhint="done"', need="한글 뜻을 써 주세요.") }}
+  </form>
+  {{ tiles() }}
+  {% if exam %}<p class="sub small" data-share hidden>시험 점수는 말하기와 영어 쓰기로 매겨요.</p>{% endif %}
+  {% include "shared/speech_controls.html" %}
+  <p class="remind" role="status"></p>
+</main>
+<footer class="study-low"><div class="actions">{% if not exam %}<a class="btn" href="{{ urls.list }}" data-list hidden>단어 목록</a>{% endif %}<button class="btn blue" type="button" data-next>다음</button></div></footer>
+<script type="application/json" id="item">{{ dict(
+  word=vocabulary.word, meaning=vocabulary.meaning, picture=ui.img(picture, 640)|string, audio=url_for('static', filename=word_audio) if word_audio else none,
+  rate=voca_playback_rate(), hear=url_for('voca.process_audio'), save=urls.save, payload=urls.payload, token=school_token or '',
+  next=urls.next, nextLabel=urls.label)|tojson }}</script>
+{% endmacro %}

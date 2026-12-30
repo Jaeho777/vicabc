@@ -36,6 +36,16 @@ def chapter_cover(grade, chapter_order):
     return path if safe_image_path(path) else None
 
 
+# 새 디자인이 학년마다 고른 대표 그림이 처음 나오는 문장 (학년:이야기:문장)
+GRADE_COVERS = {1: "1:7:5", 2: "2:1:1", 3: "3:7:1", 4: "4:11:5", 5: "5:10:6", 6: "6:11:4"}
+
+
+def grade_cover(grade):
+    entry = image_manifest()["stories"].get(GRADE_COVERS.get(grade), {})
+    path = next(iter(entry.get("images", [])), None)
+    return path if safe_image_path(path) else chapter_cover(grade, 1)
+
+
 def story_pictures(grade, chapter_order, story_order, english_text):
     entry = image_manifest()["stories"].get(f"{grade}:{chapter_order}:{story_order}")
     if not entry or entry["text_sha256"] != text_digest(english_text):
@@ -75,8 +85,11 @@ def story_visuals(grade, chapter_order, story_order, english_text):
     for path in paths:
         crop = entry.get("image_crops", {}).get(path)
         layout = None
+        asset = assets.get(path, {})
         if crop:
-            asset = assets[path]
             layout = crop_layout(crop, asset["width"], asset["height"])
-        visuals.append({"path": path, "crop": layout})
+        visuals.append({
+            "path": path, "crop": layout,
+            "width": asset.get("width"), "height": asset.get("height"),
+        })
     return visuals

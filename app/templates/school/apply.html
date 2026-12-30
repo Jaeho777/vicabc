@@ -1,61 +1,23 @@
-<!DOCTYPE html>
-<html lang="ko">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>교사·단체 가입 신청 - VICABC</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/school.css') }}">
-    </head>
-    <body>
-        <main class="school-page school-auth">
-            <p class="school-eyebrow">VICABC</p>
-            <h1>교사·단체 가입 신청</h1>
-            <p>개인 교사 또는 단체로 신청하세요. 관리자가 소속·권한·인원 한도를 지정한 뒤 학생 관리 기능을 사용할 수 있습니다.</p>
-            {% for category, message in get_flashed_messages(with_categories=true) %}
-                <p role="status">{{ message }}</p>
-            {% endfor %}
-            <form class="school-form" method="post">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <label>
-                    가입 유형
-                    <select name="kind" required>
-                        <option value="individual">개인 교사</option>
-                        <option value="group">단체</option>
-                    </select>
-                </label>
-                <label>
-                    이름
-                    <input name="full_name" required maxlength="100" autocomplete="name">
-                </label>
-                <label>
-                    소속·단체 이름
-                    <input name="organization_name" required maxlength="100">
-                </label>
-                <label>
-                    아이디
-                    <input name="username"
-                           required
-                           pattern="[a-z0-9][a-z0-9_.-]{2,79}"
-                           maxlength="80"
-                           autocomplete="username">
-                    <small>영문 소문자·숫자·밑줄·점·하이픈 3~80자</small>
-                </label>
-                <label>
-                    비밀번호
-                    <input name="password"
-                           required
-                           type="password"
-                           minlength="10"
-                           maxlength="128"
-                           autocomplete="new-password">
-                    <small>10자 이상</small>
-                </label>
-                <button class="school-button">가입 신청</button>
-            </form>
-            <p>
-                <a href="{{ url_for('auth.login') }}">로그인으로</a>
-            </p>
-        </main>
-    </body>
-</html>
+{% extends "site/form.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}교사·단체 가입 신청{% endblock %}
+{% block form %}
+<form class="form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-head"><div class="form-title"><h1 class="h2">교사·단체 가입 신청</h1><p class="sub">신청 후 관리자가 소속과 권한을 정하면<br>학생 관리를 시작할 수 있어요.</p></div></div>
+  {{ ui.flashes() }}
+  <div class="fields">
+    <fieldset class="field"><legend>가입 유형</legend>
+      <div class="picks" style="gap:16px">{% for value, text in [("individual", "개인 교사"), ("group", "단체")] %}<label><input type="radio" name="kind" value="{{ value }}"{% if request.form.get("kind", "individual") == value %} checked{% endif %}>{{ text }}</label>{% endfor %}</div>
+    </fieldset>
+    <div class="two">
+      {{ ui.field("full_name", "이름", need="이름을 입력해 주세요.", value=request.form.get("full_name", ""), attrs='autocomplete="name" maxlength="100"') }}
+      {{ ui.field("organization_name", "소속·단체 이름", need="소속이나 단체 이름을 입력해 주세요.", value=request.form.get("organization_name", ""), attrs='autocomplete="organization" maxlength="100"') }}
+    </div>
+    {{ ui.field("username", "아이디", hint="영문 소문자, 숫자, 기호(_ . -)로 3~80자", need="아이디를 입력해 주세요.", value=request.form.get("username", ""), attrs='autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" pattern="[a-z0-9][a-z0-9_.\\-]{2,79}" data-wrong="영문 소문자, 숫자, 기호(_ . -)로 3자 이상 입력해 주세요."') }}
+    {{ ui.field("password", "비밀번호", "password", hint="10자 이상", need="비밀번호를 입력해 주세요.", attrs='autocomplete="new-password" maxlength="128" pattern=".{10,}" data-wrong="비밀번호는 10자 이상이어야 해요."') }}
+  </div>
+  <button class="btn blue" type="submit">가입 신청</button>
+  <p class="center-links tight"><span class="sub">이미 계정이 있으신가요?</span><a class="link" href="{{ url_for('auth.login') }}">로그인</a></p>
+</form>
+{% endblock %}

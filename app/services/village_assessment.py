@@ -26,16 +26,21 @@ def course_label(number):
     return f"{grade}학년 {(number - 1) % 4 + 1}과 · Village {number}"
 
 
-def start_attempt(user_id, number):
-    village = get_village(number)
-    if not village:
-        raise ValueError("존재하지 않는 Village입니다.")
-    existing = VillageCourseAttempt.query.filter(
+def pending_attempt(user_id, number):
+    """The unfinished attempt that can still be continued, if any."""
+    return VillageCourseAttempt.query.filter(
         VillageCourseAttempt.user_id == user_id,
         VillageCourseAttempt.village_number == number,
         VillageCourseAttempt.completed.is_(False),
         VillageCourseAttempt.started_at > datetime.utcnow() - ATTEMPT_LIFETIME,
     ).order_by(VillageCourseAttempt.id.desc()).first()
+
+
+def start_attempt(user_id, number):
+    village = get_village(number)
+    if not village:
+        raise ValueError("존재하지 않는 Village입니다.")
+    existing = pending_attempt(user_id, number)
     if existing:
         return existing
     # Freeze every lesson's actual question/answer, so a later content edit

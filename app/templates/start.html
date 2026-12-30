@@ -1,0 +1,16 @@
+{# 로그인 전 첫 화면. 고른 과목은 로그인한 뒤 바로 열린다. #}
+{% extends "site/form.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}과목 고르기{% endblock %}
+{% block brand %}VIC 인증{% endblock %}
+{% block form %}
+<div class="subjects">
+  {{ ui.flashes() }}
+  <div class="form-head"><h1 class="h1">VIC 인증</h1><p class="sub">공부할 과목을 골라 주세요.</p></div>
+  <ul>
+    <li><a class="subject" href="{{ url_for('auth.login') }}" style="--tone:var(--sky)"><span class="logo">{% with box = "101 0 258 61" %}{% include "site/_logo.svg" %}{% endwith %}</span>{{ ui.pic("answer", "200px", first=True) }}</a></li>
+    <li><a class="subject" href="{{ url_for('auth.login', next=url_for('exam.math_index')) }}" style="--tone:var(--pink)"><span class="h2">튼튼수학</span>{{ ui.pic("number", "200px") }}</a></li>
+    <li><a class="subject soon" href="{{ url_for('auth.login', next=url_for('main.reading')) }}"><span class="h2">독서탐험</span></a></li>
+  </ul>
+</div>
+{% endblock %}

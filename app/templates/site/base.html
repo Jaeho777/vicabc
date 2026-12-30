@@ -1,0 +1,58 @@
+{# 새 디자인의 공통 틀. 옛 base.html(Bootstrap)과 CSS 이름이 겹치므로 함께 쓰지 않는다. #}
+{% import "site/_parts.html" as ui with context %}
+{% set endpoint = request.endpoint or '' %}
+{% set now = "reading" if endpoint == "main.reading" else "math" if endpoint.startswith("exam.math") else ("voca" if endpoint.startswith(("voca.", "exam.voca")) else ("village" if endpoint.startswith("village.") else ("story" if endpoint.startswith("story.") else ""))) %}
+{% set english = [("voca", "VOCA", url_for("voca.index"), "book"), ("village", "Village", url_for("village.index"), "town"), ("story", "Story", url_for("story.index"), "church")] %}
+{% set others = [("math", "튼튼수학", url_for("exam.math_index"), "number"), ("reading", "독서탐험", url_for("main.reading"), "travel")] %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{% endblock %} | {% block brand %}{{ "튼튼수학" if now == "math" else "VIC toktok 영어" }}{% endblock %}</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/webp" href="{{ ui.img('speak') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site/fonts/fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site/style.css') }}?v=20261231-3">
+<script src="{{ url_for('static', filename='site/app.js') }}?v=20261231-2" defer blocking="render"></script>
+</head>
+<body>
+{% block body %}
+<a class="skip" href="#main">본문으로 바로 가기</a>
+<header class="top">
+  <a class="logo" href="{{ url_for('main.index') }}" aria-label="VIC toktok 영어 홈">{% include "site/_logo.svg" %}</a>
+  <nav class="menu" aria-label="영어">
+    {% for key, name, href, _ in english %}
+    <a href="{{ href }}"{% if key == now %} aria-current="page"{% endif %}>{% if key == now %}<span class="pill"></span>{% endif %}{{ name }}</a>
+    {% endfor %}
+  </nav>
+  <div class="top-side">
+    {% if school_enabled and school_management %}<a class="account-management-shortcut phone-only" href="{{ school_management.url }}" aria-label="{{ school_management.label }}">관리</a>{% endif %}
+    <a href="{{ url_for('main.notices') }}">공지사항</a>
+    <a class="me" href="{{ url_for('auth.profile') }}" aria-label="내 정보"><span class="face" aria-hidden="true">{{ (current_user.full_name or current_user.username)[0] }}</span><span class="me-name">내 정보</span></a>
+    <a class="logout" href="{{ url_for('auth.logout') }}">로그아웃</a>
+  </div>
+  <nav class="menu more" aria-label="다른 메뉴">
+    {% if school_enabled and school_management %}<a class="account-management-link" href="{{ school_management.url }}">{{ school_management.label }}</a>{% endif %}
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('main.notice_create') }}">공지 작성</a>
+    <a href="{{ url_for('admin.admin') }}">콘텐츠·회원 관리</a>
+    {% endif %}
+    {% for key, name, href, pic in others %}
+    <a href="{{ href }}"{% if key == now %} aria-current="page"{% endif %}><img src="{{ ui.img(pic) }}" width="28" height="28" alt="">{{ name }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main class="page" id="main"{% block page_attr %}{% endblock %}>
+{{ ui.flashes() }}
+{% block main %}{% endblock %}
+</main>
+<nav class="dock" aria-label="메뉴">
+  {% for key, name, href, pic in english + others %}
+  <a href="{{ href }}"{% if key == now %} aria-current="page"{% endif %}>{% if key == now %}<span class="pill"></span>{% endif %}<img src="{{ ui.img(pic) }}" width="34" height="34" alt="">{{ name }}</a>
+  {% endfor %}
+</nav>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

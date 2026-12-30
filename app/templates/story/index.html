@@ -1,126 +1,20 @@
-{% extends "base.html" %}
-
-{% block body_class %}theme-learning theme-story{% endblock %}
-{% block title %}Bible Story 학습{% endblock %}
-
-{% block content %}
-<div class="learning-shell">
-    <section class="learning-hero">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-            <div class="story-hero-copy">
-                <div class="learning-eyebrow mb-2">Bible Story</div>
-                <h1 class="learning-hero-title mb-3">스토리 학습을 바로 시작하세요</h1>
-                <p class="learning-hero-text mb-0">
-                    <span class="story-hero-sentence">학년을 고르거나 챕터 번호를 선택해 바로 이동할 수 있습니다.</span>
-                    <span class="story-hero-sentence">최근에 열었던 스토리는 이어하기에서 바로 다시 시작합니다.</span>
-                </p>
-            </div>
-            <div class="learning-actions">
-                {% if latest_learning %}
-                <a href="{{ latest_learning.url }}" class="btn btn-primary">이어하기</a>
-                {% endif %}
-                <a href="{{ url_for('story.story_exam_index') }}" class="btn btn-outline-primary">인증시험</a>
-            </div>
-        </div>
-
-        {% if latest_learning %}
-        <div class="learning-card mt-4">
-            <div class="learning-card-pad d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <div class="learning-eyebrow mb-1">Last Study</div>
-                    <h2 class="fs-5 fw-bold">
-                        {{ latest_learning.chapter.grade }}학년 · Chapter {{ latest_learning.chapter.order }} · Story {{ latest_learning.story.order }}
-                    </h2>
-                    <div class="learning-meta mt-1">{{ latest_learning.chapter.title }}</div>
-                </div>
-                <a href="{{ latest_learning.url }}" class="btn btn-primary">바로 이동</a>
-            </div>
-        </div>
-        {% endif %}
-    </section>
-
-    <div class="learning-card mb-3">
-        <div class="learning-card-pad">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                    <div class="learning-eyebrow mb-1">Quick Jump</div>
-                    <h2 class="fs-5 fw-bold">학년과 챕터로 찾기</h2>
-                </div>
-                <span class="learning-chip learning-chip-muted">예: 3학년 Chapter 10</span>
-            </div>
-
-            <form class="learning-form-inline" action="{{ url_for('story.go_to_chapter') }}" method="get">
-                <div>
-                    <label class="form-label" for="story-grade">학년</label>
-                    <select class="form-select" id="story-grade" name="grade">
-                        {% for grade in grades %}
-                        <option value="{{ grade }}">{{ grade }}학년</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label" for="story-chapter">챕터</label>
-                    <select class="form-select" id="story-chapter" name="chapter" required>
-                        {% for chapter_order in chapter_options.get(grades[0], []) %}
-                        <option value="{{ chapter_order }}">Chapter {{ chapter_order }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary">찾아가기</button>
-            </form>
-        </div>
-    </div>
-
-    <div class="learning-section-title">
-        <div>
-            <div class="learning-eyebrow mb-1">Grades</div>
-            <h3>학년 선택</h3>
-        </div>
-        <span class="learning-chip learning-chip-muted">초등 1-6</span>
-    </div>
-
-    <div class="learning-grid-compact">
-        {% for grade in grades %}
-        <article class="learning-card story-grade-card">
-            <div class="learning-card-pad">
-                <div class="story-grade-card-head">
-                    <h4>{{ grade }}학년</h4>
-                    <span class="learning-chip">{{ grade_counts.get(grade, 0) }}개</span>
-                </div>
-                <a href="{{ url_for('story.grade_chapters', grade=grade) }}" class="btn btn-outline-primary story-grade-action">
-                    챕터 목록 보기 <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
-        </article>
-        {% endfor %}
-    </div>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}Bible Story{% endblock %}
+{% block page_attr %} style="--web-gap:48px"{% endblock %}
+{% block main %}
+<div class="head"><div class="head-row"><div><h1 class="en-l" lang="en">Bible Story</h1><p class="sub">영어 성경 이야기를 듣고 말하고 써요.</p></div></div></div>
+{% if latest_learning %}
+{% set chapter = latest_learning.chapter %}
+<section class="hero banner" style="--tone:var(--yellow);--pic:150px;--h:232px" data-latest>
+  <div class="hero-name"><p class="b">{{ chapter.grade }}학년 {{ chapter.order }}번째 이야기, {{ latest_learning.number }}번 문장</p><h2 class="en-line" lang="en">{{ chapter.title }}</h2></div>
+  {{ ui.pic("church", "(min-width: 768px) 150px, 74px", "hero-pic", first=True) }}
+  <div class="actions"><a class="btn white" href="{{ latest_learning.url }}">이어서 학습하기</a></div>
+</section>
+{% endif %}
+<div class="cards three grades">
+  {% for grade in grades %}
+  {{ ui.tale(url_for("story.grade_chapters", grade=grade.number), grade.cover, grade.state, grade.number ~ "학년", "이야기 " ~ grade.count ~ "편") }}
+  {% endfor %}
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    const chapterOptions = {{ chapter_options | tojson }};
-    const gradeSelect = document.getElementById('story-grade');
-    const chapterSelect = document.getElementById('story-chapter');
-
-    function updateChapterOptions() {
-        const chapterOrders = chapterOptions[gradeSelect.value] || [];
-        const previousValue = chapterSelect.value;
-
-        chapterSelect.innerHTML = '';
-        chapterOrders.forEach((chapterOrder) => {
-            const option = document.createElement('option');
-            option.value = chapterOrder;
-            option.textContent = `Chapter ${chapterOrder}`;
-            chapterSelect.appendChild(option);
-        });
-
-        chapterSelect.disabled = chapterOrders.length === 0;
-        if (chapterOrders.includes(Number(previousValue))) {
-            chapterSelect.value = previousValue;
-        }
-    }
-
-    gradeSelect.addEventListener('change', updateChapterOptions);
-</script>
 {% endblock %}

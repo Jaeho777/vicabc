@@ -1,0 +1,60 @@
+{# 새 디자인의 여러 화면에서 같이 쓰는 부품 #}
+{% macro img(name, size=256) %}{{ url_for('static', filename='site/img/' ~ name ~ '-' ~ size ~ '.webp') }}{% endmacro %}
+
+{% macro pic(name, sizes, cls="", first=False) %}
+<img{% if cls %} class="{{ cls }}"{% endif %} src="{{ img(name, 640) }}" srcset="{{ img(name) }} 256w, {{ img(name, 640) }} 640w" sizes="{{ sizes }}" width="200" height="{{ 235 if name in ('answer', 'dream', 'king') else 200 }}" alt="" data-pic="{{ name }}"{% if first %} fetchpriority="high"{% endif %}>
+{% endmacro %}
+
+{% macro back(href, text) %}
+<a class="back" href="{{ href }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 6L8 12L14 18" stroke="#5E6063" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ text }}</a>
+{% endmacro %}
+
+{% macro bar(done, total, label, gray=False) %}
+<div class="bar{{ ' gray' if gray }}" role="progressbar" aria-label="{{ label }}" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ done }}"><i style="--p:{{ (done / total * 100)|round(1) if total else 0 }}"></i></div>
+{% endmacro %}
+
+{% macro field(id, label, type="text", hint="", value="", optional=False, need="", attrs="", error="") %}
+<div class="field">
+  <label for="{{ id }}">{{ label }}{{ " (선택)" if optional }}</label>
+  <div class="box">
+    <input id="{{ id }}" name="{{ id }}" type="{{ type }}" value="{{ value }}"{% if not optional %} required data-need="{{ need }}"{% endif %} aria-describedby="{{ id }}-help"{% if error %} aria-invalid="true"{% endif %} {{ attrs|safe }}>
+    {% if type == "password" %}<button class="show" type="button" aria-controls="{{ id }}" aria-label="비밀번호 보기">보기</button>{% endif %}
+  </div>
+  <p class="help{{ ' bad' if error }}" id="{{ id }}-help" data-hint="{{ hint }}"{% if error %} role="alert"{% elif not hint %} hidden{% endif %}>{{ error or hint }}</p>
+</div>
+{% endmacro %}
+
+{# 서버가 보낸 안내: 오류는 빨강, 성공은 초록, 나머지는 파랑 #}
+{% macro flashes() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flashes">
+  {% for category, message in messages %}
+  <p class="alert{{ {'danger': '', 'warning': '', 'success': ' good'}.get(category, ' info') }}" role="alert">{{ message }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+{% endmacro %}
+
+{# 이름을 우리 데이터에서 가져온 과 카드. state: pass 인증, retry 다시 도전, now 학습중, none #}
+{% set STATES = {"pass": "인증", "retry": "다시 도전", "now": "학습중"} %}
+{% macro badge(state) %}{% if state in STATES %}<span class="badge{{ ' pass' if state == 'pass' }}">{{ STATES[state] }}</span>{% endif %}{% endmacro %}
+
+{% macro lesson(href, tone, picture, state, title, note, now=False) %}
+<a class="lesson{{ ' now' if now }}" href="{{ href }}" style="--tone:var(--{{ tone }})">
+  <span class="lesson-pic">{{ pic(picture, "(min-width: 768px) 126px, 80px") }}{{ badge(state) }}</span>
+  <span class="lesson-text"><span class="h3">{{ title }}</span><span class="sub">{{ note }}</span></span>
+</a>
+{% endmacro %}
+
+{# Story 카드: 교재 그림이 카드를 채운다 #}
+{% macro tale(href, cover, state, title, note, now=False, lang="ko") %}
+<a class="lesson{{ ' now' if now }}" href="{{ href }}" style="--tone:var(--yellow)">
+  {% if cover %}<span class="lesson-pic photo"><img src="{{ url_for('static', filename=cover) }}" width="480" height="339" alt="" loading="lazy" decoding="async" data-pic="{{ cover }}">{{ badge(state) }}</span>
+  {% else %}<span class="lesson-pic">{{ pic("church", "(min-width: 768px) 126px, 80px") }}{{ badge(state) }}</span>{% endif %}
+  <span class="lesson-text"><span class="h3" lang="{{ lang }}">{{ title }}</span><span class="sub">{{ note }}</span></span>
+</a>
+{% endmacro %}
+
+{% macro face(name) %}<img class="who-face" src="{{ url_for('static', filename='site/img/face-' ~ name ~ '.webp') }}" width="96" height="96" alt="" loading="lazy">{% endmacro %}

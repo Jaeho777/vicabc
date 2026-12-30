@@ -1,68 +1,27 @@
-{% extends "base.html" %}
-
-{% block body_class %}theme-learning theme-story{% endblock %}
-{% block title %}Bible Story 인증시험 결과 - {{ chapter.title }}{% endblock %}
-
-{% block content %}
-<div class="learning-shell">
-<nav aria-label="breadcrumb" class="mb-3">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ url_for('story.story_exam_index') }}">Bible Story 인증시험</a></li>
-        <li class="breadcrumb-item"><a href="{{ url_for('story.exam_grade_chapters', grade=chapter.grade) }}">{{ chapter.grade }}학년</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ chapter.title }} 결과</li>
-    </ol>
-</nav>
-
-<div class="learning-card mb-4">
-    <div class="card-header bg-primary text-white">
-        <h4 class="m-0">{{ chapter.title }} 인증시험 결과</h4>
-    </div>
-    <div class="card-body">
-        <div class="alert {% if is_passed %}alert-success{% else %}alert-danger{% endif %} mb-4">
-            <h3 class="mb-3">{% if is_passed %}합격{% else %}불합격{% endif %}</h3>
-            <p class="mb-1"><strong>전체 평균 점수:</strong> {{ overall_score }}점</p>
-            <p class="mb-0"><strong>합격 스토리 수:</strong> {{ passed_stories }} / {{ total_stories }}</p>
-        </div>
-
-        <div class="table-responsive mb-4">
-            <table class="table table-bordered align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Story</th>
-                        <th>말하기</th>
-                        <th>영어 쓰기</th>
-                        <th>한글 쓰기</th>
-                        <th>총점</th>
-                        <th>결과</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in story_result_rows %}
-                    <tr>
-                        <td>{{ row.order }}</td>
-                        <td>{{ row.speaking_score }}점</td>
-                        <td>{{ row.english_writing_score }}점</td>
-                        <td>{{ row.korean_writing_score }}점</td>
-                        <td>{{ row.total_score }}점</td>
-                        <td>
-                            {% if row.passed %}
-                            <span class="badge bg-success">합격</span>
-                            {% else %}
-                            <span class="badge bg-danger">재도전</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ url_for('story.story_start_exam', chapter_id=chapter.id) }}" class="btn btn-primary">다시 시험 보기</a>
-            <a href="{{ url_for('story.exam_grade_chapters', grade=chapter.grade) }}" class="btn btn-outline-primary">챕터 목록으로</a>
-            <a href="{{ url_for('story.chapter_stories', chapter_id=chapter.id) }}" class="btn btn-outline-primary">학습으로 돌아가기</a>
-        </div>
-    </div>
-</div>
-</div>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}{{ chapter.title }} 시험 결과{% endblock %}
+{% block page_attr %} style="--web-gap:64px"{% endblock %}
+{% block main %}
+<section class="hero result" style="--tone:var(--yellow);--pic:264px;--h:392px" data-result="{{ 'pass' if is_passed else 'retry' }}">
+  <h1 class="sr">{{ info.name }} 시험 결과</h1>
+  <div class="hero-name"><p class="en-s" lang="en">{{ "Great job!" if is_passed else ("So close!" if overall_score >= 60 else "Keep going!") }}</p><p class="score"><span class="en-xl" data-score>{{ overall_score }}</span><span class="h2">점</span></p>
+    <p class="h2">{{ "이 이야기를 인증했어요." if is_passed else "아직 다시 볼 문장이 있어요." }}</p>
+    <p class="b">{% if total_stories %}{{ total_stories }}문장 중 {{ passed_stories }}문장 합격. {% endif %}{{ "모든 문장이 80점 이상이에요." if is_passed else "모든 문장이 80점 이상이면 인증이에요." }}</p></div>
+  {{ ui.pic("medal" if is_passed else "middle", "(min-width: 768px) 264px, 140px", "hero-pic", first=True) }}
+  <div class="actions pile"><a class="btn white" href="{{ url_for('story.story_start_exam', chapter_id=chapter.id) }}">다시 시험 보기</a><a class="btn line" href="{{ url_for('story.grade_chapters', grade=chapter.grade) }}">이야기 목록</a></div>
+</section>
+{% if rows %}
+<section class="stack" aria-labelledby="scores"><h2 class="h2" id="scores">문장별 점수</h2>
+  <ol class="rows pair">
+    {% for row in rows %}
+    <li class="row"><span class="row-no h3">{{ row.number }}</span>
+      <span class="row-text"><span class="h3" lang="en">{{ row.story.english_text }}</span><span class="sub">{{ row.story.korean_text or "" }}</span><span class="sub">말하기 {{ row.speaking_score }}, 영어 {{ row.english_writing_score }}, 한글 {{ row.korean_writing_score }}</span></span>
+      <span class="h3 mark {{ 'good' if row.passed else 'bad' }}">{{ row.total_score }}점</span>
+      {% if not row.passed %}<a class="btn sm white" href="{{ url_for('story.chapter_practice', chapter_id=chapter.id, story_index=row.number) }}" aria-label="{{ row.number }}번 문장 연습">연습</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+<p><a class="link" href="{{ url_for('story.chapter_stories', chapter_id=chapter.id) }}">이 이야기로 돌아가기</a></p>
 {% endblock %}

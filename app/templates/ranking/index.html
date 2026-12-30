@@ -1,29 +1,26 @@
-{% extends "base.html" %}
-
-{% block title %}이번 주 랭킹 - VIC 애플리케이션{% endblock %}
-
-{% block content %}
-<section class="community-shell" aria-labelledby="ranking-page-title">
-    <header class="community-heading">
-        <div>
-            <p class="community-kicker">WEEKLY RANKING</p>
-            <h1 id="ranking-page-title">이번 주 랭킹</h1>
-            <p>이번 주에 저장된 학습 기록과 인증시험 점수를 기준으로 집계합니다.</p>
-        </div>
-    </header>
-
-    <ol class="ranking-page-list">
-        {% for entry in rankings %}
-        <li class="ranking-page-item {% if loop.index == 1 %}rank-one{% elif loop.index == 2 %}rank-two{% elif loop.index == 3 %}rank-three{% endif %}">
-            <span class="ranking-page-position">{{ loop.index }}</span>
-            <span class="reference-ranking-avatar {{ entry.avatar_class }}">{{ entry.initial }}</span>
-            <span class="ranking-page-name">{% if entry.user.id == current_user.id %}나 ({{ entry.display_name }}){% else %}{{ entry.display_name }}{% endif %}</span>
-            <span class="ranking-page-activity">학습 {{ entry.activities }}회</span>
-            <strong>{{ '{:,}'.format(entry.score) }}점</strong>
-        </li>
-        {% else %}
-        <li class="community-empty">이번 주 학습 기록이 아직 없습니다. 학습을 완료하면 자동으로 순위가 표시됩니다.</li>
-        {% endfor %}
-    </ol>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}이번 주 랭킹{% endblock %}
+{% block page_attr %} style="--web-gap:48px"{% endblock %}
+{% block main %}
+{% set me = namespace(place=0, entry=none) %}
+{% for entry in rankings if entry.user.id == current_user.id %}{% set me.entry = entry %}{% endfor %}
+{% if me.entry %}{% set me.place = rankings.index(me.entry) + 1 %}{% endif %}
+<div class="head"><div class="head-row"><div><h1 class="h1">이번 주 랭킹</h1><p class="sub">이번 주 학습 기록과 시험 점수를 더한 순위예요.</p></div></div></div>
+{% if me.entry %}
+<section class="hero result" style="--tone:var(--sky);--pic:212px;--h:320px">
+  <div class="hero-name"><p class="en-s" lang="en">I'm number {{ me.place }}!</p><p class="score"><span class="en-xl">{{ me.place }}</span><span class="h2">위</span></p><p class="h2">학습 {{ me.entry.activities }}회, {{ "{:,}".format(me.entry.score) }}점</p></div>
+  {{ ui.pic("star", "(min-width: 768px) 212px, 140px", "hero-pic", first=True) }}
 </section>
+{% endif %}
+{% if rankings %}
+<ol class="rows">
+  {% for entry in rankings %}
+  {% set mine = entry.user.id == current_user.id %}
+  <li class="row{{ ' now' if mine }}"><span class="row-no h3">{{ loop.index }}</span><span class="row-text"><span class="h3">{{ entry.display_name }}{{ " (나)" if mine }}</span><span class="sub">학습 {{ entry.activities }}회</span></span><span class="h3">{{ "{:,}".format(entry.score) }}점</span></li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty">이번 주 학습 기록이 아직 없어요. 학습하면 순위가 저절로 나타나요.</p>
+{% endif %}
 {% endblock %}

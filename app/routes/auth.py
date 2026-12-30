@@ -11,7 +11,7 @@ from flask import (
 )
 from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
-from app.extensions import db
+from app.extensions import db, login_manager
 from app.models.user import User
 from app.services.profile import ProfileValidationError, save_profile_name
 from app.services.profile_forms import profile_csrf_token, validate_profile_csrf_token
@@ -21,6 +21,7 @@ from flask import session
 
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+login_manager.login_message = "로그인이 필요해요."
 
 
 @auth_bp.context_processor
@@ -131,50 +132,55 @@ def register():
         from app.services.school_security import validate_username, validate_password
         from app.services.profile import validate_profile_name
 
-        try:
-            username = validate_username(username)
-            validate_password(password)
-            full_name = validate_profile_name(full_name)
-            age, grade = int(age), int(grade)
-            if (
-                not 1 <= age <= 120
-                or not 1 <= grade <= 13
-                or not church
-                or not gender
-                or not parent_phone
-            ):
-                raise ValueError("필수 가입 정보를 확인해주세요.")
-        except (TypeError, ValueError) as error:
-            flash(
-                (
-                    str(error)
-                    if isinstance(error, ValueError)
-                    else "필수 가입 정보를 확인해주세요."
-                ),
-                "danger",
+        def again(field, error, status=400):
+            # Show the message at its own field; everything typed except passwords stays.
+            return (
+                render_template("auth/register.html", error_field=field, error=str(error)),
+                status,
             )
-            return render_template("auth/register.html"), 400
 
-        # 비밀번호 확인
-        # 비밀번호 확인
+        for field, check in (
+            ("username", validate_username),
+            ("password", validate_password),
+            ("full_name", validate_profile_name),
+        ):
+            try:
+                checked = check(request.form.get(field, "") if field != "username" else username)
+            except (TypeError, ValueError) as error:
+                return again(field, error)
+            if field == "username":
+                username = checked
+            elif field == "full_name":
+                full_name = checked
         if password != confirm_password:
-            flash("비밀번호가 일치하지 않습니다.", "danger")
-            return render_template("auth/register.html")
+            return again("confirm_password", "비밀번호가 일치하지 않습니다.")
+        if not gender:
+            return again("gender", "성별을 골라 주세요.")
+        try:
+            age = int(age)
+        except (TypeError, ValueError):
+            age = 0
+        if not 1 <= age <= 120:
+            return again("age", "나이를 1~120 사이의 숫자로 입력해 주세요.")
+        try:
+            grade = int(grade)
+        except (TypeError, ValueError):
+            grade = 0
+        if not 1 <= grade <= 13:
+            return again("grade", "학년을 골라 주세요.")
+        if not church:
+            return again("church", "소속 교회를 입력해 주세요.")
+        if not parent_phone:
+            return again("parent_phone", "부모님 연락처를 입력해 주세요.")
+        if not request.form.get("agree"):
+            return again("agree", "개인정보 수집 및 이용에 동의해야 가입할 수 있어요.")
 
-        # 사용자 이름 중복 확인
         from app.services.school_accounts import find_account
 
-        existing_user = find_account(username)
-        if existing_user:
-            flash("이미 사용 중인 아이디입니다.", "danger")
-            return render_template("auth/register.html", csrf_token=csrf_token("auth"))
-
-        # 이메일 중복 확인 (이메일이 제공된 경우)
-        if email:
-            existing_email = User.query.filter_by(email=email).first()
-            if existing_email:
-                flash("이미 사용 중인 이메일입니다.", "danger")
-                return render_template("auth/register.html")
+        if find_account(username):
+            return again("username", "이미 사용 중인 아이디입니다.", 409)
+        if email and User.query.filter_by(email=email).first():
+            return again("email", "이미 사용 중인 이메일입니다.", 409)
 
         new_user = User(
             username=username,
@@ -221,7 +227,7 @@ def register():
         flash("회원가입이 완료되었습니다. 로그인해주세요.", "success")
         return redirect(url_for("auth.login"))
 
-    return render_template("auth/register.html", csrf_token=csrf_token("auth"))
+    return render_template("auth/register.html")
 
 
 @auth_bp.route("/logout")
@@ -229,7 +235,7 @@ def register():
 def logout():
     logout_user()
     session.clear()
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("main.index"))
 
 
 @auth_bp.route("/forgot-password", methods=["GET", "POST"])
@@ -268,6 +274,11 @@ def profile():
             flash("이름을 변경했습니다.", "success")
             return redirect(url_for("auth.profile"), code=303)
 
+    return render_profile(user, profile_name, profile_error, status=status)
+
+
+def render_profile(user, profile_name=None, profile_error=None, password_errors=None, status=200):
+    """The signed-in user's page, also shown again when one of its forms fails."""
     school_context = {}
     if enabled():
         from app.services.school_activity import selected_grade, selected_village_grade, summary
@@ -281,8 +292,9 @@ def profile():
         render_template(
             "auth/profile.html",
             csrf_token=profile_csrf_token(),
-            profile_name=profile_name,
+            profile_name=user.full_name if profile_name is None else profile_name,
             profile_error=profile_error,
+            password_errors=password_errors or {},
             **school_context,
         ),
         status,

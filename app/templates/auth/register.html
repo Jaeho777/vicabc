@@ -1,163 +1,88 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>회원가입 - VOCA 애플리케이션</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="container">
-        <div class="row justify-content-center my-5">
-            <div class="col-md-8">
-                <div class="card shadow">
-                    <div class="card-header bg-primary text-white text-center">
-                        <h3>VOCA 애플리케이션 회원가입</h3>
-                    </div>
-                    <div class="card-body">
-                        {% with messages = get_flashed_messages(with_categories=true) %}
-                            {% if messages %}
-                                {% for category, message in messages %}
-                                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                                        {{ message }}
-                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    </div>
-                                {% endfor %}
-                            {% endif %}
-                        {% endwith %}
-                        
-                        <form method="POST" action="{{ url_for('auth.register') }}">
-                            <input type="hidden" name="csrf_token" value="{{ auth_csrf_token() }}">
-                            <div class="row">
-                                <!-- 기본 정보 섹션 -->
-                                <div class="col-md-6">
-                                    <h4 class="mb-3">계정 정보</h4>
-                                    <div class="mb-3">
-                                        <label for="username" class="form-label">아이디 *</label>
-                                        <input type="text" class="form-control" id="username" name="username" required>
-                                        <div class="form-text">로그인에 사용할 아이디를 입력하세요.</div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="email" class="form-label">이메일 주소</label>
-                                        <input type="email" class="form-control" id="email" name="email">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="password" class="form-label">비밀번호 *</label>
-                                        <input type="password" class="form-control" id="password" name="password" required>
-                                        <div class="form-text">8자 이상의 영문, 숫자, 특수문자 조합을 권장합니다.</div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="confirm_password" class="form-label">비밀번호 확인 *</label>
-                                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="security_question" class="form-label">보안 질문 선택 *</label>
-                                        <select class="form-select" id="security_question" name="security_question" required>
-                                            <option value="" selected disabled>선택하세요</option>
-                                            <option value="태어난 도시는 어디인가요?">태어난 도시는 어디인가요?</option>
-                                            <option value="어릴 적 가장 친한 친구의 이름은?">어릴 적 가장 친한 친구의 이름은?</option>
-                                            <option value="첫 반려동물의 이름은?">첫 반려동물의 이름은?</option>
-                                            <option value="부모님이 처음 만난 장소는?">부모님이 처음 만난 장소는?</option>
-                                            <option value="좋아하는 영화는?">좋아하는 영화는?</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="security_answer" class="form-label">보안 질문 답변 *</label>
-                                        <input type="text" class="form-control" id="security_answer" name="security_answer" required>
-                                        <div class="form-text">자동 비밀번호 복구에는 사용하지 않습니다. 분실 시 담당 교사에게 문의해주세요.</div>
-                                    </div>
-                                </div>
-                                
-                                <!-- 개인 정보 섹션 -->
-                                <div class="col-md-6">
-                                    <h4 class="mb-3">개인 정보</h4>
-                                    <div class="mb-3">
-                                        <label for="full_name" class="form-label">이름 *</label>
-                                        <input type="text" class="form-control" id="full_name" name="full_name" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="gender" class="form-label">성별 *</label>
-                                        <select class="form-select" id="gender" name="gender" required>
-                                            <option value="" selected disabled>선택하세요</option>
-                                            <option value="남성">남성</option>
-                                            <option value="여성">여성</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="age" class="form-label">나이 *</label>
-                                        <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="church" class="form-label">소속 교회 *</label>
-                                        <input type="text" class="form-control" id="church" name="church">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="school" class="form-label">소속 학교</label>
-                                        <input type="text" class="form-control" id="school" name="school">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="grade" class="form-label">학년 *</label>
-                                        <select class="form-select" id="grade" name="grade" required>
-                                            <option value="" selected disabled>선택하세요</option>
-                                            <option value="1">1학년</option>
-                                            <option value="2">2학년</option>
-                                            <option value="3">3학년</option>
-                                            <option value="4">4학년</option>
-                                            <option value="5">5학년</option>
-                                            <option value="6">6학년</option>
-                                            <option value="7">중학교 1학년</option>
-                                            <option value="8">중학교 2학년</option>
-                                            <option value="9">중학교 3학년</option>
-                                            <option value="10">고등학교 1학년</option>
-                                            <option value="11">고등학교 2학년</option>
-                                            <option value="12">고등학교 3학년</option>
-                                            <option value="13">대학생/성인</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="phone" class="form-label">학생 연락처</label>
-                                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="010-0000-0000">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="parent_phone" class="form-label">부모님 연락처 *</label>
-                                        <input type="tel" class="form-control" id="parent_phone" name="parent_phone" placeholder="010-0000-0000" required>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="mb-3 form-check">
-                                <input type="checkbox" class="form-check-input" id="agree_terms" required>
-                                <label class="form-check-label" for="agree_terms">개인정보 수집 및 이용에 동의합니다 *</label>
-                            </div>
-                            
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary">회원가입</button>
-                            </div>
-                        </form>
-                        
-                        <div class="mt-3 text-center">
-                            <p>이미 계정이 있으신가요? <a href="{{ url_for('auth.login') }}">로그인</a></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+{% extends "site/form.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}회원가입{% endblock %}
+{# error_field가 있으면 그 칸이 있는 단계부터 다시 보여 준다. 비밀번호만 빼고 쓴 내용은 남는다 #}
+{% set STEP = {"full_name": 2, "gender": 2, "age": 2, "grade": 2, "church": 2, "parent_phone": 3, "agree": 3} %}
+{% set step = STEP.get(error_field, 1) %}
+{% set GRADES = ["1학년", "2학년", "3학년", "4학년", "5학년", "6학년", "중학교 1학년", "중학교 2학년", "중학교 3학년", "고등학교 1학년", "고등학교 2학년", "고등학교 3학년", "대학생/성인"] %}
+{% set QUESTIONS = ["태어난 도시는 어디인가요?", "어릴 적 가장 친한 친구의 이름은?", "첫 반려동물의 이름은?", "부모님이 처음 만난 장소는?", "좋아하는 영화는?"] %}
+{% macro was(name) %}{{ request.form.get(name, "") }}{% endmacro %}
+{% macro wrong(name) %}{{ error if error_field == name else "" }}{% endmacro %}
+{% macro head(n, title, text) %}
+<div class="form-head">
+  <div class="form-title"><h1 class="h2" tabindex="-1">{{ title }}</h1><span class="count" aria-label="3단계 중 {{ n }}단계">{{ n }} / 3</span><p class="sub">{{ text }}</p></div>
+</div>
+<div class="steps" aria-hidden="true">{% for i in range(1, 4) %}<i{% if i == 1 or i < n or (i == n and step == n) %} class="on"{% endif %}></i>{% endfor %}</div>
+{% endmacro %}
+{% macro choose(id, label, need, options) %}
+<div class="field"><label for="{{ id }}">{{ label }}</label>
+  <div class="box"><select id="{{ id }}" name="{{ id }}" required data-need="{{ need }}" aria-describedby="{{ id }}-help"{% if wrong(id) %} aria-invalid="true"{% endif %}><option value="">선택하세요</option>{% for value, text in options %}<option value="{{ value }}"{% if was(id) == value|string %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></div>
+  <p class="help{{ ' bad' if wrong(id) }}" id="{{ id }}-help" data-hint=""{% if not wrong(id) %} hidden{% endif %}>{{ wrong(id) }}</p></div>
+{% endmacro %}
+{% set tel = 'autocomplete="off" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" pattern="[0-9]{2,3}-[0-9]{3,4}-[0-9]{4}" data-wrong="번호를 끝까지 입력해 주세요."' %}
+{% block form %}
+<form class="form" method="post" action="{{ url_for('auth.register') }}">
+  <input type="hidden" name="csrf_token" value="{{ auth_csrf_token() }}">
+  {{ ui.flashes() }}
+  {% if error %}<p class="alert" role="alert">{{ error }}{% if "password" not in error_field %} 비밀번호는 다시 입력해 주세요.{% endif %}</p>{% endif %}
+  <div class="stack step" style="--in:24px"{% if step != 1 %} hidden{% endif %}>
+    {{ head(1, "계정 만들기", "로그인할 때 쓸 정보예요.") }}
+    <div class="fields">
+      {{ ui.field("username", "아이디", need="아이디를 입력해 주세요.", value=was("username"), error=wrong("username"), attrs='autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{2,79}" data-wrong="영문, 숫자, 기호(_ . -)로 3자 이상 입력해 주세요."') }}
+      <div class="two">
+        {{ ui.field("password", "비밀번호", "password", need="비밀번호를 입력해 주세요.", error=wrong("password"), attrs='autocomplete="new-password" maxlength="128" pattern=".{4,}" data-wrong="비밀번호는 4자 이상이어야 해요."') }}
+        {{ ui.field("confirm_password", "비밀번호 확인", "password", need="비밀번호를 한 번 더 입력해 주세요.", error=wrong("confirm_password"), attrs='autocomplete="new-password" maxlength="128" data-same="password"') }}
+      </div>
+      <p class="help">영문·숫자·특수문자를 섞어 8자 이상을 권장해요.</p>
+      {{ ui.field("email", "이메일", "email", optional=True, value=was("email"), error=wrong("email"), attrs='autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" data-wrong="이메일 주소를 다시 확인해 주세요."') }}
     </div>
+    <div class="actions"><button class="btn blue" type="submit">다음</button></div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // 비밀번호 확인 일치 검사
-        document.getElementById('confirm_password').addEventListener('input', function() {
-            const password = document.getElementById('password').value;
-            const confirmPassword = this.value;
-            
-            if (password !== confirmPassword) {
-                this.setCustomValidity('비밀번호가 일치하지 않습니다.');
-            } else {
-                this.setCustomValidity('');
-            }
-        });
-    </script>
-</body>
-</html>
+  <div class="stack step" style="--in:24px"{% if step != 2 %} hidden{% endif %}>
+    {{ head(2, "학생 정보", "학생에 대해 알려주세요.") }}
+    <div class="fields">
+      <div class="two">
+        {{ ui.field("full_name", "이름", need="이름을 입력해 주세요.", value=was("full_name"), error=wrong("full_name"), attrs='autocomplete="name" maxlength="100"') }}
+        <fieldset class="field" aria-describedby="gender-help"><legend>성별</legend>
+          <div class="picks">{% for g in ["남성", "여성"] %}<label><input type="radio" name="gender" value="{{ g }}" required data-need="성별을 골라 주세요."{% if was("gender") == g %} checked{% endif %}>{{ g }}</label>{% endfor %}</div>
+          <p class="help{{ ' bad' if wrong('gender') }}" id="gender-help" data-hint=""{% if not wrong("gender") %} hidden{% endif %}>{{ wrong("gender") }}</p>
+        </fieldset>
+      </div>
+      <div class="two">
+        {{ ui.field("age", "나이", need="나이를 입력해 주세요.", value=was("age"), error=wrong("age"), attrs='inputmode="numeric" maxlength="3" pattern="[0-9]+" data-wrong="숫자로 입력해 주세요."') }}
+        {% set grades = [] %}{% for text in GRADES %}{% set _ = grades.append((loop.index, text)) %}{% endfor %}
+        {{ choose("grade", "학년", "학년을 골라 주세요.", grades) }}
+      </div>
+      {{ ui.field("church", "소속 교회", need="소속 교회를 입력해 주세요.", value=was("church"), error=wrong("church"), attrs='maxlength="100"') }}
+      {{ ui.field("school", "소속 학교", optional=True, value=was("school"), attrs='maxlength="100"') }}
+    </div>
+    <div class="actions"><button class="btn" type="button" data-prev>이전</button><button class="btn blue" type="submit">다음</button></div>
+  </div>
+
+  <div class="stack step" style="--in:24px"{% if step != 3 %} hidden{% endif %}>
+    {{ head(3, "연락처와 확인", "마지막 단계예요.") }}
+    <div class="fields">
+      <div class="two">
+        {{ ui.field("parent_phone", "부모님 연락처", "tel", need="부모님 연락처를 입력해 주세요.", value=was("parent_phone"), error=wrong("parent_phone"), attrs=tel) }}
+        {{ ui.field("phone", "학생 연락처", "tel", optional=True, value=was("phone"), attrs=tel) }}
+      </div>
+      {% set questions = [] %}{% for text in QUESTIONS %}{% set _ = questions.append((text, text)) %}{% endfor %}
+      {{ choose("security_question", "보안 질문", "보안 질문을 골라 주세요.", questions) }}
+      {{ ui.field("security_answer", "보안 질문 답변", hint="비밀번호를 잊으면 담당 선생님께 문의해 주세요.", need="답변을 입력해 주세요.", value=was("security_answer"), attrs='autocomplete="off" maxlength="200"') }}
+      <div class="field">
+        <div class="agree">
+          <label class="check"><input type="checkbox" name="agree" required data-need="동의해야 가입할 수 있어요." aria-describedby="agree-help"{% if was("agree") %} checked{% endif %}{% if wrong("agree") %} aria-invalid="true"{% endif %}><span class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5L10 16.5L18 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>개인정보 수집 및 이용에 모두 동의합니다</label>
+          <button class="link" type="button" data-open="privacy">내용 보기</button>
+        </div>
+        {% set guardian = "만 14세 미만은 부모님이 내용을 보고 직접 동의해 주세요." %}
+        <p class="help{{ ' bad' if wrong('agree') }}" id="agree-help" data-hint="{{ guardian }}">{{ wrong("agree") or guardian }}</p>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" type="button" data-prev>이전</button><button class="btn blue" type="submit" data-needs="agree"{% if not was("agree") %} disabled{% endif %}>회원가입</button></div>
+  </div>
+
+  <p class="center-links tight"><span class="sub">이미 계정이 있으신가요?</span><a class="link" href="{{ url_for('auth.login') }}">로그인</a></p>
+</form>
+{% include "auth/_privacy.html" %}
+{% endblock %}

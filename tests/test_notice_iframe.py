@@ -38,17 +38,6 @@ class NoticeIframeTests(unittest.TestCase):
 
     def setUp(self):
         fixtures.NoticeFixture.setUp(self)
-        # Isolate the dashboard from unrelated learning blueprints while still
-        # rendering its real notice links, including the formerly broken URL.
-        for endpoint in (
-            "exam.voca_index", "voca.index", "story.story_exam_index",
-            "story.index", "village.exam", "village.index",
-        ):
-            self.app.add_url_rule(
-                "/__test/" + endpoint.replace(".", "/"),
-                endpoint=endpoint,
-                view_func=lambda: "unused test endpoint",
-            )
         self.notice = self.create_notice()
 
     def sign_out(self):
@@ -87,7 +76,8 @@ class NoticeIframeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         links = _DocumentElements(response.get_data(as_text=True)).matching("a")
         notice_links = [link["href"] for link in links if link.get("href") == "/notices"]
-        self.assertEqual(notice_links, ["/notices"])
+        # Once in the shared menu, once above the notice list.
+        self.assertEqual(notice_links, ["/notices", "/notices"])
         self.assertEqual(self.client.get(notice_links[0]).status_code, 200)
 
     def test_detail_embeds_viewer_and_offers_a_new_tab_fallback(self):

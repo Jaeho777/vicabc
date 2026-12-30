@@ -1,0 +1,27 @@
+{# 내 정보의 학습 현황: 학년을 고르면 세 과목이 그 학년으로 바뀐다. 저장된 학년은 바뀌지 않는다 #}
+{% set LOOK = {"voca": ("VOCA", "단어", "book", url_for("voca.index")), "village": ("Village", "회화", "town", url_for("village.index")), "story": ("Story", "성경 이야기", "church", url_for("story.index"))} %}
+{# 초록은 마지막으로 공부한 과, 흰색은 그 밖에 학습중인 과 #}
+{% set CHIP = {"certified": ("pass", "인증"), "complete": ("pass", "인증"), "viewed": ("pass", "인증"), "learning": ("done", "학습중"), "unavailable": ("", "미등록")} %}
+{% macro lesson_url(domain, id) %}{{ url_for("voca.voca_level_words", level_id=id) if domain == "voca" else (url_for("village.detail", village_number=id) if domain == "village" else url_for("story.chapter_stories", chapter_id=id)) }}{% endmacro %}
+{% set shown = activity.learning_map.grade %}
+<div class="split"><div class="split"><h2 class="h2" id="study-title">학습 현황</h2>
+  <form method="get" action="{{ request.path }}" data-grade><select class="pick" id="learning-grade" name="grade" aria-label="학년" autocomplete="off">{% if shown is none %}<option value="" selected disabled>학년 고르기</option>{% endif %}{% for g in range(1, 7) %}<option value="{{ g }}"{% if g == shown %} selected{% endif %}>{{ g }}학년</option>{% endfor %}</select><noscript><button class="btn sm">보기</button></noscript></form></div>
+  <a class="link" href="{{ url_for('school.student_history', user_id=current_user.id) }}">학습 기록 보기</a></div>
+{% if shown is none %}
+<p class="note">학년을 고르면 그 학년의 학습 현황을 보여 드려요. 저장된 학년은 바뀌지 않아요.</p>
+{% else %}
+<div class="stack" style="--in:16px">
+  {% for area in activity.learning_map.areas %}
+  {% set name, text, picture, href = LOOK[area.domain] %}
+  {% set passed = area.stages|selectattr("state", "in", ("certified", "complete", "viewed"))|list|length %}
+  <section class="progress" aria-label="{{ name }}" data-domain="{{ area.domain }}"{% if area.domain == "village" %} id="village-learning"{% endif %}>{{ ui.pic(picture, "78px") }}
+    <div class="progress-name"><h3 class="en-s" lang="en">{{ name }}</h3><p class="sub">{{ text }}{% if area.grade != shown %}, {{ area.grade }}학년{% endif %}</p></div>
+    {% if area.stages %}
+    <ul class="chips">{% for stage in area.stages %}{% set tone, word = CHIP.get(stage.state, ("", "")) %}{% if tone == "done" and stage.current %}{% set tone = "now" %}{% endif %}<li class="chip{{ ' ' ~ tone if tone }}" data-state="{{ stage.state }}">{% if stage.link_id %}<a href="{{ lesson_url(area.domain, stage.link_id) }}">{{ stage.lesson }}과{{ " " ~ word if word }}</a>{% else %}{{ stage.lesson }}과{{ " " ~ word if word }}{% endif %}</li>{% endfor %}</ul>
+    {% else %}
+    <p class="chips sub">{{ area.grade or shown }}학년 과정은 아직 없어요.</p>
+    {% endif %}
+    <div class="progress-test"><a class="btn sm white" href="{{ href }}" aria-label="{{ name }} 학습하기">학습하기</a><span class="small sub">{% if passed %}인증 {{ passed }}과{% elif "종합 인증" in area.certification_label %}종합 인증 합격{% else %}인증 기록 없음{% endif %}</span></div></section>
+  {% endfor %}
+</div>
+{% endif %}

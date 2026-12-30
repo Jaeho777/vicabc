@@ -7,12 +7,19 @@ The role switch exists only on this standalone loopback app, never in create_app
 
 import argparse
 from datetime import datetime, timedelta
+import json
+import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+# Another checkout's app/ can be shown with the same demo data, to compare UIs.
+# Optional, git-ignored: the real Story sentences with their Korean translations.
+LESSONS = ROOT / "outputs/story-lessons.json"
+APP_ROOT = Path(os.environ.get("VICABC_PREVIEW_APP_ROOT") or ROOT).resolve()
+sys.path[:0] = [str(APP_ROOT), str(Path(__file__).resolve().parent)]
 
 from flask import (
     abort,
@@ -26,14 +33,19 @@ from flask_login import login_user, logout_user
 
 from app import create_app
 from app.extensions import db
-from app.models import Chapter, Story, User
+from app.models import Chapter, Level, Story, User, Vocabulary
 from app.models.school import LearningRecord, LoginRecord
 from app.models.certification import Certification
 from app.models.story_certification import StoryCertification
+from app.models.story_progress import StoryProgress
+from app.models.user_progress import UserProgress
 from app.models.village_certification import VillageCertification
+from app.models.village_progress import VillageProgress
 from app.services.school_accounts import add_account, create_organization
 from app.services.school_activity import assign_scope, catalog, preserve_completion
+from app.services.dashboard import ensure_dashboard_notices
 from app.services.vocabulary_seed import sync_packaged_vocabulary
+import preview_speech
 
 
 def demo_user(username, name, admin=False):
@@ -56,18 +68,49 @@ def demo_user(username, name, admin=False):
     return account
 
 
-def create_preview(database):
+def story_recordings(grade, chapter):
+    """Real packaged recordings; they do not match the synthetic sentences."""
+    root = APP_ROOT / "app/static/audio/stories"
+    files = (root / f"{grade}/{grade}-{chapter}").glob("*.m*")
+    return [str(path.relative_to(root)) for path in sorted(
+        files, key=lambda path: [int(part) for part in re.findall(r"\d+", path.stem)]
+    )]
+
+
+def use_story_lessons(path):
+    """Replace the synthetic Story text. Row ids stay, so demo progress still fits."""
+    lessons = json.loads(path.read_text())
+    if lessons.get("version") != 1:
+        raise ValueError("Unsupported Story lessons file")
+    for lesson in lessons["chapters"]:
+        chapter = Chapter.query.filter_by(grade=lesson["grade"], order=lesson["order"]).one()
+        stories = Story.query.filter_by(chapter_id=chapter.id).order_by(Story.order).all()
+        if [story.order for story in stories] != [item["order"] for item in lesson["sentences"]]:
+            raise ValueError(f"Sentence count differs: {lesson['grade']}-{lesson['order']}")
+        chapter.title = lesson["title"]
+        for story, item in zip(stories, lesson["sentences"]):
+            story.english_text, story.korean_text = item["english"], item["korean"]
+            story.audio_filename = item["audio"]
+    db.session.commit()
+
+
+def create_preview(database, session_cookie="vicabc-preview", lessons=None):
     app = create_app(
         {
             "TESTING": True,
             "SECRET_KEY": "local-preview-only-not-for-production-20261109",
             "SQLALCHEMY_DATABASE_URI": "sqlite:///" + str(database),
             "SESSION_COOKIE_SECURE": False,
+            # Cookies ignore ports, so each preview needs its own login cookie.
+            "SESSION_COOKIE_NAME": session_cookie,
+            "NOTICE_UPLOAD_DIR": str(database.parent / "notices"),
+            "NOTICE_PREVIEW_DIR": str(database.parent / "notice-previews"),
             "SCHOOL_ACTIVITY_STARTED_AT": None,
         }
     )
     app.config["TEMPLATES_AUTO_RELOAD"] = True
     app.jinja_env.auto_reload = True
+    preview_speech.install(app)
     with app.app_context():
         assert (
             db.engine.url.drivername == "sqlite"
@@ -75,6 +118,7 @@ def create_preview(database):
         )
         db.create_all()
         sync_packaged_vocabulary()
+        ensure_dashboard_notices()
         # Match the read-only production inventory's structure, not its users or
         # learning results. Bible is 6 grades / 71 chapters / 738 sentences.
         bible_sentence_counts = {
@@ -96,6 +140,7 @@ def create_preview(database):
                 )
                 db.session.add(chapter)
                 db.session.flush()
+                recordings = story_recordings(grade, number)
                 for item in range(1, count + 1):
                     db.session.add(
                         Story(
@@ -103,8 +148,19 @@ def create_preview(database):
                             order=item,
                             english_text=f"Demo Bible sentence {grade}.{number}.{item}.",
                             korean_text=f"예시 문장 {grade}.{number}.{item}",
+                            # Exams only start when every sentence has a recording.
+                            audio_filename=recordings[(item - 1) % len(recordings)],
                         )
                     )
+        # Production still has 40 courses of the previous curriculum: exams only.
+        for number, place in ((1, "학교"), (2, "가족")):
+            older = Level(name=f"초등{number}-G{number}-{place}", category="초등")
+            db.session.add(older)
+            db.session.flush()
+            for word, meaning in (("school", "학교"), ("family", "가족"), ("book", "책")):
+                db.session.add(
+                    Vocabulary(word=word, meaning=meaning, part_of_speech="명", level_id=older.id)
+                )
         admin = demo_user("demo-admin", "전체 관리자", True)
         demo_user("demo-new-owner", "서정우")
         waiting_student = demo_user("registered-student", "박서연")
@@ -250,6 +306,21 @@ def create_preview(database):
                     )
                     if completed:
                         preserve_completion(student.id, domain, entry["key"])
+                        # Real saving writes a progress row next to each record.
+                        model, column = (
+                            (UserProgress, "vocabulary_id")
+                            if domain == "voca"
+                            else (StoryProgress, "story_id")
+                        )
+                        db.session.add(model(**{
+                            "user_id": student.id, column: int(entry["key"]),
+                            "status": 2, "speaking_score": 88,
+                            "english_writing_score": 88, "korean_writing_score": 88,
+                            "total_score": 88, "study_count": 1,
+                            "last_studied_at": now - timedelta(
+                                hours=17, minutes=100 - stage_number, seconds=50 - i
+                            ),
+                        }))
         # A grade-2 student also studies a grade-3 course. Lookup does not promote
         # the student, and no synthetic history is ever written to production.
         for entry in entries:
@@ -259,11 +330,14 @@ def create_preview(database):
                     stage=entry["stage"], item_number=entry["number"], action="viewed",
                     completed=False, recorded_at=now-timedelta(minutes=5-entry["number"]),
                 ))
+        db.session.add(VillageProgress(
+            user_id=student.id, village_number=9, lesson_number=3, study_count=1,
+            last_studied_at=now - timedelta(minutes=2),
+        ))
         db.session.commit()
         # Synthetic passed-course fixture uses the same server marking/ledger
         # as production, without a microphone or a real student's records.
         from app.services.village_assessment import start_attempt, save_answer
-        import json
 
         certified = demo_user("demo-course-student", "박지우")
         certified.grade, certified.education_level = 2, "초등"
@@ -284,9 +358,14 @@ def create_preview(database):
             "ungraded-student": ungraded.id,
         }
         app.config["PREVIEW_ROLES"] = roles
+        if lessons:
+            use_story_lessons(lessons)
 
     @app.get("/__preview__/<name>")
     def preview_role(name):
+        if name.removeprefix("speech-") in preview_speech.MODES:
+            app.config["PREVIEW_SPEECH_MODE"] = name.removeprefix("speech-")
+            return redirect(url_for("preview_index"))
         home = name == "student-home"
         if home:
             name = "student"
@@ -320,6 +399,14 @@ def create_preview(database):
                 ("teacher", "교사 · 담당 학생 등록"),
                 ("master", "교회 관리자 · 교사와 학생"),
                 ("admin", "전체 관리자 · 교회 목록"),
+                *(
+                    (
+                        f"speech-{mode}",
+                        f"말하기 채점 · {label}"
+                        + (" ✓ 선택됨" if app.config["PREVIEW_SPEECH_MODE"] == mode else ""),
+                    )
+                    for mode, label in preview_speech.MODES.items()
+                ),
             ),
         )
 
@@ -343,6 +430,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8097)
     args = parser.parse_args()
     directory = Path(tempfile.mkdtemp(prefix="vicabc-local-preview-"))
-    app = create_preview(directory / "demo.sqlite3")
+    lessons = LESSONS if LESSONS.exists() else None
+    app = create_preview(directory / "demo.sqlite3", f"vicabc-preview-{args.port}", lessons)
     print(f"LOCAL ONLY: http://127.0.0.1:{args.port}/__preview__/student", flush=True)
     app.run(host="127.0.0.1", port=args.port, debug=False, use_reloader=False)

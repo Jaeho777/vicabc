@@ -207,11 +207,29 @@
     ]
   ],
   [
+    "story.play_story",
+    "/story/chapter/<int:chapter_id>/play",
+    [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+  ],
+  [
     "story.process_audio",
     "/story/process_audio",
     [
       "OPTIONS",
       "POST"
+    ]
+  ],
+  [
+    "story.read_story",
+    "/story/chapter/<int:chapter_id>/read",
+    [
+      "GET",
+      "HEAD",
+      "OPTIONS"
     ]
   ],
   [

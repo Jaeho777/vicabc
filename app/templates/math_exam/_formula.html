@@ -1,0 +1,9 @@
+{# 문제의 수식 표시. 문제 문장은 지금 쓰는 그대로 둔다 #}
+{% macro script() %}
+<script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]] }, svg: { fontCache: "global" }, options: { enableMenu: false } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+{% endmacro %}
+{% macro more(question) %}
+{% if question.latex %}<p class="formula h2">\( {{ question.latex }} \)</p>{% endif %}
+{% if question.body %}<p class="formula h3">{% for line in question.body %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
+{% endmacro %}

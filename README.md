@@ -70,7 +70,7 @@ Python 의존성·정적 검사·회귀, 모든 `tests/test_*.mjs`, 미디어 �
 | 학년·학습 상태 | `grade_curriculum.py`, `student_grades.py`, `school_activity.py` |
 | Village 문항·평가 | `village_content*.py`, `village_assessment.py` |
 | VOCA 음성 | `app/static/js/speech-player.js`, `app/data/voca_audio.json` |
-| VOCA 인식 결과 텍스트 표시 | `app/static/js/speech-result.js` |
+| VOCA·Village 학습/시험 화면 동작 | `app/static/site/study.js` |
 | Bible 그림 | `app/services/bible_images.py`, `app/data/bible_story_*.json` |
 | 공지 뷰어 | `notice_attachments.py`, `notice_preview.py`, `scripts/render_notice_preview.py` |
 

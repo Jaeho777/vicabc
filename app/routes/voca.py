@@ -9,138 +9,29 @@ from flask import session
 from datetime import datetime
 
 from app.models.user_progress import UserProgress
-from app.services.village_curriculum import build_village_curriculum
+from app.services.lessons import level_info, part_of_speech, word_picture
+from app.services.voca_courses import course_list, deleted_courses, exam_results
 
 
 voca_bp = Blueprint('voca', __name__, url_prefix='/voca')
 
 
-def build_village_level_display_names(village_levels):
-    display_names = {}
-    for grade_group in build_village_curriculum(village_levels):
-        for semester in grade_group['semesters']:
-            for level in semester['levels']:
-                place_name = level.name.split(maxsplit=2)[-1]
-                display_names[level.id] = (
-                    f"초등{grade_group['grade']}-{semester['number']} {place_name}"
-                )
-    return display_names
+@voca_bp.context_processor
+def word_helpers():
+    return {'word_picture': word_picture, 'part_of_speech': part_of_speech}
 
 
 @voca_bp.route('/')
 @login_required
 def index():
-    # 초등, 중등, 고등 카테고리의 레벨들을 가져옴
-    active_levels = Level.query.filter(Level.deleted_at.is_(None))
-    village_levels = active_levels.filter_by(category='VOCA').all()
-    elementary_levels = active_levels.filter_by(category='초등').all()
-    middle_levels = active_levels.filter_by(category='중등').all()
-    high_levels = active_levels.filter_by(category='고등').all()
-    deleted_village_levels = (
-        Level.query
-        .filter_by(category='VOCA')
-        .filter(Level.deleted_at.is_not(None))
-        .order_by(Level.deleted_at.desc())
-        .all()
+    is_top_admin = current_user.is_admin and current_user.admin_type == 'A'
+    return render_template(
+        'voca/index.html',
+        courses=course_list(current_user.id),
+        # Moving a course to the trash and back stays with the top administrator.
+        deleted_courses=deleted_courses() if is_top_admin else [],
+        is_top_admin=is_top_admin,
     )
-    
-    # 레벨 이름에서 그룹 번호 추출하여 정렬
-    def sort_by_group(level):
-        # 새로운 형식: "초등1-G3-학교" 또는 기존 형식: "초등1-G3"
-        try:
-            # 레벨 이름에서 "G" 뒤의 숫자 부분 추출
-            import re
-            # G 다음의 숫자를 찾기 (G1, G2, G3 등)
-            match = re.search(r'-G(\d+)', level.name)
-            if match:
-                return int(match.group(1))
-            return 0  # G가 없으면 0으로 정렬
-        except:
-            return 0  # 변환 오류 시 0으로 정렬
-    
-    # 그룹 번호 순으로 정렬
-    elementary_levels.sort(key=sort_by_group)
-    middle_levels.sort(key=sort_by_group)
-    high_levels.sort(key=sort_by_group)
-    village_levels.sort(key=lambda level: int(''.join(filter(str.isdigit, level.name.split()[1])) or 0))
-    village_curriculum = build_village_curriculum(village_levels)
-    
-    # 사용자의 모든 레벨 진도 정보 가져오기
-    from app.models.user_progress import UserProgress
-    from sqlalchemy import func
-    
-    # 각 레벨별 진도 정보를 저장할 딕셔너리
-    level_progress = {}
-    
-    # 현재 사용자의 모든 레벨에 대한 진도 정보 계산
-    for level in village_levels + elementary_levels + middle_levels + high_levels:
-        # 레벨의 총 단어 수
-        total_words = Vocabulary.query.filter_by(level_id=level.id).count()
-        
-        if total_words > 0:
-            # 완료한 단어 수 (status = 2는 학습 완료)
-            completed_words = (UserProgress.query
-                              .join(Vocabulary)
-                              .filter(UserProgress.user_id == current_user.id,
-                                     Vocabulary.level_id == level.id,
-                                     UserProgress.status == 2)
-                              .count())
-            
-            # 진행 중인 단어 수 (status = 1은 학습 중)
-            in_progress_words = (UserProgress.query
-                                .join(Vocabulary)
-                                .filter(UserProgress.user_id == current_user.id,
-                                       Vocabulary.level_id == level.id,
-                                       UserProgress.status == 1)
-                                .count())
-            
-            # 진도율 계산
-            progress_percent = (completed_words / total_words) * 100 if total_words > 0 else 0
-            
-            # 결과 저장
-            level_progress[level.id] = {
-                'total_words': total_words,
-                'completed_words': completed_words,
-                'in_progress_words': in_progress_words,
-                'progress_percent': round(progress_percent, 1)
-            }
-        else:
-            # 단어가 없는 레벨의 경우
-            level_progress[level.id] = {
-                'total_words': 0,
-                'completed_words': 0,
-                'in_progress_words': 0,
-                'progress_percent': 0
-            }
-
-    village_level_display_names = build_village_level_display_names(village_levels)
-    deleted_village_display_names = build_village_level_display_names(deleted_village_levels)
-
-    current_village_level = next(
-        (
-            level
-            for level in village_levels
-            if level_progress[level.id]['total_words']
-            and level_progress[level.id]['progress_percent'] < 100
-        ),
-        village_levels[0] if village_levels else None,
-    )
-    
-    return render_template('voca/index.html', 
-                           village_levels=village_levels,
-                           village_curriculum=village_curriculum,
-                           village_total_words=sum(
-                               level_progress[level.id]['total_words']
-                               for level in village_levels
-                           ),
-                           elementary_levels=elementary_levels,
-                           middle_levels=middle_levels,
-                           high_levels=high_levels,
-                           level_progress=level_progress,
-                           current_village_level=current_village_level,
-                           village_level_display_names=village_level_display_names,
-                           deleted_village_levels=deleted_village_levels,
-                           deleted_village_display_names=deleted_village_display_names)
 
 
 @voca_bp.route('/level/<int:level_id>')
@@ -179,20 +70,14 @@ def voca_level_words(level_id):
     # 완료된 단어 수 계산
     completed_words = sum(1 for entry in progress_entries if entry.status == 2)
     total_words = len(vocabularies)
-    level_display_name = level.name
-    if level.category == 'VOCA':
-        village_levels = Level.query.filter_by(category='VOCA').filter(Level.deleted_at.is_(None)).all()
-        level_display_name = build_village_level_display_names(village_levels).get(level.id, level.name)
-    
-    return render_template('voca/voca_level_words.html', 
+    return render_template('voca/voca_level_words.html',
                            level=level,
-                           level_display_name=level_display_name,
+                           lesson=level_info(level),
                            vocabularies=vocabularies,
                            vocabulary_progress=vocabulary_progress,
                            total_words=total_words,
-                           completed_words=completed_words)
-
-
+                           completed_words=completed_words,
+                           exam_result=exam_results(current_user.id, level.id).get(level.id))
 
 
 @voca_bp.route('/level/<int:level_id>/practice')
@@ -250,20 +135,16 @@ def level_practice(level_id, word_index=None, vocabulary_id=None):
     
     # 다음 단어 인덱스 계산
     next_index = word_number + 1 if word_number < total_words else 1
-    level_display_name = level.name
-    if level.category == 'VOCA':
-        village_levels = Level.query.filter_by(category='VOCA').filter(Level.deleted_at.is_(None)).all()
-        level_display_name = build_village_level_display_names(village_levels).get(level.id, level.name)
-    
-    return render_template('voca/practice_word.html', 
+    lesson = level_info(level)
+
+    return render_template('voca/practice_word.html',
                           level=level,
-                          level_display_name=level_display_name,
+                          lesson=lesson,
                           vocabulary=vocabulary,
+                          picture=word_picture(vocabulary.word) or lesson['picture'],
                           word_number=word_number,
                           total_words=total_words,
                           next_index=next_index)
-
-
 
 
 import os

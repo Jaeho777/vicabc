@@ -1,50 +1,31 @@
-{% extends 'school/layout.html' %}
-{% block school_title %}{{ student.full_name }} · {{ '접속 이력' if kind == 'login' else '학습 이력' }}{% endblock %}
-{% block school_content %}
-    <section class="school-panel">
-        <a href="{{ url_for('school.student_detail', user_id=student.id) }}">학습현황으로</a>
-        <div class="school-table-wrap">
-            <table class="school-table">
-                <thead>
-                    <tr>
-                        <th>일시</th>
-                        {% if kind == 'learning' %}
-                            <th>영역</th>
-                            <th>단계</th>
-                            <th>문제</th>
-                            <th>기록</th>
-                            <th>점수</th>
-                        {% endif %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in page.items %}
-                        <tr>
-                            <td class="nowrap">{{ (item.logged_in_at if kind == 'login' else item.recorded_at)|korean_time }}</td>
-                            {% if kind == 'learning' %}
-                                <td>{{ {'voca':'단어','story':'스토리','village':'회화'}[item.domain] }}</td>
-                                <td>{{ item.stage }}</td>
-                                <td>{{ item.item_number }}번</td>
-                                <td>{{ '열람' if item.action == 'viewed' else '결과 제출' }}</td>
-                                <td>{{ item.score if item.score is not none else '평가 없음' }}</td>
-                            {% endif %}
-                        </tr>
-                    {% else %}
-                        <tr>
-                            <td>기록이 없습니다.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <nav class="school-pagination" aria-label="이력 페이지">
-            {% if page.has_prev %}
-                <a href="{{ url_for('school.student_history', user_id=student.id, kind=kind, page=page.prev_num) }}">이전</a>
-            {% endif %}
-            <span>{{ page.page }} / {{ page.pages or 1 }}페이지</span>
-            {% if page.has_next %}
-                <a href="{{ url_for('school.student_history', user_id=student.id, kind=kind, page=page.next_num) }}">다음</a>
-            {% endif %}
-        </nav>
-    </section>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% set mine = student.id == current_user.id %}
+{% set learning = kind == "learning" %}
+{% set what = "학습 기록" if learning else "접속 기록" %}
+{% set LOOK = {"voca": ("VOCA", "book"), "village": ("Village", "town"), "story": ("Story", "church")} %}
+{% block title %}{{ what if mine else student.full_name ~ " " ~ what }}{% endblock %}
+{% block page_attr %} style="--web-gap:36px"{% endblock %}
+{% macro moment(value) %}{{ korean_time(value).replace("-", ".") }}{% endmacro %}
+{% macro page_link(there, number, text) %}<a class="btn sm" {% if there %}href="{{ url_for('school.student_history', user_id=student.id, kind=kind, page=number) }}"{% else %}aria-disabled="true"{% endif %}>{{ text }}</a>{% endmacro %}
+{% block main %}
+<div class="head">{{ ui.back(url_for("auth.profile"), "내 정보") if mine else ui.back(url_for("school.student_detail", user_id=student.id), "학습 현황") }}<h1 class="h1">{{ what if mine else student.full_name ~ " " ~ what }}</h1><p class="sub">{{ "최근에 한 학습부터 보여 줘요." if learning else "최근에 접속한 때부터 보여 줘요." }}</p></div>
+{% if not page.items %}
+<p class="empty">기록이 아직 없어요.</p>
+{% elif learning %}
+<table class="log" role="table" aria-label="학습 기록">
+  <thead role="rowgroup"><tr role="row"><th role="columnheader">과목</th><th role="columnheader">날짜</th><th role="columnheader">과정</th><th role="columnheader">문제</th><th role="columnheader">기록</th><th role="columnheader">점수</th></tr></thead>
+  <tbody role="rowgroup">{% for item in page.items %}
+    {% set subject, picture = LOOK[item.domain] %}
+    {% set scored = item.score is not none %}
+    <tr role="row"><td role="cell" class="what">{{ ui.pic(picture, "44px") }}<span class="b wide">{{ subject }}</span><span class="thin" aria-hidden="true"><span class="h3">{{ subject }} {{ record_course(item) }}</span><br><span class="small sub">{{ moment(item.recorded_at) }}, {{ item.item_number }}번</span></span></td>
+      <td role="cell" class="wide sub">{{ moment(item.recorded_at) }}</td><td role="cell" class="wide">{{ record_course(item) }}</td><td role="cell" class="wide">{{ item.item_number }}번</td>
+      <td role="cell"><span class="badge{{ ' pass' if scored and item.score >= 80 }}">{{ "열람" if item.action == "viewed" else ("점수" if scored else "결과 제출") }}</span></td>
+      {% if scored %}<td role="cell" class="b">{{ item.score|round|int }}점</td>{% else %}<td role="cell" class="wide sub">없음</td>{% endif %}</tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}
+<ol class="rows">{% for item in page.items %}<li class="row"><span class="row-text"><span class="h3">{{ moment(item.logged_in_at) }}</span></span><span class="sub">로그인</span></li>{% endfor %}</ol>
+{% endif %}
+<nav class="pager" aria-label="쪽 넘기기">{{ page_link(page.has_prev, page.prev_num, "이전") }}<span>{{ page.page }} / {{ page.pages or 1 }}</span>{{ page_link(page.has_next, page.next_num, "다음") }}</nav>
 {% endblock %}

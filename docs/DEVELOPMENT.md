@@ -36,8 +36,8 @@ wsgi.py → app.create_app → routes (요청·권한·입력)
 | 학년별 학습현황 | `app/services/school_activity.py` | `grade_curriculum.py`, `student_grades.py`; `test_grade_curriculum.py`, `test_learning_map.py` |
 | VOCA 학습 / 인증 | `app/routes/voca.py`, `exam.py` | `vocabulary_seed.py`, `voca_audio.py`; `test_learning_media.py`, `test_voca_audio.py` |
 | Village 회화 / 과별 시험 | `app/routes/village.py` | `village_content*.py`, `village_assessment.py`; `test_village_assessment.py` |
-| Bible 교재·그림·학습 | `app/routes/story.py` → `story_views/` | `bible_images.py`, `app/data/bible_story_*.json`; `test_bible_content_corrections.py` |
-| 듣기 / 결과 표시 | `app/static/js/speech-player.js`, `speech-result.js` | `tests/test_speech_*.mjs`; 기기 TTS로 바꾸지 않음 |
+| Bible 교재·그림·학습 | `app/routes/story.py` → `story_views/` | `bible_images.py`, `story_courses.py`, `story_lessons.py`(이야기 읽기·낱말·낱말 찾기·퀴즈·성경 말씀), `app/static/site/study.js`, `app/data/bible_story_*.json`; `test_bible_content_corrections.py`, `test_story_pages.py` |
+| 듣기 / 결과 표시 | `app/static/js/speech-player.js`, `app/static/site/study.js` | `tests/test_speech_player.mjs`, `tests/test_study.mjs`; 기기 TTS로 바꾸지 않음 |
 | DB 초기 보정·진급 CLI | `app/school_setup.py` | `init-school`, `promote-students --dry-run`. 일반 배포에 자동 실행하지 않음 |
 | 배포 / 복구 | `deploy/release_code.py`, `release_guard.py` | `test_code_release.py`, `test_release_preflight.py`, `test_recovery.py` |
 

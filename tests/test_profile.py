@@ -42,16 +42,6 @@ class ProfileTests(unittest.TestCase):
         # Undo the notice fixture's minimal base: navigation is part of this
         # feature and must render correctly on the real site template.
         self.app.jinja_loader = self.app.jinja_loader.loaders[1]
-        for endpoint in (
-            "voca.index", "story.index", "story.story_exam_index",
-            "village.index", "village.exam", "exam.voca_index",
-            "exam.math_index", "admin.admin",
-        ):
-            self.app.add_url_rule(
-                "/__test/" + endpoint.replace(".", "/"),
-                endpoint=endpoint,
-                view_func=lambda: "unused profile test endpoint",
-            )
         self.admin.admin_type = "A"
         self.admin.full_name = "관리자 이름"
         self.student.full_name = "학생 이름"

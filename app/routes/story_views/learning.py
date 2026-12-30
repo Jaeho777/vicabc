@@ -11,13 +11,13 @@ from app.extensions import db
 from app.models.chapter import Chapter
 from app.models.story import Story
 from app.models.story_progress import StoryProgress
-from app.services.bible_images import story_pictures, story_visuals
+from app.services.bible_images import story_visuals
+from app.services.story_lessons import book_pages, lesson_content, lesson_game
+from app.services.story_courses import chapter_cards, chapter_info, exam_results, grade_cards
 
 from .catalog import (
     ELEMENTARY_GRADES,
     build_chapter_progress,
-    chapter_image_path,
-    chapter_image_paths,
     get_elementary_grade_chapters,
     get_latest_story_learning,
     get_semester_chapters,
@@ -34,17 +34,9 @@ from .state import (
 
 @login_required
 def index():
-    grade_chapters = get_elementary_grade_chapters()
     return render_template(
         "story/index.html",
-        grades=ELEMENTARY_GRADES,
-        grade_counts={
-            grade: len(chapters) for grade, chapters in grade_chapters.items()
-        },
-        chapter_options={
-            grade: [chapter.order for chapter in chapters]
-            for grade, chapters in grade_chapters.items()
-        },
+        grades=grade_cards(get_elementary_grade_chapters(), current_user.id),
         latest_learning=get_latest_story_learning(),
     )
 
@@ -74,36 +66,24 @@ def go_to_chapter():
     return redirect(url_for("story.chapter_stories", chapter_id=chapter.id))
 
 
-@login_required
-def grade_chapters(grade):
-    chapters = get_visible_grade_chapters(grade)
-    chapter_progress = build_chapter_progress(chapters)
-
-    return render_template(
-        "story/semester_chapters.html",
-        grade=grade,
-        semester=None,
-        chapters=chapters,
-        chapter_image_paths=chapter_image_paths(chapters),
-        chapter_progress=chapter_progress,
-        latest_learning=get_latest_story_learning(),
-    )
-
-
-@login_required
-def semester_chapters(grade, semester):
-    chapters = get_semester_chapters(grade, semester)
-    chapter_progress = build_chapter_progress(chapters)
-
+def _chapter_list(grade, chapters, semester=None):
     return render_template(
         "story/semester_chapters.html",
         grade=grade,
         semester=semester,
-        chapters=chapters,
-        chapter_image_paths=chapter_image_paths(chapters),
-        chapter_progress=chapter_progress,
-        latest_learning=get_latest_story_learning(),
+        grades=ELEMENTARY_GRADES,
+        cards=chapter_cards(chapters, current_user.id),
     )
+
+
+@login_required
+def grade_chapters(grade):
+    return _chapter_list(grade, get_visible_grade_chapters(grade))
+
+
+@login_required
+def semester_chapters(grade, semester):
+    return _chapter_list(grade, get_semester_chapters(grade, semester), semester)
 
 
 @login_required
@@ -111,59 +91,63 @@ def chapter_stories(chapter_id):
     """특정 챕터의 스토리 목록"""
     chapter = Chapter.query.get_or_404(chapter_id)
     stories = Story.query.filter_by(chapter_id=chapter_id).order_by(Story.order).all()
-
-    # 사용자의 스토리 학습 상태 가져오기
-    story_progress = {}
-
-    for story in stories:
-        progress = StoryProgress.query.filter_by(
-            user_id=current_user.id, story_id=story.id
-        ).first()
-
-        if progress:
-            story_progress[story.id] = {
-                "status": progress.status,
-                "total_score": progress.total_score,
-            }
-
-    # 완료된 스토리 수 계산
-    completed_stories = sum(
-        1 for progress in story_progress.values() if progress["status"] == 2
-    )
-    total_stories = len(stories)
-    resume_story_order = 1
-    story_ids = [story.id for story in stories]
-    if story_ids:
-        latest_chapter_progress = (
-            StoryProgress.query.filter(
-                StoryProgress.user_id == current_user.id,
-                StoryProgress.story_id.in_(story_ids),
-            )
-            .order_by(StoryProgress.last_studied_at.desc())
-            .first()
+    progress = {
+        item.story_id: item
+        for item in StoryProgress.query.filter(
+            StoryProgress.user_id == current_user.id,
+            StoryProgress.story_id.in_([story.id for story in stories]),
         )
-        if latest_chapter_progress:
-            latest_story = next(
-                (
-                    story
-                    for story in stories
-                    if story.id == latest_chapter_progress.story_id
-                ),
-                None,
-            )
-            if latest_story:
-                resume_story_order = latest_story.order
+    }
+    # 마지막에 연 문장부터 이어서 학습
+    numbers = {story.id: number for number, story in enumerate(stories, start=1)}
+    opened = [item for item in progress.values() if item.last_studied_at]
+    latest = max(opened, key=lambda item: item.last_studied_at, default=None)
+
+    content = lesson_content(chapter) if stories else None
 
     return render_template(
         "story/chapter_stories.html",
         chapter=chapter,
-        chapter_image_path=chapter_image_path(chapter.grade, chapter.order),
+        content=content,
+        game=lesson_game(stories, content) if content else None,
+        info=chapter_info(chapter),
         stories=stories,
-        story_progress=story_progress,
-        total_stories=total_stories,
-        completed_stories=completed_stories,
-        resume_story_order=resume_story_order,
+        progress=progress,
+        completed=sum(item.status == 2 for item in progress.values()),
+        resume=numbers[latest.story_id] if latest else None,
+        exam_ready=bool(stories) and all(story.audio_filename for story in stories),
+        exam_result=exam_results(current_user.id, chapter_id).get(chapter_id),
     )
+
+
+def _book(chapter_id):
+    chapter = Chapter.query.get_or_404(chapter_id)
+    stories = Story.query.filter_by(chapter_id=chapter_id).order_by(Story.order).all()
+    return chapter, stories, lesson_content(chapter) if stories else None
+
+
+@login_required
+def read_story(chapter_id):
+    """그림책처럼 한 쪽씩 읽고 마지막에 성경 말씀을 본다."""
+    chapter, stories, content = _book(chapter_id)
+    if not content:
+        return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
+    return render_template(
+        "story/read_story.html",
+        chapter=chapter,
+        content=content,
+        pages=book_pages(chapter, stories, content),
+    )
+
+
+@login_required
+def play_story(chapter_id):
+    """1·2학년은 낱말 찾기, 3~6학년은 퀴즈. 연습이라 점수를 저장하지 않는다."""
+    chapter, stories, content = _book(chapter_id)
+    game = lesson_game(stories, content) if content else None
+    if not game:
+        return redirect(url_for("story.chapter_stories", chapter_id=chapter_id))
+    return render_template("story/play_story.html", chapter=chapter, game=game)
 
 
 @login_required
@@ -192,22 +176,15 @@ def chapter_practice(chapter_id, story_index=None):
     story = stories[array_index]
     existing_progress = touch_story_progress(story.id)
 
-    # 다음 스토리 인덱스 계산
-    next_index = story_index + 1 if story_index < total_stories else 1
-
     return render_template(
         "story/practice_story.html",
         chapter=chapter,
-        story_image_paths=story_pictures(
-            chapter.grade, chapter.order, story.order, story.english_text
-        ),
         story_visuals=story_visuals(
             chapter.grade, chapter.order, story.order, story.english_text
         ),
         story=story,
         story_number=story_index,
         total_stories=total_stories,
-        next_index=next_index,
         existing_progress=existing_progress,
     )
 

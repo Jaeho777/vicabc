@@ -289,9 +289,12 @@ class SchoolRegistrationTests(fixtures.SchoolFixture):
         passed_before = Certification.query.count()
         attempts_before = VillageCourseAttempt.query.count()
         self.sign_in(self.student)
-        for path in ("/", "/auth/profile", f"/school/students/{self.student.id}"):
+        for path, done in (
+            ("/", "1과 인증"), ("/auth/profile", "1과 인증"),
+            (f"/school/students/{self.student.id}", "인증완료"),
+        ):
             html = self.client.get(path).get_data(as_text=True)
-            self.assertIn("인증완료", html)
+            self.assertIn(done, html)
             for old in ("학습 완료", "학습완료", "열람 완료", "열람완료", "학습 중"):
                 self.assertNotIn(old, html)
         self.assertEqual(Certification.query.count(), passed_before)

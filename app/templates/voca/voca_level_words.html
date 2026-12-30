@@ -1,90 +1,31 @@
-{% extends "base.html" %}
-
-{% block body_class %}theme-learning theme-voca{% endblock %}
-{% block title %}{{ level_display_name }} 단어 목록 - VIC 애플리케이션{% endblock %}
-
-{% block content %}
-{% set percent = (completed_words / total_words * 100) | round if total_words > 0 else 0 %}
-<div class="learning-shell">
-    <div class="level-detail-navigation">
-        <a href="{{ url_for('voca.index') }}" class="btn btn-outline-primary level-back-button">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            뒤로가기
-        </a>
-        <nav aria-label="breadcrumb" class="level-detail-breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ url_for('voca.index') }}">VOCA</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ level_display_name }}</li>
-        </ol>
-        </nav>
-    </div>
-
-    <header class="voca-level-hero">
-        <div class="voca-level-hero-head">
-            <h1>{{ level_display_name }}</h1>
-        </div>
-        <div class="voca-level-hero-body">
-            <div class="voca-level-hero-progress" aria-label="학습 진도">
-                <div class="curriculum-progress"><span style="width: {{ percent }}%"></span></div>
-                <span>인증완료 {{ completed_words }}/{{ total_words }} 단어</span>
-            </div>
-            <a href="{{ url_for('voca.level_practice', level_id=level.id) }}" class="btn btn-primary voca-level-main-action">
-                <i class="bi bi-shuffle" aria-hidden="true"></i>
-                랜덤 단어 학습
-            </a>
-        </div>
-    </header>
-
-    <section class="data-panel">
-        <div class="data-panel-head">
-            <h2>단어 목록</h2>
-            <span>{{ total_words }}개 단어</span>
-        </div>
-        <div class="table-responsive">
-            <table class="table vic-table align-middle">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>단어</th>
-                        <th>품사</th>
-                        <th>의미</th>
-                        <th>학습 상태</th>
-                        <th class="text-end">학습</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for vocabulary in vocabularies %}
-                    <tr>
-                        <td>{{ loop.index }}</td>
-                        <td><strong>{{ vocabulary.word }}</strong></td>
-                        <td>{{ vocabulary.part_of_speech or '-' }}</td>
-                        <td>{{ vocabulary.meaning }}</td>
-                        <td>
-                            {% if vocabulary.id in vocabulary_progress %}
-                                {% set progress = vocabulary_progress[vocabulary.id] %}
-                                {% if progress.status == 2 %}
-                                <span class="word-learning-status is-complete">인증완료</span>
-                                {% elif progress.status == 1 %}
-                                <span class="word-learning-status is-learning">학습중</span>
-                                {% else %}
-                                <span class="word-learning-status">미학습</span>
-                                {% endif %}
-                            {% else %}
-                            <span class="word-learning-status">미학습</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-end">
-                            <a href="{{ url_for('voca.level_practice', level_id=level.id, vocabulary_id=vocabulary.id) }}" class="btn btn-sm btn-primary word-select-study">
-                                학습하기
-                            </a>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="6" class="text-center text-muted py-4">등록된 단어가 없습니다.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% from "voca/_words.html" import kind with context %}
+{% block title %}{{ lesson.name }}{% endblock %}
+{% block main %}
+<div class="stack" style="--in:16px">
+  {{ ui.back(url_for("voca.index"), "VOCA") }}
+  <section class="hero" style="--tone:var(--green)">
+    <div class="hero-name">{% if lesson.english %}<p class="h3">{{ lesson.name }}, 단어 {{ total_words }}개</p><h1 class="{{ 'en-xl' ~ (' tight' if lesson.english|length > 8 else '') if lesson.english|length <= 10 else 'en-l long' }}" lang="en">{{ lesson.english }}</h1>{% else %}<p class="h3">단어 {{ total_words }}개</p><h1 class="h1">{{ lesson.name }}</h1>{% endif %}</div>
+    {{ ui.pic(lesson.picture, "(min-width: 768px) 238px, 140px", "hero-pic", first=True) }}
+    <div class="meter">{{ ui.bar(completed_words, total_words, "단어 인증") }}<span>인증 {{ completed_words }} / {{ total_words }}</span></div>
+    {% if total_words %}<div class="actions pile"><a class="btn white" href="{{ url_for('voca.level_practice', level_id=level.id) }}">랜덤 단어 학습</a><a class="btn line" href="{{ url_for('exam.voca_start_exam', level_id=level.id) }}">인증 시험</a></div>{% endif %}
+    {% if exam_result %}<p class="b" data-exam-result>최근 시험 {{ exam_result.score }}점 {{ "합격" if exam_result.passed else "불합격" }}, {{ exam_result.date }}</p>{% endif %}
+  </section>
 </div>
+<ul class="rows pair" id="words">
+  {% for word in vocabularies %}
+  {% set status = vocabulary_progress.get(word.id, {}).get("status") %}
+  {% set picture = word_picture(word.word) %}
+  <li{% if loop.index > 12 %} hidden style="--i:{{ (loop.index0 - 12) % 12 }}"{% endif %}><a class="row{{ ' now' if status == 1 }}" href="{{ url_for('voca.level_practice', level_id=level.id, vocabulary_id=word.id) }}">
+    <span class="row-pic h3">{% if picture %}{{ ui.pic(picture, "66px") }}{% else %}{{ loop.index }}{% endif %}</span>
+    <span class="row-text"><span class="en-word" lang="en">{{ word.word }}</span><span class="sub">{{ kind(word) }}{{ word.meaning }}</span></span>
+    <span class="badge{{ {1: '', 2: ' pass'}.get(status, ' none') }}">{{ {1: "학습중", 2: "인증"}.get(status, "미학습") }}</span>
+    <span class="btn sm white go">{{ "복습" if status == 2 else "학습" }}</span>
+  </a></li>
+  {% else %}
+  <li class="empty">등록된 단어가 없어요.</li>
+  {% endfor %}
+</ul>
+{% if total_words > 12 %}<button class="btn" type="button" data-more="words" style="justify-self:center">단어 더 보기</button>{% endif %}
 {% endblock %}

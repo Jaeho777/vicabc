@@ -1,0 +1,27 @@
+{% extends "site/study.html" %}
+{% set mode, back, at, total = "learn", url_for("village.detail", village_number=village.number), start, talks|length %}
+{% block title %}{{ lesson.name }} 대화 학습{% endblock %}
+{% block kind %}learn practice{% endblock %}
+{% block tone %}sky{% endblock %}
+{% block mid %}
+{% set idle = "누르고 두 문장을 말해요" %}
+<main class="study-mid" id="main" data-talk="{{ start }}">
+  <section class="stage" aria-live="polite"><img class="partner photo" width="270" height="270" alt="" data-photo hidden>
+    <div data-words></div><button class="sound" type="button" data-listen data-idle="대화 듣기">{{ speaker }}<span>대화 듣기</span></button></section>
+  <section class="voice" aria-label="말해 보기"><button class="bigmic" type="button" data-speak data-idle="{{ idle }}">{{ mic }}<span>{{ idle }}</span></button>
+    <div class="told" data-told hidden></div></section>
+  <section class="swap" aria-labelledby="swap-title"><h2 class="h3" id="swap-title">바꿔 말하기</h2><ul class="swaps" data-swaps></ul><button class="btn sm" type="button" data-example data-idle="예시 듣기"><span>예시 듣기</span></button></section>
+  <details class="tool-more"><summary class="h3">글로도 써 보기</summary>
+    <form class="tool" id="write" autocomplete="off" aria-label="써 보기">
+      <div class="box tall"><textarea id="en" rows="2" lang="en" aria-label="대화를 영어로" placeholder="대화를 영어로 써요" autocapitalize="sentences" autocorrect="off" spellcheck="false"></textarea></div>
+      <p class="help bad" role="status" data-write-help hidden></p>
+      <div class="actions"><button class="btn sm white" type="reset">지우기</button><button class="btn sm white" type="submit">쓰기 확인</button></div>
+      <div class="told" data-wrote hidden></div></form>
+  </details>
+  <p class="remind" role="status"></p>
+</main>
+<footer class="study-low"><div class="actions"><button class="btn" type="button" data-prev>이전</button><button class="btn blue" type="button" data-next>다음 대화</button></div></footer>
+<script type="application/json" id="item">{{ dict(
+  talks=talks, village=village.number, back=back, base=url_for("village.talk", village_number=village.number, lesson_number=1)[:-1],
+  hear=url_for("village.practice_audio"), save=url_for("village.save_progress"), token=school_token or "")|tojson }}</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "site/study.html" %}
+{% set mode, back, at, total = "learn", url_for("story.chapter_stories", chapter_id=chapter.id), 0, (game.find or game.quiz)|length %}
+{% block title %}{{ chapter.title }} {{ game.name }}{% endblock %}
+{% block kind %}play{% endblock %}
+{% block tone %}yellow{% endblock %}
+{% block mid %}
+<main class="study-mid tight" id="main" data-play>
+  {% if game.kind == "puzzle" %}
+  <section class="puzzle"><div class="puzzle-grid" role="group" aria-label="글자판. 첫 글자와 끝 글자를 고르면 낱말이 돼요." data-grid></div>
+    <div class="puzzle-side"><h2 class="h2">낱말 찾기</h2><p class="sub">낱말 위를 쭉 그어 보세요. 첫 글자와 끝 글자를 눌러도 돼요.</p><ul class="finds" data-finds></ul></div></section>
+  {% else %}
+  <form class="sheet" id="quiz" autocomplete="off"></form>
+  {% endif %}
+</main>
+<footer class="study-low"><div class="actions"><p class="remind" role="status"></p><button class="btn blue" type="button" data-next>{{ "정답 확인" if game.kind == "quiz" else "이야기로 돌아가기" }}</button></div></footer>
+<script type="application/json" id="item">{{ dict(back=back, then=url_for("story.chapter_practice", chapter_id=chapter.id), **game)|tojson }}</script>
+{% endblock %}

@@ -57,13 +57,14 @@ class VillageAssessmentTests(fixtures.SchoolFixture):
     def test_home_and_navigation_open_actual_course_certification_catalog(self):
         self.sign_in(self.student)
         home = self.client.get("/").get_data(as_text=True)
-        self.assertIn('/village/?mode=certification', home)
+        self.assertIn('href="/village/"', home)
         response = self.client.get("/village/?mode=certification")
-        self.assertEqual(response.status_code, 200)
-        html = response.get_data(as_text=True)
-        self.assertIn("인증할 과를 선택하세요", html)
+        self.assertEqual(response.headers["Location"], "/village/")
+        html = self.client.get("/village/").get_data(as_text=True)
         for number in range(1, 17):
-            self.assertIn(f'/village/{number}/certification', html)
+            self.assertIn(f'href="/village/{number}"', html)
+            lesson = self.client.get(f"/village/{number}").get_data(as_text=True)
+            self.assertIn(f'href="/village/{number}/certification"', lesson)
         self.assertEqual(VillageCourseAttempt.query.count(), 0)
 
     def test_start_reuses_pending_attempt_and_freezes_all_actual_lessons(self):

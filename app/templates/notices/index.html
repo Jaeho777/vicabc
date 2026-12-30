@@ -1,42 +1,15 @@
-{% extends "base.html" %}
-
-{% block title %}공지사항 - VIC 애플리케이션{% endblock %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/notices.css') }}?v=20261016-profile-v1">
-{% endblock %}
-
-{% block content %}
-<section class="community-shell" aria-labelledby="notice-list-title">
-    <header class="community-heading">
-        <div>
-            <p class="community-kicker">NOTICE</p>
-            <h1 id="notice-list-title">공지사항</h1>
-            <p>학습 플랫폼의 운영 안내와 새 콘텐츠 소식을 확인하세요.</p>
-        </div>
-        {% if current_user.is_admin %}
-        <a class="btn btn-primary" href="{{ url_for('main.notice_create') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> 공지 작성 · PPT 업로드</a>
-        {% endif %}
-    </header>
-    {% if not current_user.is_admin %}
-    <p class="account-notice-help">공지와 첨부자료를 열람할 수 있습니다. 공지 작성과 PPT 업로드는 관리자 계정에서 가능합니다.</p>
-    {% endif %}
-
-    <div class="notice-board" role="list">
-        {% for notice in notices %}
-        <a class="notice-row" href="{{ url_for('main.notice_detail', notice_id=notice.id) }}" role="listitem">
-            <span class="notice-row-title-group">
-                <span class="notice-row-title">{{ notice.title }}</span>
-                {% if notice.attachment %}
-                <span class="notice-row-attachment" aria-label="PowerPoint 첨부자료 있음" title="PowerPoint 첨부자료 있음"><i class="bi bi-paperclip" aria-hidden="true"></i><span class="visually-hidden">첨부자료 있음</span></span>
-                {% endif %}
-            </span>
-            <time datetime="{{ notice.published_at.isoformat() }}">{{ notice.published_at.strftime('%Y.%m.%d') }}</time>
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-        </a>
-        {% else %}
-        <p class="community-empty">등록된 공지가 없습니다.</p>
-        {% endfor %}
-    </div>
-</section>
+{% extends "site/base.html" %}
+{% block title %}공지사항{% endblock %}
+{% block main %}
+<div class="head"><div class="head-row"><div><h1 class="h1">공지사항</h1><p class="sub">새 소식과 수업 자료를 볼 수 있어요.</p></div>
+  {% if current_user.is_admin %}<a class="btn blue" href="{{ url_for('main.notice_create') }}">공지 작성 · PPT 업로드</a>{% endif %}</div></div>
+{% if notices %}
+<ul class="rows">
+  {% for notice in notices %}
+  <li><a class="row" href="{{ url_for('main.notice_detail', notice_id=notice.id) }}"><span class="row-text"><span class="h3">{{ notice.title }}</span><time class="sub" datetime="{{ notice.published_at.date().isoformat() }}">{{ notice.published_at.strftime("%Y.%m.%d") }}</time></span>{% if notice.attachment %}<span class="badge">첨부 자료</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">등록된 공지가 없어요.</p>
+{% endif %}
 {% endblock %}

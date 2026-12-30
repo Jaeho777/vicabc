@@ -35,26 +35,40 @@ from app.services.notice_preview import (
 
 
 @main_bp.route("/")
-@login_required
 def index():
+    """Subject picker before login; the learner's home after it."""
+    if not current_user.is_authenticated:
+        response = make_response(render_template("start.html"))
+        response.headers["Cache-Control"] = "private, no-store"
+        response.vary.add("Cookie")
+        return response
+
+    from app.services.home import continue_learning, first_lesson, subject_progress
+    from app.services.school_activity import selected_grade, summary
+    from app.services.school_security import enabled
+
+    user = current_user._get_current_object()
     notices = (
         Notice.query.order_by(Notice.published_at.desc(), Notice.id.desc())
-        .limit(5)
+        .limit(3)
         .all()
     )
-    rankings = get_weekly_rankings(limit=5)
-    from app.services.school_security import enabled
-    from app.services.school_activity import selected_grade, selected_village_grade, summary
-
+    activity = summary(user, grade=selected_grade()) if enabled() else None
+    grade = activity["learning_map"]["grade"] if activity else None
+    lesson = continue_learning(user)
+    if lesson:
+        lesson["started"] = True
+    elif grade:
+        lesson = first_lesson(user, grade)
     response = make_response(
         render_template(
             "index.html",
             notices=notices,
-            rankings=rankings,
-            activity=summary(
-                current_user._get_current_object(), grade=selected_grade(),
-                village_grade=selected_village_grade(),
-            ) if enabled() else None,
+            rankings=get_weekly_rankings(limit=3),
+            activity=activity,
+            grade=grade,
+            lesson=lesson,
+            progress=subject_progress(activity),
         )
     )
     response.headers["Cache-Control"] = "private, no-store"
@@ -211,6 +225,13 @@ def notice_delete(notice_id):
     delete_notice(notice)
     flash("공지를 삭제했습니다.", "success")
     return redirect(url_for("main.notices"))
+
+
+@main_bp.route("/reading")
+@login_required
+def reading():
+    """The page the menu opens until the reading course is ready."""
+    return render_template("reading.html")
 
 
 @main_bp.route("/ranking")

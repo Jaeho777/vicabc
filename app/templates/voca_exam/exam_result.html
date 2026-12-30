@@ -1,51 +1,26 @@
-
-{% extends "base.html" %}
-
-{% block title %}인증시험 결과 - VOCA 애플리케이션{% endblock %}
-
-{% block content %}
-<div class="container">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ url_for('exam.voca_index') }}">인증시험</a></li>
-            <li class="breadcrumb-item"><a href="{{ url_for('exam.voca_index') }}">{{ level.name }}</a></li>
-            <li class="breadcrumb-item active">시험 결과</li>
-        </ol>
-    </nav>
-
-    <div class="card shadow mb-4">
-        <div class="card-header bg-primary text-white">
-            <h4 class="m-0">{{ level.name }} 인증시험 결과</h4>
-        </div>
-        <div class="card-body text-center">
-            <div class="alert {% if is_passed %}alert-success{% else %}alert-danger{% endif %} mb-4 p-4">
-                <h3 class="mb-3">
-                    {% if is_passed %}
-                    <i class="bi bi-award"></i> 합격 <i class="bi bi-award"></i>
-                    {% else %}
-                    <i class="bi bi-exclamation-triangle"></i> 불합격 <i class="bi bi-exclamation-triangle"></i>
-                    {% endif %}
-                </h3>
-                <h5>전체 점수: {{ overall_score }}점</h5>
-                <p>총 {{ total_words }}개 중 {{ passed_words }}개 단어 합격 (80점 이상)</p>
-                
-                {% if is_passed %}
-                <p class="mt-3">축하합니다! {{ level.name }} 레벨의 인증시험에 합격하였습니다.</p>
-                {% else %}
-                <p class="mt-3">모든 단어에서 80점 이상을 받아야 합격입니다. 다시 시도해보세요.</p>
-                {% endif %}
-            </div>
-            
-            <div class="d-flex justify-content-center mt-4">
-                <a href="{{ url_for('exam.voca_index') }}" class="btn btn-primary btn-lg me-3">
-                    <i class="bi bi-list"></i> 인증시험 목록으로
-                </a>
-                
-                <a href="{{ url_for('main.index') }}" class="btn btn-secondary btn-lg">
-                    <i class="bi bi-house"></i> 홈으로
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}`
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}{{ lesson.name }} 시험 결과{% endblock %}
+{% block page_attr %} style="--web-gap:64px"{% endblock %}
+{% block main %}
+<section class="hero result" style="--tone:var(--green);--pic:264px;--h:392px" data-result="{{ 'pass' if is_passed else 'retry' }}">
+  <h1 class="sr">{{ lesson.name }} 시험 결과</h1>
+  <div class="hero-name"><p class="en-s" lang="en">{{ "Great job!" if is_passed else ("So close!" if overall_score >= 60 else "Keep going!") }}</p><p class="score"><span class="en-xl" data-score>{{ overall_score }}</span><span class="h2">점</span></p>
+    <p class="h2">{{ lesson.name }}, {{ "합격이에요!" if is_passed else "불합격이에요." }}</p>
+    <p class="b">{% if total_words %}{{ total_words }}개 단어 중 {{ passed_words }}개 합격. {% endif %}{{ "모든 단어가 80점을 넘었어요." if is_passed else "모든 단어가 80점을 넘어야 인증이에요." }}</p></div>
+  {{ ui.pic("medal" if is_passed else "middle", "(min-width: 768px) 264px, 140px", "hero-pic", first=True) }}
+  <div class="actions pile"><a class="btn white" href="{{ url_for('exam.voca_start_exam', level_id=level.id) }}">다시 시험 보기</a><a class="btn line" href="{{ url_for('voca.index') }}">다른 과 보기</a></div>
+</section>
+{% if rows %}
+<section class="stack" aria-labelledby="scores"><h2 class="h2" id="scores">단어별 점수</h2>
+  <ol class="rows pair">
+    {% for row in rows %}
+    <li class="row"><span class="row-no h3">{{ row.number }}</span>
+      <span class="row-text"><span class="h3" lang="en">{{ row.word.word }}</span><span class="sub">{{ row.word.meaning }}</span><span class="sub">말하기 {{ row.speaking_score }}, 영어 {{ row.english_writing_score }}</span></span>
+      <span class="h3 mark {{ 'good' if row.passed else 'bad' }}">{{ row.total_score }}점</span>
+      {% if not row.passed %}<a class="btn sm white" href="{{ url_for('voca.level_practice', level_id=level.id, vocabulary_id=row.word.id) }}" aria-label="{{ row.word.word }} 연습">연습</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endblock %}

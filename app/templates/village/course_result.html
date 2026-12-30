@@ -1,0 +1,25 @@
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}{{ lesson.name }} 시험 결과{% endblock %}
+{% block page_attr %} style="--web-gap:64px"{% endblock %}
+{% block main %}
+{% set good = assessment.passed %}
+<section class="hero result" style="--tone:var(--sky);--pic:264px;--h:392px" data-result="{{ 'pass' if good else 'retry' }}">
+  <h1 class="sr">Village {{ lesson.name }} 시험 결과</h1>
+  <div class="hero-name"><p class="en-s" lang="en">{{ "Great job!" if good else ("So close!" if assessment.score >= 60 else "Keep going!") }}</p><p class="score"><span class="en-xl" data-score>{{ score_text(assessment.score) }}</span><span class="h2">점</span></p>
+    <p class="h2">{{ lesson.name }}, {{ "인증했어요!" if good else "조금 더 연습해 봐요." }}</p><p class="b">평균 {{ assessment.pass_score }}점부터 인증이에요.</p></div>
+  {{ ui.pic("medal" if good else "middle", "(min-width: 768px) 264px, 140px", "hero-pic", first=True) }}
+  <div class="actions pile"><a class="btn white" href="{{ url_for('village.index') }}">다른 과 보기</a>
+    <form action="{{ url_for('village.course_certification', village_number=village.number) }}" method="post"><input type="hidden" name="csrf_token" value="{{ school_token }}"><button class="btn line">다시 시험 보기</button></form></div>
+</section>
+<section class="stack" aria-labelledby="scores"><h2 class="h2" id="scores">답변 기록</h2>
+  <ol class="rows pair">
+    {% for row in assessment.results %}
+    <li class="row"><span class="row-no h3">{{ row.lesson }}</span>
+      <span class="row-text"><span class="h3" lang="en">{{ row.prompt }}</span><span class="sub">내 답 {{ row.response or "안 들렸어요" }}</span><span class="sub">교재 답 {{ row.expected }}</span></span>
+      <span class="h3 mark {{ 'good' if row.score >= assessment.pass_score else 'bad' }}">{{ score_text(row.score) }}점</span>
+      {% if row.score < assessment.pass_score %}<a class="btn sm white" href="{{ url_for('village.talk', village_number=village.number, lesson_number=row.lesson) }}" aria-label="{{ row.lesson }}번 대화 연습">연습</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

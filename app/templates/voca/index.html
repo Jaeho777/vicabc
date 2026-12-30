@@ -1,200 +1,68 @@
-{% extends "base.html" %}
-
-{% block body_class %}theme-learning theme-voca{% endblock %}
-{% block title %}VOCA 단어 학습 - VIC 애플리케이션{% endblock %}
-
-{% macro level_card(level) %}
-{% set progress = level_progress[level.id] %}
-<article class="curriculum-card">
-    <div class="curriculum-card-head">
-        <h4>{{ village_level_display_names.get(level.id, level.name) }}</h4>
-        <span class="curriculum-card-marker" aria-hidden="true"></span>
-    </div>
-    <div class="curriculum-progress" aria-label="{{ level.name }} 진도">
-        <span style="width: {{ progress.progress_percent }}%"></span>
-    </div>
-    <div class="curriculum-card-meta curriculum-card-progress-copy">
-        <span>인증완료: {{ progress.completed_words }}/{{ progress.total_words }} 단어</span>
-    </div>
-    <div class="curriculum-card-status">
-        <span class="status-chip{% if progress.progress_percent >= 100 %} is-success{% endif %}">
-            {% if progress.progress_percent >= 100 %}인증완료{% elif progress.in_progress_words %}학습중{% else %}미시작{% endif %}
-        </span>
-    </div>
-    <div class="curriculum-card-actions">
-        <a href="{{ url_for('voca.voca_level_words', level_id=level.id) }}" class="btn btn-sm btn-primary">
-            학습하기
-        </a>
-    </div>
-</article>
-{% endmacro %}
-
-{% block content %}
-<div class="learning-shell">
-    <section class="curriculum-section voca-curriculum-section">
-        <div class="section-heading">
-            <div>
-                <h2>단어 학습</h2>
-            </div>
-        </div>
-
-        <div class="voca-curriculum-body">
-            <nav class="section-tabs" aria-label="VOCA 과정 선택">
-                <button class="section-tab active" type="button" data-bs-toggle="tab" data-bs-target="#elementary-voca" aria-controls="elementary-voca" aria-selected="true">초등</button>
-                <button class="section-tab" type="button" data-bs-toggle="tab" data-bs-target="#middle-voca" aria-controls="middle-voca" aria-selected="false">중등</button>
-                <button class="section-tab" type="button" data-bs-toggle="tab" data-bs-target="#high-voca" aria-controls="high-voca" aria-selected="false">고등</button>
-                {% if current_user.is_admin and current_user.admin_type == 'A' %}
-                <button class="section-tab section-tab-trash" type="button" data-bs-toggle="tab" data-bs-target="#voca-trash" aria-controls="voca-trash" aria-selected="false" aria-label="휴지통" title="휴지통"><i class="bi bi-trash3" aria-hidden="true"></i><span class="visually-hidden">휴지통</span></button>
-                {% endif %}
-            </nav>
-
-            <div class="tab-content voca-course-content">
-        <section class="tab-pane fade show active" id="elementary-voca">
-            <nav class="voca-grade-tabs" aria-label="초등 학년 선택">
-            {% for grade_group in village_curriculum %}
-                <button class="voca-grade-tab{% if loop.first %} active{% endif %}" type="button" data-voca-grade="{{ grade_group.grade }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ grade_group.label }}</button>
-            {% endfor %}
-            </nav>
-
-            {% for grade_group in village_curriculum %}
-            <section class="curriculum-grade voca-grade-panel{% if not loop.first %} d-none{% endif %}" data-voca-grade-panel="{{ grade_group.grade }}">
-                <div class="curriculum-grid">
-                {% for semester in grade_group.semesters %}
-                    {% for level in semester.levels %}
-                    {{ level_card(level) }}
-                    {% endfor %}
-                {% endfor %}
-            </section>
-            {% else %}
-            <div class="learning-empty">등록된 Village VOCA 과정이 없습니다.</div>
-            {% endfor %}
-        </section>
-
-        <section class="tab-pane fade" id="middle-voca">
-            <div class="voca-pane-heading">
-                <div>
-                    <h2>중등 VOCA</h2>
-                    <p>학년별 단어 과정</p>
-                </div>
-                <span class="status-chip">1-3학년</span>
-            </div>
-            {% for grade in range(1, 4) %}
-            <section class="curriculum-grade">
-                <div class="curriculum-grade-title"><h3>중등 {{ grade }}학년</h3></div>
-                <div class="curriculum-grid">
-                    {% for level in middle_levels %}
-                        {% if '중등' ~ grade ~ '-' in level.name %}
-                        {{ level_card(level) }}
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </section>
-            {% endfor %}
-        </section>
-
-        <section class="tab-pane fade" id="high-voca">
-            <div class="voca-pane-heading">
-                <div>
-                    <h2>고등 VOCA</h2>
-                    <p>학년별 단어 과정</p>
-                </div>
-                <span class="status-chip">1-3학년</span>
-            </div>
-            {% for grade in range(1, 4) %}
-            <section class="curriculum-grade">
-                <div class="curriculum-grade-title"><h3>고등 {{ grade }}학년</h3></div>
-                <div class="curriculum-grid">
-                    {% for level in high_levels %}
-                        {% if '고등' ~ grade ~ '-' in level.name %}
-                        {{ level_card(level) }}
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </section>
-            {% endfor %}
-        </section>
-
-        {% if current_user.is_admin and current_user.admin_type == 'A' %}
-        <section class="tab-pane fade" id="voca-trash">
-            <div class="voca-pane-heading">
-                <div>
-                    <h2><i class="bi bi-trash3" aria-hidden="true"></i> 휴지통</h2>
-                    <p>삭제한 Village VOCA 과정은 단어와 학습 기록을 유지한 채 복구할 수 있습니다.</p>
-                </div>
-                <span class="status-chip learning-chip-muted">{{ deleted_village_levels|length }}개</span>
-            </div>
-
-            {% if deleted_village_levels %}
-            <div class="curriculum-grid">
-                {% for level in deleted_village_levels %}
-                <article class="curriculum-card">
-                    <div class="curriculum-card-head">
-                        <h4>{{ deleted_village_display_names.get(level.id, level.name) }}</h4>
-                        <span class="status-chip learning-chip-muted">삭제됨</span>
-                    </div>
-                    <div class="curriculum-card-meta">{{ level.vocabularies|length }}단어 · {{ level.deleted_at.strftime('%Y-%m-%d') if level.deleted_at else '' }}</div>
-                    <div class="curriculum-card-actions">
-                        <form method="post" action="{{ url_for('admin.restore_level', level_id=level.id) }}">
-                            <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> 복구</button>
-                        </form>
-                    </div>
-                </article>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="learning-empty">휴지통에 있는 Village VOCA 과정이 없습니다.</div>
-            {% endif %}
-        </section>
-        {% endif %}
-            </div>
-        </div>
-    </section>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}VOCA{% endblock %}
+{% block page_attr %} style="--web-gap:56px"{% endblock %}
+{% macro exam_text(result) %}시험 {{ result.score }}점, {{ result.date }}{% endmacro %}
+{% macro cards(list) %}
+<div class="cards">
+  {% for c in list %}
+  {% set note %}인증 {{ c.done }} / {{ c.total }}{% if c.result %}<br>{{ exam_text(c.result) }}{% endif %}{% endset %}
+  {{ ui.lesson(url_for("voca.voca_level_words", level_id=c.id), "green", c.info.picture, c.state, c.info.short, note, c.last) }}
+  {% endfor %}
 </div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const tabs = [...document.querySelectorAll('.section-tab[data-bs-target]')];
-    const activateTab = (targetSelector) => {
-        const target = document.querySelector(targetSelector);
-        if (!target) {
-            return;
-        }
-
-        tabs.forEach((tab) => {
-            const isActive = tab.dataset.bsTarget === targetSelector;
-            tab.classList.toggle('active', isActive);
-            tab.setAttribute('aria-selected', String(isActive));
-        });
-        document.querySelectorAll('.tab-content > .tab-pane').forEach((pane) => {
-            pane.classList.toggle('show', pane === target);
-            pane.classList.toggle('active', pane === target);
-        });
-    };
-
-    tabs.forEach((tab) => {
-        tab.addEventListener('click', () => activateTab(tab.dataset.bsTarget));
-    });
-
-    const gradeTabs = [...document.querySelectorAll('.voca-grade-tab')];
-    const activateGrade = (grade) => {
-        gradeTabs.forEach((tab) => {
-            const isActive = tab.dataset.vocaGrade === grade;
-            tab.classList.toggle('active', isActive);
-            tab.setAttribute('aria-selected', String(isActive));
-        });
-        document.querySelectorAll('.voca-grade-panel').forEach((panel) => {
-            panel.classList.toggle('d-none', panel.dataset.vocaGradePanel !== grade);
-        });
-    };
-
-    gradeTabs.forEach((tab) => tab.addEventListener('click', () => activateGrade(tab.dataset.vocaGrade)));
-
-    const hashTarget = window.location.hash;
-    if (tabs.some((tab) => tab.dataset.bsTarget === hashTarget)) {
-        activateTab(hashTarget);
-    }
-});
-</script>
+{% endmacro %}
+{% block main %}
+<div class="head"><div class="head-row"><div><h1 class="en-l" lang="en">VOCA</h1><p class="sub">듣고 말하고 쓰며 단어를 외워요.</p></div></div></div>
+{% for grade, list in courses.grades %}
+<section class="grade" aria-labelledby="grade-{{ grade or 'other' }}">
+  <h2 class="h2" id="grade-{{ grade or 'other' }}">{{ grade ~ "학년" if grade else "다른 과정" }}</h2>
+  {{ cards(list) }}
+</section>
+{% else %}
+<p class="empty">등록된 VOCA 과정이 없어요.</p>
+{% endfor %}
+{% for name, list in courses.upper %}
+<section class="grade" aria-labelledby="upper-{{ loop.index }}">
+  <h2 class="h2" id="upper-{{ loop.index }}">{{ name }}</h2>
+  {{ cards(list) }}
+</section>
+{% endfor %}
+{% if courses.older %}
+<details class="tool-more" id="older-exams"><summary class="h2">이전 과정 시험</summary>
+  <ul class="rows pair">
+    {% for c in courses.older %}
+    <li><a class="row" href="{{ url_for('exam.voca_start_exam', level_id=c.id) }}">
+      <span class="row-text"><span class="h3">{{ c.info.name }}</span><span class="sub">단어 {{ c.total }}개{% if c.result %}, {{ exam_text(c.result) }}{% else %}, 아직 시험을 보지 않았어요{% endif %}</span></span>
+      {% if c.result %}<span class="badge{{ ' pass' if c.result.passed }}">{{ "합격" if c.result.passed else "불합격" }}</span>{% endif %}
+      <span class="btn sm white go">시험 보기</span></a></li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% if is_top_admin %}
+<details class="tool-more" id="course-admin"><summary class="h2">과정 관리 (전체관리자)</summary>
+  <div class="stack">
+    {% set removable = courses.older + (courses.upper|map(attribute=1)|sum(start=[])) %}
+    {% if removable %}
+    <ul class="rows pair">
+      {% for c in removable %}
+      <li class="row"><span class="row-text"><span class="h3">{{ c.info.name }}</span><span class="sub">단어 {{ c.total }}개</span></span>
+        <button class="btn sm white" type="button" data-open="trash-{{ c.id }}">휴지통으로</button>
+        <dialog class="dialog" id="trash-{{ c.id }}" aria-labelledby="trash-title-{{ c.id }}"><div class="words"><h3 class="h2" id="trash-title-{{ c.id }}">휴지통으로 옮길까요?</h3><p class="sub">{{ c.name }}: 단어와 학습 기록은 지워지지 않고, 휴지통에서 되돌릴 수 있어요.</p></div>
+          <div class="actions" style="justify-content:center"><form method="dialog"><button class="btn" autofocus>취소</button></form><form method="post" action="{{ url_for('admin.delete_level', level_id=c.id) }}"><button class="btn blue">옮기기</button></form></div></dialog></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <h3 class="h3">휴지통</h3>
+    {% if deleted_courses %}
+    <ul class="rows pair">
+      {% for level in deleted_courses %}
+      <li class="row"><span class="row-text"><span class="h3">{{ level.name }}</span><span class="sub">단어 {{ level.vocabularies|length }}개, {{ level.deleted_at.strftime("%Y-%m-%d") }}에 옮김</span></span>
+        <form method="post" action="{{ url_for('admin.restore_level', level_id=level.id) }}"><button class="btn sm white">되돌리기</button></form></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">휴지통이 비어 있어요.</p>{% endif %}
+  </div>
+</details>
+{% endif %}
 {% endblock %}

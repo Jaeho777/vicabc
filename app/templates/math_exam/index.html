@@ -1,87 +1,17 @@
-{% extends "base.html" %}
-
-{% block body_class %}theme-learning{% endblock %}
-{% block title %}수학시험 - VOCA 애플리케이션{% endblock %}
-
-{% block extra_head %}
-<style>
-    .math-shell {
-        max-width: 1080px;
-        margin: 0 auto 48px;
-    }
-    .math-page-title {
-        margin-bottom: 18px;
-    }
-    .math-page-title h1 {
-        font-size: 1.9rem;
-        font-weight: 800;
-        margin-bottom: 6px;
-        letter-spacing: 0;
-    }
-    .math-exam-card {
-        border: 1px solid var(--app-border);
-        border-radius: 8px;
-        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-        height: 100%;
-    }
-    .math-latest {
-        border-top: 1px solid var(--app-border);
-        margin-top: 16px;
-        padding-top: 14px;
-        color: var(--app-muted);
-        font-size: 0.95rem;
-    }
-    @media (max-width: 576px) {
-        .math-page-title h1 {
-            font-size: 1.5rem;
-        }
-    }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="math-shell">
-    <div class="math-page-title">
-        <div class="learning-eyebrow">Math Exam</div>
-        <h1>수학시험</h1>
-        <p class="text-muted mb-0">수와 연산 교재 기반 시험</p>
-    </div>
-
-    <div class="row g-4">
-        {% for exam in exams %}
-        {% set latest = latest_results.get(exam.id) %}
-        <div class="col-md-6">
-            <div class="card math-exam-card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start gap-3">
-                        <div>
-                            <div class="text-muted small">{{ exam.grade }}</div>
-                            <h2 class="h4 mb-0">{{ exam.title }}</h2>
-                        </div>
-                        <span class="badge bg-primary">{{ exam.questions|length }}문항 채점</span>
-                    </div>
-
-                    <p class="mb-3">{{ exam.description }}</p>
-
-                    <div class="d-grid gap-2">
-                        <a href="{{ url_for('exam.math_workbook_start', exam_id=exam.id) }}" class="btn btn-primary">
-                            전체 문제집 보기 ({{ exam.workbook.page_count }}쪽)
-                        </a>
-                        <a href="{{ url_for('exam.math_take_exam', exam_id=exam.id) }}" class="btn btn-outline-primary">
-                            20문항 시험 보고 채점하기
-                        </a>
-                    </div>
-
-                    {% if latest %}
-                    <div class="math-latest">
-                        <div><strong>최근 점수:</strong> {{ latest.score }}점 ({{ latest.correct_count }}/{{ latest.total_questions }})</div>
-                        <div><strong>제출:</strong> {{ latest.submitted_at }}</div>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}튼튼수학{% endblock %}
+{% block page_attr %} style="--web-gap:48px"{% endblock %}
+{% block main %}
+<div class="head"><div class="head-row"><div><h1 class="h1">튼튼수학</h1><p class="sub">문제집을 보거나 20문항 시험을 풀어요.</p></div></div></div>
+<div class="books">
+  {% for exam in exams %}
+  {% set look = looks.get(exam.id, {}) %}
+  {% set latest = latest_results.get(exam.id) %}
+  <section class="book" aria-label="{{ exam.title }}">{{ ui.pic(look.picture or "number", "(min-width: 768px) 176px, 114px") }}
+    <div class="book-text"><h2 class="h2">{{ exam.title }}</h2><p>{{ look.text or exam.description }}</p>
+      {% if latest %}<p class="b">최근 점수 {{ latest.score }}점 ({{ latest.total_questions }}문항 중 {{ latest.correct_count }}문항), {{ latest.submitted_at }}</p>{% endif %}</div>
+    <div class="actions"><a class="btn white" href="{{ url_for('exam.math_take_exam', exam_id=exam.id) }}">{{ exam.questions|length }}문항 시험 보기</a><a class="btn line" href="{{ url_for('exam.math_workbook_start', exam_id=exam.id) }}">문제집 보기 ({{ exam.workbook.page_count }}쪽)</a></div></section>
+  {% endfor %}
 </div>
 {% endblock %}

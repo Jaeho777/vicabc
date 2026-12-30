@@ -32,14 +32,13 @@ class SchoolProgressTests(fixtures.SchoolFixture):
         db.session.commit()
         html = self.client.get("/auth/profile").get_data(as_text=True)
         for text in (
-            "학생 하나의 학습현황",
+            "학습 현황",
             "초등 1학년",
-            "최근 접속",
-            "2026-11-08 12:20",
-            "learning-course-box",
+            "마지막 접속 2026년 11월 8일 12:20",
+            'class="chip',
             "VOCA",
             "Village",
-            "Bible",
+            "Story",
         ):
             self.assertIn(text, html)
         for text in (
@@ -135,7 +134,7 @@ class SchoolProgressTests(fixtures.SchoolFixture):
         db.session.commit()
         self.sign_in(self.student)
         html = self.client.get("/auth/profile").get_data(as_text=True)
-        self.assertIn("학생 하나의 학습현황", html)
+        self.assertIn('<option value="2" selected>2학년', html)
         self.assertEqual(summary(self.student)["learning_map"]["areas"][1]["total"], 48)
         self.assertEqual(self.client.get("/auth/profile?grade=4").status_code, 200)
         db.session.refresh(self.student)
@@ -353,7 +352,7 @@ class SchoolProgressTests(fixtures.SchoolFixture):
         html = self.client.get(
             f"/school/students/{self.student.id}/history?page=2"
         ).get_data(as_text=True)
-        self.assertIn("2 / 2페이지", html)
+        self.assertIn("<span>2 / 2</span>", html)
         self.assertNotIn("<script>alert(1)</script>", html)
         self.assertNotIn("<img src=x onerror=alert(1)>", html)
 
@@ -382,6 +381,7 @@ class SchoolProgressTests(fixtures.SchoolFixture):
             "parent_phone": "01000000000",
             "security_question": "질문",
             "security_answer": "답",
+            "agree": "1",
             "is_admin": "1",
             "role": "master",
         }

@@ -10,7 +10,9 @@ from flask_login import current_user, login_required
 from app.extensions import db
 from app.models.village_certification import VillageCertification
 from app.models.village_progress import VillageProgress
-from app.services.village_content import get_village, get_village_catalog
+from app.services.lessons import lesson_info, short_date
+from app.services.village_content import get_village
+from app.services.village_courses import course_cards, course_results, positions, score_text
 from app.services.speech_service import (
     build_pronunciation_feedback,
     calculate_pronunciation_accuracy,
@@ -28,6 +30,11 @@ from app.services.village_service import (
 village_bp = Blueprint("village", __name__, url_prefix="/village")
 
 
+@village_bp.context_processor
+def village_helpers():
+    return {"score_text": score_text}
+
+
 @village_bp.after_request
 def private_village_response(response):
     # Authenticated learning pages include session-bound tokens and results.
@@ -41,7 +48,7 @@ def private_village_response(response):
 @login_required
 def course_certification(village_number):
     from app.services.school_security import csrf_token, validate_csrf
-    from app.services.village_assessment import course_label, start_attempt, PASS_SCORE
+    from app.services.village_assessment import pending_attempt, start_attempt, PASS_SCORE
 
     village = get_village(village_number)
     if not village:
@@ -53,8 +60,10 @@ def course_certification(village_number):
         return redirect(url_for("village.course_attempt", attempt_id=attempt.id), code=303)
     return render_template(
         "village/course_certification.html", village=village,
-        course_label=course_label(village_number), pass_score=PASS_SCORE,
-        assessment=None, school_token=csrf_token(),
+        lesson=lesson_info(village_number), pass_score=PASS_SCORE, expired=False,
+        pending=pending_attempt(current_user.id, village_number),
+        result=course_results(current_user.id, village_number).get(village_number),
+        school_token=csrf_token(),
     )
 
 
@@ -74,11 +83,14 @@ def course_attempt(attempt_id):
 
     attempt = _own_course_attempt(attempt_id)
     assessment = state(attempt)
+    page = "certification" if assessment["expired"] else (
+        "result" if assessment["completed"] else "attempt")
     response = render_template(
-        "village/course_certification.html",
+        f"village/course_{page}.html",
         village=get_village(attempt.village_number),
-        course_label=assessment["course_label"], pass_score=assessment["pass_score"],
+        lesson=lesson_info(attempt.village_number), pass_score=assessment["pass_score"],
         assessment=assessment, school_token=csrf_token(),
+        expired=assessment["expired"], pending=None, result=None,
     )
     return response, 200, {"Cache-Control": "private, no-store"}
 
@@ -161,50 +173,57 @@ def get_latest_village_result(user_id):
         return None
 
 
-def get_latest_village_progress(user_id):
-    try:
-        ensure_village_progress_table()
-        return (
-            VillageProgress.query.filter_by(user_id=user_id)
-            .order_by(VillageProgress.last_studied_at.desc())
-            .first()
-        )
-    except Exception as exc:
-        print(f"Village 진도 조회 오류: {exc}")
-        return None
-
-
 @village_bp.route("/")
 @login_required
 def index():
-    from app.services.village_assessment import course_label
-
-    latest_result = get_latest_village_result(current_user.id)
-    latest_progress = get_latest_village_progress(current_user.id)
+    # Certification starts inside each lesson, so the old exam list is this list.
+    if request.args.get("mode") == "certification":
+        return redirect(url_for("village.index"))
+    grades, place = course_cards(current_user.id)
     return render_template(
-        "village/index.html",
-        latest_result=latest_result,
-        latest_progress=latest_progress,
-        village_catalog=get_village_catalog(),
-        certification_mode=request.args.get("mode") == "certification",
-        course_labels={number: course_label(number) for number in range(1, 17)},
+        "village/index.html", grades=grades, place=place,
+        latest_result=get_latest_village_result(current_user.id), short_date=short_date,
     )
+
+
+def _open_village(village_number):
+    village = get_village(village_number)
+    if not village or not village["lessons"] or not lesson_info(village_number):
+        abort(404)
+    return village
 
 
 @village_bp.route("/<int:village_number>")
 @login_required
 def detail(village_number):
-    village = get_village(village_number)
-    if not village:
-        abort(404)
-
-    latest_result = get_latest_village_result(current_user.id)
-    latest_progress = get_latest_village_progress(current_user.id)
+    village = _open_village(village_number)
     return render_template(
-        "village/detail.html",
-        village=village,
-        latest_result=latest_result,
-        latest_progress=latest_progress,
+        "village/detail.html", village=village, lesson=lesson_info(village_number),
+        talk=positions(current_user.id).get(village_number),
+        result=course_results(current_user.id, village_number).get(village_number),
+    )
+
+
+@village_bp.route("/<int:village_number>/talk/<int:lesson_number>")
+@login_required
+def talk(village_number, lesson_number):
+    """듣고 말하고 쓰는 대화 연습. 열어 본 대화는 화면에서 save_progress 로 저장한다."""
+    village = _open_village(village_number)
+    if not 1 <= lesson_number <= len(village["lessons"]):
+        abort(404)
+    talks = [
+        {
+            "ask": item["dialogue_lines"][0]["text"], "say": item["dialogue_lines"][1]["text"],
+            "answer": item["base_reference_text"], "words": item["practice_keywords"],
+            "audio": url_for("static", filename=item["base_audio_path"]),
+            "example": url_for("static", filename=item["practice_audio_path"]),
+            "picture": url_for("static", filename=item["image_path"]) if item["image_path"] else None,
+        }
+        for item in village["lessons"]
+    ]
+    return render_template(
+        "village/talk.html", village=village, lesson=lesson_info(village_number),
+        talks=talks, start=lesson_number,
     )
 
 
@@ -267,6 +286,15 @@ def save_progress():
 @village_bp.route("/exam")
 @login_required
 def exam():
+    return render_template(
+        "village/exam.html", max_turns=MAX_TURNS, short_date=short_date,
+        latest_result=get_latest_village_result(current_user.id),
+    )
+
+
+@village_bp.route("/exam/talk")
+@login_required
+def exam_talk():
     session["village_exam"] = {
         "turn_index": 0,
         "current_prompt": INTRO_PROMPT,
@@ -275,12 +303,8 @@ def exam():
     }
     session.modified = True
 
-    latest_result = get_latest_village_result(current_user.id)
     return render_template(
-        "village/exam.html",
-        initial_prompt=INTRO_PROMPT,
-        max_turns=MAX_TURNS,
-        latest_result=latest_result,
+        "village/exam_talk.html", initial_prompt=INTRO_PROMPT, max_turns=MAX_TURNS,
     )
 
 

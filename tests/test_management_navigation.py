@@ -51,6 +51,11 @@ class ManagementNavigationTests(fixtures.SchoolFixture):
         html = self.client.get("/auth/profile").get_data(as_text=True)
         shortcut = self.links(html, "account-management-shortcut")
         self.assertEqual(shortcut[0]["href"], "/school/")
+        self.assertIn("phone-only", shortcut[0]["class"])
+        # Management pages keep the earlier frame with a collapsed menu.
+        html = self.client.get("/school/").get_data(as_text=True)
+        shortcut = self.links(html, "account-management-shortcut")
+        self.assertEqual(shortcut[0]["href"], "/school/")
         self.assertLess(html.index('class="account-management-shortcut'), html.index('id="navbarNav"'))
 
     def test_legacy_dashboard_leads_to_current_church_and_student_tabs(self):

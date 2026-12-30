@@ -6,9 +6,7 @@ from flask_login import current_user
 from app.extensions import db
 from app.models.chapter import Chapter
 from app.models.story import Story
-from app.models.story_certification import StoryCertification
 from app.models.story_progress import StoryProgress
-from app.services.bible_images import chapter_cover
 
 ELEMENTARY_CATEGORY = "초등"
 ELEMENTARY_GRADES = list(range(1, 7))
@@ -22,18 +20,6 @@ VISIBLE_CHAPTER_COUNTS = {
     5: 12,
     6: 13,
 }
-
-
-def chapter_image_path(grade, chapter_order):
-    """Chapter cards use the first illustration from the supplied PPTX."""
-    return chapter_cover(grade, chapter_order)
-
-
-def chapter_image_paths(chapters):
-    return {
-        chapter.id: chapter_image_path(chapter.grade, chapter.order)
-        for chapter in chapters
-    }
 
 
 def get_grade_chapters(grade):
@@ -99,12 +85,6 @@ def get_visible_grade_chapters(grade):
     return sorted(visible_chapters, key=lambda chapter: chapter.order)
 
 
-def get_elementary_grade_counts():
-    return {
-        grade: len(get_visible_grade_chapters(grade)) for grade in ELEMENTARY_GRADES
-    }
-
-
 def get_elementary_grade_chapters():
     return {grade: get_visible_grade_chapters(grade) for grade in ELEMENTARY_GRADES}
 
@@ -146,29 +126,6 @@ def build_chapter_progress(chapters):
     return chapter_progress
 
 
-def build_previous_exam_results(chapters):
-    previous_results = {}
-
-    for chapter in chapters:
-        latest_cert = (
-            StoryCertification.query.filter(
-                StoryCertification.user_id == current_user.id,
-                StoryCertification.chapter_id == chapter.id,
-            )
-            .order_by(StoryCertification.exam_date.desc())
-            .first()
-        )
-
-        if latest_cert:
-            previous_results[chapter.id] = {
-                "passed": latest_cert.passed,
-                "score": latest_cert.score,
-                "exam_date": latest_cert.exam_date,
-            }
-
-    return previous_results
-
-
 def get_latest_story_learning():
     progress = (
         StoryProgress.query.filter_by(user_id=current_user.id)
@@ -186,11 +143,15 @@ def get_latest_story_learning():
     if not chapter:
         return None
 
+    ids = [
+        key for (key,) in db.session.query(Story.id)
+        .filter_by(chapter_id=chapter.id).order_by(Story.order)
+    ]
+    number = ids.index(story.id) + 1
     return {
-        "progress": progress,
-        "story": story,
         "chapter": chapter,
+        "number": number,
         "url": url_for(
-            "story.chapter_practice", chapter_id=chapter.id, story_index=story.order
+            "story.chapter_practice", chapter_id=chapter.id, story_index=number
         ),
     }

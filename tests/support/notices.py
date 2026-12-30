@@ -85,6 +85,16 @@ class NoticeFixture(unittest.TestCase):
         login_manager.init_app(self.app)
         self.app.register_blueprint(auth_bp)
         self.app.register_blueprint(main_bp)
+        # The shared menu links to every subject; only its addresses are needed.
+        for endpoint in (
+            "admin.admin", "exam.voca_index", "exam.math_index", "voca.index",
+            "story.story_exam_index", "story.index", "village.exam", "village.index",
+        ):
+            self.app.add_url_rule(
+                "/__test/" + endpoint.replace(".", "/"),
+                endpoint=endpoint,
+                view_func=lambda: "unused test endpoint",
+            )
         self.context = self.app.app_context()
         self.context.push()
         db.create_all()

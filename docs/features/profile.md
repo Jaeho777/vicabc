@@ -13,7 +13,7 @@
 - `app/routes/auth.py`: 로그인 후 본인 이름 수정, 성공 시 303으로 다시 조회, 저장 오류 시 503 안내.
 - `app/services/profile.py`: 이름 검증·단일 필드 저장·DB 오류 롤백.
 - `app/services/profile_forms.py`: 마이페이지 전용 세션 CSRF 토큰과 상수 시간 비교. 공지의 CSRF 토큰과 분리한다.
-- `app/templates/auth/profile.html`, `app/static/css/profile.css`: 정보 조회·이름 변경·권한별 공지 이동.
+- `app/templates/auth/profile.html`, `app/static/site/style.css`: 정보 조회·이름 변경·권한별 공지 이동.
 - `base.html`, `index.html`, `account-navigation.css`: 홈·하위 페이지의 진입 메뉴. 기존 학습 페이지 공통 CSS 파일은 수정하지 않는다.
 - 요청의 `user_id`, `username`, `is_admin` 등은 이름 수정에 사용하지 않는다. DB 대상은 로그인한 사용자로만 결정한다. 폼 응답은 `private, no-store`, `nosniff`, `Vary: Cookie`를 적용한다. POST 본문은 8KB로 제한한다.
 - 새 DB 테이블·칼럼·외부 패키지는 추가하지 않는다. 기존 `users.full_name` 칼럼을 사용한다. 기존 로그인·비밀번호 재설정 등 다른 인증 흐름은 이번 변경 대상이 아니다. 해당 기능 전체의 보안 감사를 통과했다는 의미는 아니다.

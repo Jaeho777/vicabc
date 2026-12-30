@@ -1,88 +1,57 @@
-{% extends "base.html" %}
-
-{% block title %}마이페이지 - VIC 애플리케이션{% endblock %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}?v=20261016v1">
-{% if school_enabled %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/school.css') }}?v=20261102">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/learning-map.css') }}?v=20261207-grade-picker">
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block title %}내 정보{% endblock %}
+{% block page_attr %} style="--web-gap:64px"{% endblock %}
+{% macro phone(number) %}{% if not number %}미등록{% elif number|length == 11 and number.isdigit() %}{{ number[:3] }}-{{ number[3:7] }}-{{ number[7:] }}{% else %}{{ number }}{% endif %}{% endmacro %}
+{% macro moment(text) %}{{ text[:4] }}년 {{ text[5:7]|int }}월 {{ text[8:10]|int }}일 {{ text[11:] }}{% endmacro %}
+{% block main %}
+<div class="head"><h1 class="h1">내 정보</h1>{% if school_enabled %}<p class="sub">{% if activity.last_login %}마지막 접속 {{ moment(korean_time(activity.last_login.logged_in_at)) }}{% else %}접속 기록이 아직 없어요{% endif %}</p>{% endif %}</div>
+{% if school_enabled and school_application %}
+<p class="alert info" role="status">교사·단체 가입 승인을 기다리고 있어요. 관리자가 소속과 권한을 정하면 학생 관리 메뉴가 열려요.</p>
 {% endif %}
-{% endblock %}
-
-{% block content %}
-<section class="account-profile" aria-labelledby="profile-title">
-    <header class="profile-heading">
-        <div>
-            <p class="profile-kicker">내 계정</p>
-            <h1 id="profile-title">마이페이지</h1>
-            <p>{% if school_enabled and school_management %}내 정보와 관리 메뉴를 확인하세요.{% elif school_enabled %}내 학습 진행도를 한눈에 확인하세요.{% else %}내 정보를 확인하고 화면에 표시되는 이름을 변경하세요.{% endif %}</p>
-        </div>
-        <a class="profile-home-link" href="{{ url_for('main.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> 홈으로</a>
-    </header>
-
-    {% include 'school/management_entry.html' %}
-    {% if school_enabled %}{% include 'school/profile_section.html' %}{% endif %}
-    <div class="profile-grid">
-        <section class="profile-panel" aria-labelledby="profile-info-title">
-            <div class="profile-panel-heading">
-                <span class="profile-section-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
-                <h2 id="profile-info-title">내 정보</h2>
-            </div>
-            <dl class="profile-details">
-                <div><dt>로그인 아이디</dt><dd>{{ current_user.username }}</dd></div>
-                <div><dt>이름</dt><dd>{{ current_user.full_name or current_user.username }}</dd></div>
-                <div><dt>소속</dt><dd>{{ school_member.organization.name if school_enabled and school_member else (current_user.church or '미등록') }}</dd></div>
-                <div><dt>계정 유형</dt><dd><span class="profile-role">{% if school_enabled %}{{ school_position }}{% else %}{{ '관리자' if current_user.is_admin else '일반회원' }}{% endif %}</span></dd></div>
-                {% if school_enabled and school_role == 'student' %}
-                <div><dt>학년</dt><dd>{{ grade_label(current_user) }}</dd></div>
-                <div><dt>학생 연락처</dt><dd>{{ current_user.phone or '미등록' }}</dd></div>
-                <div><dt>학부모 연락처</dt><dd>{{ current_user.parent_phone or '미등록' }}</dd></div>
-                {% endif %}
-            </dl>
-            <p class="profile-panel-note"><i class="bi bi-info-circle" aria-hidden="true"></i> 로그인 아이디는 이 페이지에서 변경할 수 없습니다.</p>
-        </section>
-
-        <section class="profile-panel profile-edit-panel" aria-labelledby="profile-edit-title">
-            <div class="profile-panel-heading">
-                <span class="profile-section-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
-                <h2 id="profile-edit-title">이름 변경</h2>
-            </div>
-            <p class="profile-panel-description">홈과 내 계정에 표시할 이름을 입력하세요.</p>
-            <form class="profile-form" method="POST" action="{{ url_for('auth.profile') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <label for="full_name">이름</label>
-                <input type="text" id="full_name" name="full_name" value="{{ profile_name }}" maxlength="100" required autocomplete="name" aria-describedby="profile-name-help{% if profile_error %} profile-name-error{% endif %}"{% if profile_error %} aria-invalid="true"{% endif %}>
-                <p id="profile-name-help" class="profile-field-help">최대 100자 · 이름을 바꿔도 로그인 아이디와 학습 기록은 유지됩니다.</p>
-                {% if profile_error %}
-                <p id="profile-name-error" class="profile-field-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ profile_error }}</p>
-                {% endif %}
-                <button type="submit" class="profile-button profile-button-primary"><i class="bi bi-check2" aria-hidden="true"></i> 이름 저장</button>
-            </form>
-        </section>
-    </div>
-
-    {% if school_enabled %}{% include 'school/password_form.html' %}{% endif %}
-    <section class="profile-materials" aria-labelledby="profile-materials-title">
-        <div class="profile-materials-copy">
-            <span class="profile-materials-icon"><i class="bi bi-file-earmark-slides" aria-hidden="true"></i></span>
-            <div>
-                <h2 id="profile-materials-title">공지사항 · 수업 자료</h2>
-                {% if current_user.is_admin %}
-                <p>공지를 작성하고 PPT·PPTX 수업 자료를 첨부할 수 있습니다.</p>
-                {% else %}
-                <p>공지와 수업 자료를 확인하세요. 공지 작성과 PPT 업로드는 관리자 계정에서 가능합니다.</p>
-                {% endif %}
-            </div>
-        </div>
-        <div class="profile-materials-actions">
-            {% if current_user.is_admin %}
-            <a class="profile-button profile-button-primary" href="{{ url_for('main.notice_create') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> 공지 작성 · PPT 업로드</a>
-            <a class="profile-button profile-button-secondary" href="{{ url_for('main.notices') }}">공지 목록 · 관리 <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-            {% else %}
-            <a class="profile-button profile-button-primary" href="{{ url_for('main.notices') }}">공지 · 수업 자료 보기 <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-            {% endif %}
-        </div>
-    </section>
-</section>
+{% include "site/_staff.html" %}
+{% if school_enabled and school_counts %}
+<section class="stack" style="--in:20px" aria-labelledby="count-title"><h2 class="h2" id="count-title">{{ school_member.organization.name }} 인원 현황</h2>
+  <dl class="tiles pair"><div><dt>선생님 (총관리자 포함)</dt><dd><b>{{ school_counts.teachers }}<small>명</small></b><span class="small sub">일반교사 등록 한도 {{ school_counts.teacher_limit }}명</span></dd></div>
+    <div><dt>학생</dt><dd><b>{{ school_counts.students }}<small>/ {{ school_counts.student_limit }}명</small></b></dd></div></dl></section>
+{% endif %}
+{% if school_enabled %}
+{% if school_role == "student" %}
+<section class="stack" aria-labelledby="study-title">{% include "auth/_study.html" %}</section>
+{% else %}
+<details class="tool-more"{% if request.args.get("grade") or request.args.get("village_grade") %} open{% endif %}><summary class="b">내 학습 현황</summary><div class="stack">{% include "auth/_study.html" %}</div></details>
+{% endif %}
+{% endif %}
+<div class="stack mine">
+  <section class="stack" aria-labelledby="join-title" style="--in:24px;align-content:start"><h2 class="h2" id="join-title">가입 정보</h2>
+    <dl class="info">
+      <div><dt>아이디</dt><dd>{{ current_user.username }}</dd></div>
+      <div><dt>이름</dt><dd>{{ current_user.full_name or current_user.username }}</dd></div>
+      <div><dt>소속</dt><dd>{{ school_member.organization.name if school_enabled and school_member else (current_user.church or "미등록") }}</dd></div>
+      <div><dt>계정 유형</dt><dd>{% if school_enabled %}{{ school_position }}{% else %}{{ "관리자" if current_user.is_admin else "일반회원" }}{% endif %}</dd></div>
+      {% if school_enabled and school_role == "student" %}
+      <div><dt>학년</dt><dd>{{ grade_label(current_user) }}</dd></div>
+      <div><dt>학생 연락처</dt><dd>{{ phone(current_user.phone) }}</dd></div>
+      <div><dt>학부모 연락처</dt><dd>{{ phone(current_user.parent_phone) }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if school_enabled and school_role == "student" %}<p class="small sub">학년과 연락처는 선생님께 말하면 바꿀 수 있어요.</p>{% endif %}
+    <a class="btn" href="{{ url_for('main.notices') }}">공지와 수업 자료 보기</a>
+    {% if current_user.is_admin %}<a class="btn" href="{{ url_for('main.notice_create') }}">공지 작성 · PPT 업로드</a>{% endif %}</section>
+  <div class="stack" style="--in:56px;align-content:start">
+    <form class="stack" style="--in:20px" method="post" action="{{ url_for('auth.profile') }}" aria-labelledby="name-title"><h2 class="h2" id="name-title">이름 변경</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ ui.field("full_name", "이름", need="이름을 입력해 주세요.", hint="아이디와 학습 기록은 그대로예요.", value=profile_name or "", error=profile_error, attrs='autocomplete="name" maxlength="100"') }}
+      <button class="btn blue" type="submit">이름 저장</button></form>
+    {% if school_enabled %}
+    {% set least = 4 if school_role == "student" else 10 %}
+    <form class="stack" id="password-form" style="--in:20px" method="post" action="{{ url_for('school.password_change') }}" aria-labelledby="pw-title"><h2 class="h2" id="pw-title">비밀번호 변경</h2>
+      <input type="hidden" name="csrf_token" value="{{ school_token }}">
+      {{ ui.field("current_password", "현재 비밀번호", "password", need="현재 비밀번호를 입력해 주세요.", error=password_errors.current_password, attrs='autocomplete="current-password" maxlength="128"') }}
+      {{ ui.field("password", "새 비밀번호", "password", hint=least ~ "자 이상. 다른 기기에서는 로그아웃돼요.", need="새 비밀번호를 입력해 주세요.", error=password_errors.password, attrs='autocomplete="new-password" minlength="' ~ least ~ '" maxlength="128" pattern=".{' ~ least ~ ',}" data-wrong="비밀번호는 ' ~ least ~ '자 이상이어야 해요."') }}
+      <button class="btn blue" type="submit">비밀번호 바꾸기</button></form>
+    {% endif %}
+  </div>
+</div>
+<p class="center-links phone-only" style="justify-content:start"><a class="link" href="{{ url_for('auth.logout') }}">로그아웃</a></p>
 {% endblock %}

@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
@@ -19,6 +20,9 @@ from app.services.bible_images import (
 )
 
 
+STUDY_JS = (Path(__file__).resolve().parents[1] / "app/static/site/study.js").read_text(encoding="utf-8")
+
+
 class LearningMediaTests(fixtures.SchoolFixture):
 
     def test_original_story_recording_is_primary_and_ai_is_hidden_backup(self):
@@ -26,18 +30,19 @@ class LearningMediaTests(fixtures.SchoolFixture):
         db.session.commit()
         self.sign_in(self.student)
         html = self.client.get(f'/story/chapter/{self.chapter.id}/practice/1').get_data(as_text=True)
-        self.assertLess(html.index('id="btn-replay-audio"'), html.index('id="btn-tts-listen"'))
-        self.assertIn('id="btn-tts-listen" class="btn btn-outline-secondary d-none"', html)
-        self.assertIn('playing.catch(showFallback)', html)
+        self.assertLess(html.index('data-listen'), html.index('data-voice'))
+        self.assertIn('data-voice hidden>', html)
+        self.assertIn('audio/stories/reference.m4a', html)
+        self.assertIn('aloud.hidden = false', STUDY_JS)  # shown once the recording fails
 
     def test_missing_original_recording_keeps_accessible_slower_ai_fallback(self):
         self.story.audio_filename = None
         db.session.commit()
         self.sign_in(self.student)
         html = self.client.get(f'/story/chapter/{self.chapter.id}/practice/1').get_data(as_text=True)
-        self.assertNotIn('id="btn-replay-audio"', html)
-        self.assertIn('id="btn-tts-listen" class="btn btn-outline-secondary"', html)
-        self.assertIn('utterance.rate = 0.8', html)
+        self.assertNotIn('data-listen', html)
+        self.assertIn('data-voice>', html)
+        self.assertIn('setupRead(aloud, () => it.en, 0.8', STUDY_JS)
 
     def test_school_search_hint_is_just_church_name(self):
         self.sign_in(self.admin)
@@ -45,62 +50,60 @@ class LearningMediaTests(fixtures.SchoolFixture):
         self.assertIn('placeholder="교회 이름"', html)
         self.assertNotIn('placeholder="교회 이름·총관리자 이름·아이디"', html)
 
+    REMOVED = (
+        '단어의 발음을 들어보세요.', '공통 영어 음원', '모든 기기에서 같은 영어 음원으로 재생합니다.',
+        '미리 듣기', '전체 발음 듣기', 'speech-preview', 'speech-voice-note', 'previewUrl',
+        'bindPreviewControls', 'id="speech-voice"', 'Google 미국 영어 발음', '실제 녹음',
+        'SpeechSynthesis', 'speechSynthesis',
+    )
+
+    def word_page(self, path):
+        """The page and the word data its script reads."""
+        html = self.client.get(path).get_data(as_text=True)
+        data = re.search(r'<script type="application/json" id="item">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(data, path)
+        return html, json.loads(data[1])
+
+    def assert_recorded_word_page(self, html, item):
+        self.assertIn('js/speech-player.js?v=20261215-voca-word-only-v3', html)
+        self.assertIn('site/study.js', html)
+        self.assertIn('data-listen', html)
+        self.assertIn('audio/voca/google-neural2-v1/', item["audio"])
+        self.assertEqual(item["rate"], 1)
+        for removed in self.REMOVED:
+            self.assertNotIn(removed, html)
+
     def test_practice_uses_shared_player_and_retains_replay_after_two_listens(self):
         self.sign_in(self.student)
-        html = self.client.get(f"/voca/level/{self.level.id}/practice/word/{self.word.id}").get_data(as_text=True)
-        self.assertIn("js/speech-player.js", html)
-        self.assertIn("js/speech-result.js", html)
-        self.assertIn("window.VICSpeechResult.render", html)
-        self.assertNotIn("${data.transcribed_text}", html)
-        self.assertIn("if (state === 'ended')", html)
-        self.assertIn("completedListens >= 2", html)
-        self.assertIn('id="listening-status"', html)
-        self.assertNotIn('id="speech-voice"', html)
-        for removed in ('단어의 발음을 들어보세요.', '공통 영어 음원', '모든 기기에서 같은 영어 음원으로 재생합니다.'):
-            self.assertNotIn(removed, html)
-        for removed in ('미리 듣기', '전체 발음 듣기', 'speech-preview', 'speech-voice-note', 'previewUrl', 'bindPreviewControls'):
-            self.assertNotIn(removed, html)
-        self.assertIn('js/speech-player.js?v=20261215-voca-word-only-v3', html)
-        self.assertNotIn('Google 미국 영어 발음', html)
-        self.assertIn('audio/voca/google-neural2-v1/', html)
-        self.assertIn('audioRate: 1', html)
-        self.assertNotIn('실제 녹음', html)
-        self.assertIn('id="btn-listen"', html)
-        self.assertIn('id="btn-listen-again"', html)
-        self.assertNotIn("document.querySelector('.listening-action').style.display = 'none'", html)
-        self.assertNotIn("window.speechSynthesis.getVoices()", html)
+        html, item = self.word_page(f"/voca/level/{self.level.id}/practice/word/{self.word.id}")
+        self.assert_recorded_word_page(html, item)
+        self.assertIn('data-word="learn"', html)
+        script = (Path(__file__).resolve().parents[1] / "app/static/site/study.js").read_text(encoding="utf-8")
+        word = script[script.index("function setupWord"):script.index("/* ── Village ── */")]
+        self.assertIn("window.VICSpeechPlayer", word)
+        self.assertIn('if (state !== "ended") return;', word)
+        self.assertIn("completedListens < 2", word)
+        self.assertNotIn("peechSynthesis", word)
 
     def test_vocabulary_strings_are_json_encoded_not_interpolated_into_javascript(self):
         self.word.word = 'say "hello" </script><script>bad()</script>'
         self.word.meaning = "뜻\\한글\n줄바꿈"
         db.session.commit()
-        html = self.client.get(f"/voca/level/{self.level.id}/practice/word/{self.word.id}").get_data(as_text=True)
-        self.assertIn('const vocabularyWord = "say \\"hello\\"', html)
-        self.assertNotIn("</script><script>bad()", html)
-        self.assertIn("const correctEnglish = vocabularyWord.toLowerCase()", html)
+        html, item = self.word_page(f"/voca/level/{self.level.id}/practice/word/{self.word.id}")
+        self.assertEqual(item["word"], self.word.word)
+        self.assertEqual(item["meaning"], self.word.meaning)
+        self.assertNotIn("<script>bad()", html)
 
     def test_certification_listening_uses_the_same_player_and_safe_word_encoding(self):
         self.sign_in(self.student)
         with self.client.session_transaction() as session:
             session[f"exam_voca_level_{self.level.id}"] = [self.word.id]
-        html = self.client.get(f"/exam/voca/level/{self.level.id}/exam/1").get_data(as_text=True)
-        self.assertIn("js/speech-player.js", html)
-        self.assertIn("js/speech-result.js", html)
-        self.assertIn("window.VICSpeechResult.render", html)
-        self.assertNotIn("${data.transcribed_text}", html)
-        self.assertIn('id="listening-status"', html)
-        self.assertNotIn('id="speech-voice"', html)
-        for removed in ('단어의 발음을 들어보세요.', '공통 영어 음원', '모든 기기에서 같은 영어 음원으로 재생합니다.'):
-            self.assertNotIn(removed, html)
-        for removed in ('미리 듣기', '전체 발음 듣기', 'speech-preview', 'speech-voice-note', 'previewUrl', 'bindPreviewControls'):
-            self.assertNotIn(removed, html)
-        self.assertIn('js/speech-player.js?v=20261215-voca-word-only-v3', html)
-        self.assertIn('id="btn-listen"', html)
-        self.assertIn('id="btn-listen-again"', html)
-        self.assertIn('audio/voca/google-neural2-v1/', html)
-        self.assertIn('audioRate: 1', html)
-        self.assertIn("speakWord(vocabularyWord)", html)
-        self.assertNotIn("const utterance = new SpeechSynthesisUtterance", html)
+        html, item = self.word_page(f"/exam/voca/level/{self.level.id}/exam/1")
+        self.assert_recorded_word_page(html, item)
+        self.assertIn('data-word="exam"', html)
+        self.assertEqual(item["payload"], {"level_id": self.level.id, "vocabulary_id": self.word.id})
+        # The answer stays out of everything the student can see before the result.
+        self.assertNotIn(self.word.word, re.sub(r"<script.*?</script>", "", html, flags=re.S))
 
     def test_edited_sentence_never_reuses_a_different_pptx_picture(self):
         entry = {"text_sha256": bible_images.text_digest("Original sentence."), "images": [bible_images.ASSET_PREFIX + "image.webp"]}
@@ -116,7 +119,8 @@ class LearningMediaTests(fixtures.SchoolFixture):
     def test_unmapped_practice_sentence_does_not_show_a_chapter_placeholder(self):
         self.sign_in(self.student)
         html = self.client.get(f"/story/chapter/{self.chapter.id}/practice/1").get_data(as_text=True)
-        self.assertNotIn('class="story-reference-image"', html)
+        self.assertNotIn('class="shots', html)
+        self.assertNotIn('images/biblestory/', html)
 
 
 class IllustrationManifestTests(TestCase):
@@ -132,6 +136,12 @@ class IllustrationManifestTests(TestCase):
         for entry in manifest["stories"].values():
             self.assertTrue(entry["images"])
             self.assertTrue(all(p in assets for p in entry["images"]))
+
+    def test_every_grade_has_its_own_verified_cover(self):
+        assets = {a["path"] for a in json.loads(bible_images.MANIFEST.read_text())["assets"]}
+        covers = [bible_images.grade_cover(grade) for grade in range(1, 7)]
+        self.assertEqual(len(set(covers)), 6)
+        self.assertTrue(set(covers) <= assets)
 
     def test_first_chapter_changes_picture_at_the_original_slide_boundary(self):
         manifest = json.loads(bible_images.MANIFEST.read_text())

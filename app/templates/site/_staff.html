@@ -1,0 +1,10 @@
+{# 교사·관리자에게만 보이는 관리 페이지 바로가기 #}
+{% if school_enabled and school_management %}
+<section class="staff" aria-label="관리 페이지 바로가기">
+  <div><h2 class="h2">{{ school_management.label }}</h2><p class="sub">{{ school_management.description }}</p></div>
+  <div class="staff-links">
+    <a class="btn blue sm account-management-button" href="{{ school_management.url }}">{{ school_management.label }} 페이지</a>
+    {% if current_user.is_admin %}<a class="btn white sm" href="{{ url_for('admin.admin') }}">콘텐츠·회원 관리</a>{% endif %}
+  </div>
+</section>
+{% endif %}

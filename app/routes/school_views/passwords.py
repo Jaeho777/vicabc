@@ -13,6 +13,8 @@ from app.services.school_security import (
     validate_password,
 )
 
+from app.routes.auth import render_profile
+
 from .dashboard import render_dashboard
 from .shared import commit_action
 
@@ -20,8 +22,13 @@ from .shared import commit_action
 @login_required
 def password_change():
     validate_csrf()
-    if not current_user.check_password(request.form.get("current_password", "")):
-        abort(400, "현재 비밀번호가 일치하지 않습니다.")
+    user = current_user._get_current_object()
+    if not user.check_password(request.form.get("current_password", "")):
+        return render_profile(
+            user,
+            password_errors={"current_password": "현재 비밀번호가 맞지 않아요."},
+            status=400,
+        )
     version = None
 
     def apply():
@@ -39,7 +46,7 @@ def password_change():
     if status == 200:
         session["auth_version"] = version
         return redirect(url_for("auth.profile"), code=303)
-    return "비밀번호를 변경하지 못했습니다. 이전 화면의 안내를 확인해주세요.", status
+    return render_profile(user, status=status)
 
 
 @login_required

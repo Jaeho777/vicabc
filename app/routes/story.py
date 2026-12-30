@@ -19,7 +19,9 @@ from .story_views.learning import (
     go_to_chapter,
     grade_chapters,
     index,
+    play_story,
     process_audio,
+    read_story,
     save_progress,
     semester_chapters,
 )
@@ -33,6 +35,8 @@ for rule, view, methods in (
     ("/chapter/<int:chapter_id>", chapter_stories, ["GET"]),
     ("/chapter/<int:chapter_id>/practice/<int:story_index>", chapter_practice, ["GET"]),
     ("/chapter/<int:chapter_id>/practice", chapter_practice, ["GET"]),
+    ("/chapter/<int:chapter_id>/read", read_story, ["GET"]),
+    ("/chapter/<int:chapter_id>/play", play_story, ["GET"]),
     ("/process_audio", process_audio, ["POST"]),
     ("/exam/evaluate_writing", evaluate_exam_writing, ["POST"]),
     ("/save_progress", save_progress, ["POST"]),

@@ -1,0 +1,23 @@
+{% extends "site/study.html" %}
+{% import "story/_practice.html" as parts %}
+{% set mode, back, at, total = "learn", url_for("story.chapter_stories", chapter_id=chapter.id), 1, pages|length + 1 %}
+{% block title %}{{ chapter.title }} 이야기 읽기{% endblock %}
+{% block kind %}reader{% endblock %}
+{% block tone %}yellow{% endblock %}
+{% block mid %}
+<main class="study-mid" id="main" data-reader data-then="{{ url_for('story.chapter_practice', chapter_id=chapter.id) }}">
+  {{ ui.flashes() }}
+  {% for page in pages %}
+  {% set number = loop.index %}
+  <section class="spread" aria-label="{{ number }}쪽" tabindex="-1"{% if number > 1 %} hidden{% endif %}><div class="spread-pic">{{ parts.shots(page.visuals, chapter.title ~ ", " ~ number ~ "쪽 그림", number == 1) }}</div>
+    <div class="spread-text"><div class="spread-tools"><button class="btn sm listen" type="button" data-listen>{{ speaker }}<span>들려주기</span></button><button class="btn sm" type="button" aria-pressed="false" data-ko>한글 뜻</button></div>
+      <div class="lines">{% for part in page.paragraphs %}<div class="para">
+        {% for line in part %}<button class="say-line{{ ' key' if line.key }}" type="button"{% if line.audio %} data-audio="{{ url_for('static', filename='audio/stories/' ~ line.audio) }}"{% endif %}><span lang="en">{{ line.english }}</span><span class="sub">{{ line.korean }}</span></button>{% endfor %}
+      </div>{% endfor %}</div></div></section>
+  {% endfor %}
+  <section class="spread" aria-label="성경 말씀" tabindex="-1" hidden data-verse><div class="spread-pic">{{ parts.shots(pages[-1].visuals, chapter.title ~ " 그림", False) }}</div>
+    <div class="spread-text"><div class="lines"><h2 class="h2">성경 말씀</h2>{{ parts.verses(content.verses) }}</div></div></section>
+  <p class="remind" role="status"></p>
+</main>
+<footer class="study-low"><div class="actions"><button class="btn" type="button" data-prev hidden>이전</button><button class="btn blue" type="button" data-next>다음</button></div></footer>
+{% endblock %}

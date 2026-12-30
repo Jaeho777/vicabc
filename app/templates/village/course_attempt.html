@@ -1,0 +1,16 @@
+{% extends "site/study.html" %}
+{% set mode, back, at, total = "exam", url_for("village.detail", village_number=village.number), assessment.revision + 1, assessment.question_count %}
+{% block title %}{{ lesson.name }} 대화 인증 시험{% endblock %}
+{% block kind %}exam{% endblock %}
+{% block tone %}sky{% endblock %}
+{% block quit_text %}24시간 안에 돌아오면 이어서 볼 수 있어요.{% endblock %}
+{% block mid %}
+<main class="study-mid tight" id="main" data-course>
+  <section class="stage" aria-live="polite">{{ ui.pic(lesson.partner, "(min-width: 768px) 260px, 130px", "partner" ~ ("" if lesson.partner == "mother" else " whole"), first=True) }}
+    <div class="talk"><p class="bubble ask en-line" lang="en" data-q>{{ assessment.prompt }}</p></div><button class="sound" type="button" data-listen data-idle="질문 듣기">{{ speaker }}<span>질문 듣기</span></button></section>
+  <section class="voice" aria-label="대답하기"><button class="bigmic" type="button" data-speak data-idle="누르고 영어로 대답해요">{{ mic }}<span>누르고 영어로 대답해요</span></button></section>
+  <p class="remind" role="status"></p>
+  <section class="stack" style="--in:14px" aria-labelledby="log-title" data-log hidden><h2 class="h3" id="log-title">답변 기록</h2><ol class="rows"></ol></section>
+</main>
+<script type="application/json" id="item">{{ dict(state=assessment, send=url_for("village.course_answer", attempt_id=assessment.attempt_id), token=school_token, rate=0.8)|tojson }}</script>
+{% endblock %}

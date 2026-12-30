@@ -1,0 +1,5 @@
+{# 로그인·가입처럼 메뉴 없이 가운데에 입력칸만 있는 화면 #}
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% block brand %}VIC 인증{% endblock %}
+{% block body %}<main class="form-page" id="main">{% block form %}{% endblock %}</main>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "site/study.html" %}
+{% set mode, back, at, total = "exam", url_for("village.index"), 1, max_turns %}
+{% block title %}종합 회화 진단{% endblock %}
+{% block kind %}exam{% endblock %}
+{% block tone %}sky{% endblock %}
+{% block quit_text %}여기서 나가면 처음부터 다시 해야 해요.{% endblock %}
+{% block mid %}
+<main class="study-mid chat" id="main" data-free-talk>
+  <ol class="talk" aria-live="polite" data-chat></ol>
+  <p class="remind" role="status"></p>
+  <section class="hero result" style="--tone:var(--sky);--pic:200px;--h:300px" data-done hidden>
+    <div class="hero-name"><p class="h2" data-level></p><p class="score"><span class="en-xl" data-total>0</span><span class="h2">점</span></p><p class="h2" data-comment></p><p data-advice></p></div>
+    {{ ui.pic("medal", "(min-width: 768px) 200px, 140px", "hero-pic") }}
+    <div class="actions pile"><a class="btn white" href="{{ url_for('village.exam_talk') }}">다시 진단하기</a><a class="btn line" href="{{ url_for('village.index') }}">English Village</a></div>
+  </section>
+</main>
+<footer class="study-low"><div class="actions wide">
+  <button class="sound" type="button" data-listen data-idle="질문 듣기">{{ speaker }}<span>질문 듣기</span></button>
+  <button class="sound" type="button" data-speak data-idle="누르고 대답해요">{{ mic }}<span>누르고 대답해요</span></button></div></footer>
+<script type="application/json" id="item">{{ dict(ask=initial_prompt, total=max_turns, hear=url_for("village.process_audio"), rate=0.85,
+  face=url_for("static", filename="site/img/face-man.webp"), middle=ui.img("middle", 640)|string)|tojson }}</script>
+{% endblock %}
