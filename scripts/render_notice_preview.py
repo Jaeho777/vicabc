@@ -26,6 +26,29 @@ MACRO_SETTINGS = """<?xml version="1.0" encoding="UTF-8"?>
 </oor:items>
 """
 
+# Fonts common in Korean decks but absent on the server. Without this, Latin
+# text falls back to the much wider DejaVu Sans and overflows its text box.
+FONT_SUBSTITUTES = {
+    "NanumGothic": ("맑은 고딕", "Malgun Gothic", "굴림", "Gulim", "돋움", "Dotum"),
+    "NanumSquareRound": ("메이플스토리", "Maplestory"),
+    "NanumSquare": ("나눔스퀘어 Light", "NanumSquare Light"),
+    "NanumMyeongjo": ("함초롬바탕", "HCR Batang", "바탕", "Batang"),
+}
+
+
+def font_settings():
+    """Extend the system font configuration for this converter process only."""
+    aliases = "".join(
+        f'<match target="pattern"><test name="family" qual="any"><string>{missing}</string></test>'
+        f'<edit name="family" mode="assign" binding="same"><string>{installed}</string></edit></match>\n'
+        for installed, names in FONT_SUBSTITUTES.items() for missing in names
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n'
+        f"<fontconfig>\n{aliases}"
+        '<include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n</fontconfig>\n'
+    )
+
 
 def regular_file(path, max_bytes):
     metadata = path.lstat()
@@ -66,8 +89,11 @@ def render(job, max_pages, max_bytes):
     (profile / "user" / "registrymodifications.xcu").write_text(MACRO_SETTINGS, encoding="utf-8")
     temporary = scratch / "tmp"
     temporary.mkdir(mode=0o700)
+    font_config = scratch / "fonts.conf"
+    font_config.write_text(font_settings(), encoding="utf-8")
     environment = {
-        "PATH": "/usr/bin:/bin", "HOME": str(profile), "TMPDIR": str(temporary),
+        "PATH": "/usr/bin:/bin", "HOME": str(profile), "FONTCONFIG_FILE": str(font_config),
+        "TMPDIR": str(temporary),
         "XDG_CACHE_HOME": str(scratch / "cache"), "XDG_CONFIG_HOME": str(scratch / "config"),
         "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "SAL_USE_VCLPLUGIN": "svp",
     }

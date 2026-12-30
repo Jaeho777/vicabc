@@ -46,7 +46,7 @@
 운영 확인 환경은 Ubuntu 22.04·systemd 249·LibreOffice 7.3.7·Poppler 22.02이며, LibreOffice/Poppler는 Ubuntu 보안 저장소 패키지를 사용한다.
 
 1. 신뢰하는 체크아웃에서 root로 `bash deploy/install-notice-preview.sh`를 실행한다. 전용 비로그인 계정, root 소유 작업 경로, `/opt/vicabc-preview/render_notice_preview.py`를 준비한다. 이 스크립트는 앱·DB·Nginx를 재시작하지 않는다.
-2. 앱의 preview 서비스·라우트·첨부 정리 훅·템플릿·CSS·JS를 함께 배포한다. 렌더러 스크립트를 수정했다면 `/opt/vicabc-preview/`에도 다시 설치한다.
+2. 앱의 preview 서비스·라우트·첨부 정리 훅·템플릿·CSS·JS를 함께 배포한다. 렌더러 스크립트를 수정했다면 `/opt/vicabc-preview/`에도 다시 설치한다. 매일 복원 시험은 두 파일의 해시가 같은지 검사하므로 **앱 코드와 같은 배포 시간에, 다음 03:10 백업 전에** 바꾼다. 서버에 없는 글꼴(맑은 고딕 등)의 대체 목록은 이 스크립트의 `FONT_SUBSTITUTES`에 있다.
 3. Nginx 공지 location의 `proxy_read_timeout 100s`와 **정확한 `/notices` location**을 함께 적용한다. prefix `/notices/`만 설정하면 Nginx가 목록 주소에 슬래시를 붙일 수 있다. 앱에서도 목록 양쪽 주소를 허용한다. Gunicorn timeout도 변환 상한보다 길어야 한다(현재 운영값 300초). Nginx 검사 후 reload, Gunicorn worker를 교체한다. 운영 Gunicorn master의 HUP 시 로깅 재진입 오류가 관찰되어 이번 수정에서는 `systemctl restart voca_app`으로 교체한다(잠시 연결 중단 가능).
 4. 실제 한글 PPTX로 업로드→학생 로그인→자동 변환→여러 장 넘기기→전체 화면→모바일을 확인한다. 익명 이미지 접근, CSRF 누락, 첨부 교체 후 이전 이미지 접근은 차단되어야 한다.
 
