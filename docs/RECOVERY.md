@@ -1,6 +1,6 @@
 # 백업·복원 인수인계
 
-기준: 2026-12-21. 대상은 Flask 영어 사이트 `/var/www/voca_app`와 MySQL `voca_app`이다. 같은 서버의 다른 사이트/DB는 대상이 아니다. **이 문서의 복원 검사는 운영 DB를 덮어쓰지 않는다.**
+기준: 2026-12-31. 대상은 Flask 영어 사이트 `/var/www/voca_app`와 MySQL `voca_app`이다. 같은 서버의 다른 사이트/DB는 대상이 아니다. **이 문서의 복원 검사는 운영 DB를 덮어쓰지 않는다.**
 
 정리된 코드 `f7a20f2` 배포 후 **12/21 13:46 KST 전체 백업**의 실제 복원 성공을 확인했다. 25테이블·50계정·4,847파일, 로그인/권한·Whisper·PPT 4장 변환 통과. 웹 쓰기 중단은 **2.314초**였으며, 앞선 03:10 정기 백업은 **31.729초**였다. 고정 중단 시간으로 보장하지 않는다. [최신 점검](VERIFICATION.md).
 
@@ -33,6 +33,23 @@ sudo cat /opt/vicabc-backups/scheduled-v1/last-success.json
 ```
 
 `Type=oneshot`이므로 정상 종료 후 서비스 자체가 `inactive/dead`인 것은 정상이다. `Result=success`, 최근 성공 시각, `restore_tested: true`, `restore.success: true`를 함께 확인한다. 운영자가 수동 실행하면 웹 중단이 발생하므로 수업 중에는 실행하지 않는다.
+
+## 수동 백업 정리
+
+가입 화면의 개인정보 안내문은 **백업 사본을 최대 30일 안에 파기한다**고 알린다. 매일 백업은 최근 7개만 남아 저절로 지켜진다. 아래는 사람이 정리해야 한다.
+
+- 작업 전에 만든 DB 덤프: `/opt/vicabc-backups/*/database.sql` 등. 한 달에 한 번 30일이 지난 것을 찾아 지운다. 같은 폴더의 코드·설정 백업은 남겨도 되지만 비밀값이 있을 수 있으니 서버 밖으로 옮기지 않는다.
+- 실패한 복원 시험 폴더: `/opt/vicabc-restore-drills/drill-*`. 성공하면 저절로 지워지고 **실패한 날에만** 남는다. 암호화되지 않은 회원 정보가 있으니 원인을 본 뒤 지운다.
+- 개인 컴퓨터에 받아 둔 암호화 백업도 같은 기준으로 지운다.
+
+목록만 보는 명령:
+
+```sh
+sudo find /opt/vicabc-backups /opt/vicabc-staging \( -name '*.sql' -o -name '*.sql.gz' \) -mtime +30 -ls
+sudo ls -la /opt/vicabc-restore-drills
+```
+
+삭제는 되돌릴 수 없다. 목록과 내용을 확인하고 한 파일씩 이름을 적어 지운다. `scheduled-v1/`은 건드리지 않는다. 마지막 정리: 2026-12-31(덤프 11개, 실패한 시험 폴더 3개).
 
 ## 복구용 키·외부 사본
 

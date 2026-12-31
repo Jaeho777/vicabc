@@ -1,12 +1,12 @@
 # 인수자는 여기부터
 
-대상: **VICABC 영어 학습 사이트** · 기준일: 2026-12-21
+대상: **VICABC 영어 학습 사이트** · 기준일: 2026-12-31
 
 [운영 사이트](https://www.vicabc.kr/) · [GitHub](https://github.com/Jaeho777/vicabc)
 
 ## 미팅에서 전달할 설명
 
-> 현재 서비스는 Moodle이 아니라 Python/Flask로 만든 영어 학습 사이트입니다. 외부 Ubuntu 서버에서 Nginx·Gunicorn·MySQL로 운영하므로 개발 노트북과 관계없이 접속됩니다. GitHub에는 코드·교육 미디어·테스트가 있고, 학생 계정과 학습 기록은 운영 MySQL에 있습니다. 개발은 아래의 더미 DB로 시작하고, 운영 반영은 테스트 후 별도 배포합니다. DB·공지 원본·환경 설정은 암호화 백업으로 별도 인계합니다.
+> 현재 서비스는 Moodle이 아니라 Python/Flask로 만든 영어 학습 사이트입니다. 외부 Ubuntu 서버에서 Nginx·Gunicorn·MySQL로 운영하므로 개발 노트북과 관계없이 접속됩니다. GitHub에는 코드·교육 미디어·테스트가 있고(책 그림과 책 자료 일부는 제외), 학생 계정과 학습 기록은 운영 MySQL에 있습니다. 개발은 아래의 더미 DB로 시작하고, 운영 반영은 테스트 후 별도 배포합니다. DB·공지 원본·환경 설정은 암호화 백업으로 별도 인계합니다.
 
 ## 받는 것과 여는 순서
 
@@ -14,6 +14,7 @@
 | --- | --- | --- |
 | GitHub 또는 `vicabc-source-커밋.zip` | 코드·테스트·완성 MP3/그림·문서. 운영 DB/비밀번호 없음 | VS Code에서 README와 `app/`가 함께 있는 폴더 열기 |
 | 비공개 복구 폴더 | 암호화 DB/파일 백업·복구 증거·DB 조회 계정 | 지정 인수자에게만 전달. 공개 저장소/단체방 업로드 금지 |
+| Git에 없는 책 자료 | 새 화면의 그림 200개, Story 새 기능의 책 자료 파일 1개 | 서버나 이전 담당자에게서 복사. [받는 방법](MEDIA.md#git에-없는-자료) |
 | `recovery.agekey` | 백업 복호화 개인키 | 백업과 별도 안전 채널/저장소로 전달, 수령 확인 |
 | 계정 권한 | GitHub 쓰기/소유권, SSH, 사이트 관리자, 호스팅·도메인 | 아래 수락표를 실제 담당자와 완료 |
 
@@ -37,7 +38,8 @@ python scripts/preview_school.py
 - Windows는 [Microsoft WSL 설치 안내](https://learn.microsoft.com/windows/wsl/install)에 따라 Ubuntu를 설치한 후 **Ubuntu 터미널 안에서 위 명령**을 실행한다. VS Code도 WSL 원격 창에서 저장소를 연다. Ubuntu 22.04의 Python 3.10을 쓰면 `python3.12` 대신 `python3.10`을 입력한다. Windows 실물 환경에서의 실행 확인은 인수자가 수행한다.
 - 임시 SQLite와 가상 사용자만 생성한다. 운영 DB·Google 키·결제 계정은 필요 없다.
 - 더미 Bible 문장과 실제 운영 교재 DB는 다르다. 시연은 운영 데이터 복제본이 아니다.
-- MP3 듣기는 된다. 마이크 채점·PPT 실제 변환은 Linux 전체 실행환경이 추가로 필요하다. [개발 안내](DEVELOPMENT.md).
+- MP3 듣기는 된다. 마이크 채점은 기본으로 가짜 응답을 쓰며, Whisper를 따로 설치하면 Mac에서도 진짜로 채점한다([도구 안내](../scripts/README.md)). PPT 실제 변환은 Linux 환경이 필요하다.
+- 새 화면의 그림이 비어 보이면 위 표의 "Git에 없는 책 자료"가 없는 것이다. 고장이 아니다.
 
 다른 터미널에서 같은 가상환경을 켜고:
 
@@ -55,7 +57,8 @@ python scripts/check_project.py
 | 서버 접속·DB GUI 연결·장애 확인 | [OPERATIONS 1–3](OPERATIONS.md) |
 | 일반 코드 배포·롤백 | [DEPLOYMENT](DEPLOYMENT.md) — 기본은 미리 검사, `--apply`만 실제 반영 |
 | 백업 복호화·격리 복원·서버 이사 | [RECOVERY](RECOVERY.md) |
-| 이번 검사에서 무엇을 확인했나 | [최종 점검](VERIFICATION.md) |
+| 무엇을 확인했나 | [점검 기록](VERIFICATION.md) |
+| 화면을 왜 이렇게 바꿨나 / 남은 일 | [리뉴얼 전 과정](history/2026-12-31-site-redesign.md) |
 
 ## 미팅 종료 전 수락표 — 문서만 넘기고 완료로 처리하지 않기
 

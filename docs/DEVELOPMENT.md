@@ -1,12 +1,13 @@
 # 개발자 안내
 
-`START_HERE`로 실행한 뒤 읽는다. 근거는 현재 코드와 2026-12-21 운영 메타데이터 점검이며, 학교 성적 시스템이나 Moodle 프로젝트로 해석하지 않는다.
+`START_HERE`로 실행한 뒤 읽는다. 근거는 2026-12-31 코드와 2026-12-21 운영 메타데이터 점검이며, 학교 성적 시스템이나 Moodle 프로젝트로 해석하지 않는다.
 
 ## 실행 환경을 구분한다
 
 | 환경 | DB·자료 | 목적 / 제한 |
 | --- | --- | --- |
 | 로컬 웹 시연 | 매 실행 새 임시 SQLite, 가상 계정·학습 기록 | UI·권한·업무 규칙 개발. 운영 DB 접속 안 함 |
+| 로컬 음성 채점 | 위와 같음 + Whisper | 말하기를 진짜로 채점. 설치는 [도구 안내](../scripts/README.md) |
 | 자동 검사 | 테스트별 격리 SQLite·임시 파일, 음성/변환 mock | 코드 회귀. 실기기·부하·운영 장애를 모두 보장하지 않음 |
 | 전체 복원 시험 | 백업을 별도 socket-only MySQL·새 Python venv에 복원 | 실제 데이터 구조·로그인·Whisper·PPT 확인. 운영 DB 대체 안 함 |
 | 운영 | `/var/www/voca_app`, MySQL `voca_app`, `instance/` | 실제 학생 데이터. 실험·디버그·초기화 금지 |
@@ -30,12 +31,13 @@ wsgi.py → app.create_app → routes (요청·권한·입력)
 
 | 기능 | 첫 진입점 | 핵심 규칙 / 검사 |
 | --- | --- | --- |
-| 로그인·마이페이지 | `app/routes/auth.py` | `school_security.py`, `profile.py`; `test_profile.py` |
-| 홈·공지·PPT | `app/routes/main.py` | `notice_attachments.py`, `notice_preview.py`; `test_notice*.py` |
+| 로그인·가입·내 정보 | `app/routes/auth.py` | `school_security.py`, `profile.py`, `auth/_privacy.html`(개인정보 안내문); `test_profile.py`, `test_school_registration.py` |
+| 과목 고르기·홈·공지·PPT·독서탐험 | `app/routes/main.py` | `home.py`(이어서 학습하기·과목별 진행), `notice_attachments.py`, `notice_preview.py`; `test_home.py`, `test_notice*.py` |
+| 튼튼수학 | `app/routes/exam.py` | `math_exam/` 템플릿; `test_account_and_math_pages.py` |
 | 교회/교사/학생 관리 | `app/routes/school.py` → `school_views/` | `school_accounts.py`, `account_search.py`, `school_security.py`; `test_school*.py`, `test_student_promotion.py`, `test_roster_search.py` |
 | 학년별 학습현황 | `app/services/school_activity.py` | `grade_curriculum.py`, `student_grades.py`; `test_grade_curriculum.py`, `test_learning_map.py` |
-| VOCA 학습 / 인증 | `app/routes/voca.py`, `exam.py` | `vocabulary_seed.py`, `voca_audio.py`; `test_learning_media.py`, `test_voca_audio.py` |
-| Village 회화 / 과별 시험 | `app/routes/village.py` | `village_content*.py`, `village_assessment.py`; `test_village_assessment.py` |
+| VOCA 학습 / 인증 | `app/routes/voca.py`, `exam.py` | `vocabulary_seed.py`, `voca_audio.py`, `voca_courses.py`(목록·단어 화면); `test_learning_media.py`, `test_voca_audio.py`, `test_study_pages.py` |
+| Village 회화 / 과별 시험 | `app/routes/village.py` | `village_content*.py`, `village_assessment.py`, `village_courses.py`(목록·과 화면); `test_village_assessment.py`, `test_study_pages.py` |
 | Bible 교재·그림·학습 | `app/routes/story.py` → `story_views/` | `bible_images.py`, `story_courses.py`, `story_lessons.py`(이야기 읽기·낱말·낱말 찾기·퀴즈·성경 말씀), `app/static/site/study.js`, `app/data/bible_story_*.json`; `test_bible_content_corrections.py`, `test_story_pages.py` |
 | 듣기 / 결과 표시 | `app/static/js/speech-player.js`, `app/static/site/study.js` | `tests/test_speech_player.mjs`, `tests/test_study.mjs`; 기기 TTS로 바꾸지 않음 |
 | DB 초기 보정·진급 CLI | `app/school_setup.py` | `init-school`, `promote-students --dry-run`. 일반 배포에 자동 실행하지 않음 |
@@ -60,6 +62,20 @@ scripts/                  # 개발·미디어·백업 CLI; README에서 분류
 deploy/                   # 검증·명시적 배포·롤백
 docs/history/             # 과거 의사결정 기록; 현재 실행 지침 아님
 ```
+
+### 새 화면과 기존 화면의 틀이 다르다
+
+| 틀 | 쓰는 화면 | 모양과 동작 |
+| --- | --- | --- |
+| `templates/site/base.html` | 위쪽 메뉴가 있는 새 화면: 홈, 과목별 목록, 공지, 랭킹, 내 정보, 학습 기록 | `static/site/style.css`, `app.js` |
+| `templates/site/form.html` | 과목 고르기·로그인·가입처럼 메뉴가 없는 화면 | 위와 같음 |
+| `templates/site/study.html` | 학습·시험처럼 한 문제씩 보는 화면 | 위 + `static/site/study.js` |
+| `templates/base.html` | 관리자 화면(`/admin/`, `/content/`), 공지 작성·수정 | Bootstrap + `static/css/` |
+| `templates/school/` 안의 자체 틀 | 학생·교사·교회 관리(`/school/`) | `static/css/school*.css` |
+
+새 틀과 기존 틀은 CSS 이름이 겹친다. **한 화면에서 섞지 않는다.** 새 디자인의 반복되는 조각은 `site/_parts.html`에 있다. `style.css`나 `app.js`를 고치면 `site/base.html`의 `?v=` 값도 바꿔야 방문자의 브라우저가 새 파일을 받는다.
+
+시험 목록 화면은 없다. 시험은 각 과 안에서 시작하며 `/exam/voca`, `/story/exam` 같은 옛 주소는 새 목록으로 보낸다. 주소를 바꾸거나 없애면 `tests/support/route_contract.json` 검사가 알려 준다.
 
 새 파일은 날짜/작성자 대신 기능으로 이름 짓는다. DB 저장 파일명·URL·systemd가 참조하는 스크립트명은 미관 때문에 바꾸지 않는다. 날짜는 변경 이력·복구 증거 파일에만 사용한다. 긴 학습 HTML의 세부 컴포넌트화는 아직 남아 있으므로 앞으로도 동작을 테스트로 고정한 후 분리한다.
 

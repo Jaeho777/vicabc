@@ -9,11 +9,15 @@
 ## 구현 범위
 
 - VOCA 단어 학습·인증, Village 회화 학습·과별 인증, English Bible Story 학습.
-- 학생 홈·마이페이지: 이름·학년·최근 접속·학년별 인증/학습 박스·이력·인쇄.
+- Bible Story의 이야기 읽기·낱말·낱말 찾기·퀴즈·성경 말씀(연습용, 점수 저장 안 함), 튼튼수학 문제집·시험.
+- 로그인 전 과목 고르기, 이어서 학습하기가 있는 학생 홈, 내 정보: 이름·학년·최근 접속·학년별 인증/학습 박스·이력·인쇄.
+- 회원가입의 개인정보 안내문과 필수 동의. 독서탐험은 메뉴만 있고 준비 중이다.
 - 전체관리자 → 총관리자 교사 → 일반교사 → 학생의 소속·배정 기반 관리·검색.
 - 학생 등록, 학생/학부모 연락처, 담당 교사 설정, 비밀번호 조회가 아닌 재설정.
 - 공지 PPT/PPTX 첨부와 로그인 사용자용 정적 슬라이드 미리보기.
 - 3월 1일 학년 진급, 기기 공통 VOCA MP3, 원본 PPT 기반 Bible 그림 매핑.
+
+학생 화면은 2026-12-31에 새 디자인으로 바꿨다([전 과정 기록](docs/history/2026-12-31-site-redesign.md)). 교사·관리자 화면은 기존 디자인이다.
 
 전체 영어 통합 성적·70% 수료, 법정 생활기록부, 공인 어학 인증은 구현 완료 범위가 아니다. [정확한 기준과 한계](docs/HANDOFF.md)를 확인한다.
 
@@ -52,6 +56,8 @@ python scripts/preview_school.py
 
 `.env.example`은 참고용이며 자동 로드되지 않는다. 실제 셸/systemd에서 환경변수를 주입한다. 운영 DB로 테스트하지 않는다. 폐기된 `init_db.py`·`create_admin.py`는 제거했다. 실데이터 복제는 승인된 비공개 백업을 별도 개발 DB에 복원한다.
 
+**새로 clone하면 없는 자료가 있다.** `app/static/site/img/`(그림 200개)와 `app/data/bible_story_lessons.json`(책 자료)은 책 자료라 공개 저장소에 올리지 않는다. 없어도 실행과 검사는 되지만 새 화면의 그림과 Story 새 기능이 보이지 않는다. 받는 방법은 [교재·이미지 관리](docs/MEDIA.md#git에-없는-자료)에 있다.
+
 ## 검사
 
 ```sh
@@ -64,7 +70,9 @@ Python 의존성·정적 검사·회귀, 모든 `tests/test_*.mjs`, 미디어 �
 
 | 수정할 것 | 위치 |
 | --- | --- |
-| 홈·공통 메뉴 | `app/templates/index.html`, `base.html`, `app/routes/main.py` |
+| 학생 화면 공통 틀·메뉴·모양 | `app/templates/site/base.html`, `app/static/site/style.css`, `app.js` |
+| 과목 고르기·홈 | `app/templates/start.html`, `index.html`, `app/services/home.py`, `app/routes/main.py` |
+| 교사·관리자의 기존 화면 틀 | `app/templates/base.html`, `app/static/css/` |
 | 관리·검색 | `app/routes/school_views/`, `app/templates/school/`, `app/services/school_directory.py` |
 | 소속·권한 | `app/models/school.py`, `school_accounts.py`, `school_security.py` |
 | 학년·학습 상태 | `grade_curriculum.py`, `student_grades.py`, `school_activity.py` |
@@ -72,6 +80,9 @@ Python 의존성·정적 검사·회귀, 모든 `tests/test_*.mjs`, 미디어 �
 | VOCA 음성 | `app/static/js/speech-player.js`, `app/data/voca_audio.json` |
 | VOCA·Village 학습/시험 화면 동작 | `app/static/site/study.js` |
 | Bible 그림 | `app/services/bible_images.py`, `app/data/bible_story_*.json` |
+| Story 읽기·낱말·퀴즈·성경 말씀 | `app/services/story_lessons.py`, `app/templates/story/read_story.html`, `play_story.html` |
+| Story 해석·녹음 연결(DB) | `scripts/apply_story_content.py` |
+| 개인정보 안내문 | `app/templates/auth/_privacy.html` |
 | 공지 뷰어 | `notice_attachments.py`, `notice_preview.py`, `scripts/render_notice_preview.py` |
 
 파일명만 있는 서비스는 `app/services/` 아래에 있다. `routes/school.py`·`story.py`는 주소 등록만 담당하고, 실제 처리 코드는 `school_views/`·`story_views/`에 있다. 테스트 준비 코드는 `tests/support/`, 과거 문서는 `docs/history/`로 구분했다. [도구별 사용법](scripts/README.md)에서 로컬 웹·검사·캡처·ZIP 제작 명령을 확인한다.

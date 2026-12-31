@@ -49,6 +49,15 @@ sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/pr
 sudo /var/www/voca_app/venv/bin/python /opt/vicabc-staging/20261221-01/deploy/release_code.py /opt/vicabc-staging/20261221-01
 ```
 
+**`prepare_release.py`를 실행하기 전에 Git에 없는 책 자료를 staging에 넣는다.** 서버에 이미 있는 파일과 같으면 배포 목록에서 저절로 빠진다. 이 자료를 바꾸지 않은 배포라면 운영 폴더의 것을 복사한다.
+
+```sh
+sudo cp -r /var/www/voca_app/app/static/site/img /opt/vicabc-staging/20261221-01/app/static/site/
+sudo cp /var/www/voca_app/app/data/bible_story_lessons.json /opt/vicabc-staging/20261221-01/app/data/
+```
+
+새로 바꾼 자료라면 개발 컴퓨터에서 `scp`로 올린다. Mac에서 `tar`로 묶을 때는 `COPYFILE_DISABLE=1`을 붙여 `._` 파일이 섞이지 않게 한다.
+
 마지막 출력은 `dry_run: true`와 변경/폐기 파일 목록이다. 필요한 파일만 있는지, 테스트/CI/미디어 검사가 성공했는지 확인한다. 새 모델 컬럼이나 `requirements*` 변경이 있다면 **이 절차를 그대로 실행하면 안 된다**. 자동 설치/마이그레이션을 해주지 않는다.
 
 기존 `deploy/release_school.py`는 과거의 명시적 스키마 보정용이다. 일반 디자인/JS/라우트 수정 때 실행하지 않는다. VOCA 전용 `release_voca_audio.py`도 과거 릴리스 도구로 보존되어 있다.
@@ -64,6 +73,25 @@ curl -I https://www.vicabc.kr/auth/login
 출력의 `backup` 경로와 Git 커밋을 릴리스 기록에 적는다. 코드 백업은 `/opt/vicabc-backups/code-...`이며 **DB 백업이 아니다**. 로그인 200 외에 변경된 화면·관리 권한·검색·공통 MP3·PPT를 확인한다. 학생의 실제 시험을 대신 제출하지 않는다. 필요하면 권한이 있는 담당자의 정상 로그인을 사용한다.
 
 매일 생성되는 전체 암호화 백업과 별도로 코드 롤백 자료가 남는다. 배포 도구가 `scripts/`나 `deploy/`를 복사해도 systemd unit/설치된 PPT 렌더러를 자동으로 갱신하지 않는다.
+
+### PPT 변환기를 고쳤을 때
+
+`scripts/render_notice_preview.py`는 `/opt/vicabc-preview/`에 따로 설치된 사본이 실제로 쓰인다. 이 파일이 배포 목록에 있으면 **배포 직후 바로** 사본도 바꾼다. 두 파일이 다르면 다음 03:10 백업의 복원 시험이 실패한다.
+
+```sh
+sudo cp -p /opt/vicabc-preview/render_notice_preview.py /opt/vicabc-backups/render_notice_preview.before-UNIQUE.py
+sudo install -o root -g root -m 0644 /var/www/voca_app/scripts/render_notice_preview.py /opt/vicabc-preview/render_notice_preview.py
+sha256sum /var/www/voca_app/scripts/render_notice_preview.py /opt/vicabc-preview/render_notice_preview.py
+```
+
+두 해시가 같아야 한다. 코드를 롤백하면 이 사본도 이전 파일로 되돌린다.
+
+### 배포 기록
+
+| 날짜(KST) | 커밋 | 내용 | 코드 백업 |
+| --- | --- | --- | --- |
+| 2026-12-21 | `f7a20f2` | 코드 정리 | `code-20261221T044533Z-xpt6zsdp` |
+| 2026-12-31 09:22 | `dfec07b` | [새 디자인](history/2026-12-31-site-redesign.md). 변경 406개, 폐기 9개. PPT 변환기도 교체 | `code-20261231T002218Z-csc_g4bt` |
 
 ## 4. 수동 코드 롤백
 
