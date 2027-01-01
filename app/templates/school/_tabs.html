@@ -1,0 +1,30 @@
+{# 관리 화면의 부품: 교회·교사·학생 메뉴와 폼에 숨겨 보내는 값 #}
+{% macro context_fields() %}<input type="hidden" name="csrf_token" value="{{ school_token }}">
+{% if org %}<input type="hidden" name="organization_id" value="{{ org.id }}">{% endif %}
+<input type="hidden" name="tab" value="{{ tab }}">{% endmacro %}
+
+{% macro tabs() %}
+{% if school_role != "teacher" %}
+<nav class="tabs staff-tabs" aria-label="학생 관리 메뉴">
+  {% if school_role == "admin" %}<a href="{{ url_for('school.dashboard', tab='organizations') }}"{% if tab == "organizations" %} aria-current="page"{% endif %}>교회</a>{% endif %}
+  {% for key, label in [("teachers", "교사"), ("students", "학생")] %}<a href="{{ url_for('school.dashboard', organization_id=org.id if org else none, tab=key) }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# 검색 줄: 자바스크립트 없이도 되는 GET 폼 #}
+{% macro search(id, name, label, value, placeholder, hidden, clear) %}
+<form class="finder" method="get" action="{{ url_for('school.dashboard') }}" role="search" aria-label="{{ label }}">
+  {% for key, item in hidden.items() %}<input type="hidden" name="{{ key }}" value="{{ item }}">{% endfor %}
+  <label class="sr" for="{{ id }}">{{ label }}</label>
+  <div class="box"><input type="search" id="{{ id }}" name="{{ name }}" value="{{ value }}" maxlength="100" placeholder="{{ placeholder }}"></div>
+  <button class="btn" type="submit">검색</button>
+  {% if value and clear %}<a class="btn clear" href="{{ clear }}">전체 보기</a>{% endif %}
+</form>
+{% endmacro %}
+
+{% macro choice(id, label, options, chosen, need="", first="", hint="") %}
+<div class="field"><label for="{{ id }}">{{ label }}</label>
+  <div class="box"><select id="{{ id }}" name="{{ id }}"{% if need %} required data-need="{{ need }}"{% endif %} aria-describedby="{{ id }}-help">{% if first %}<option value="">{{ first }}</option>{% endif %}{% for value, text in options %}<option value="{{ value }}"{% if chosen|string == value|string %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></div>
+  <p class="help" id="{{ id }}-help" data-hint="{{ hint }}"{% if not hint %} hidden{% endif %}>{{ hint }}</p></div>
+{% endmacro %}

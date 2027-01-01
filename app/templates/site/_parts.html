@@ -58,3 +58,17 @@
 {% endmacro %}
 
 {% macro face(name) %}<img class="who-face" src="{{ url_for('static', filename='site/img/face-' ~ name ~ '.webp') }}" width="96" height="96" alt="" loading="lazy">{% endmacro %}
+
+{% macro phone(number) %}{% if not number %}미등록{% elif number|length == 11 and number.isdigit() %}{{ number[:3] }}-{{ number[3:7] }}-{{ number[7:] }}{% else %}{{ number }}{% endif %}{% endmacro %}
+
+{# 학습 현황의 과 목록. 초록은 마지막으로 공부한 과, 흰색은 그 밖에 학습중인 과 #}
+{% set CHIP = {"certified": ("pass", "인증"), "complete": ("pass", "인증"), "viewed": ("pass", "인증"), "learning": ("done", "학습중"), "unavailable": ("", "미등록")} %}
+{% macro lesson_url(domain, id) %}{{ url_for("voca.voca_level_words", level_id=id) if domain == "voca" else (url_for("village.detail", village_number=id) if domain == "village" else url_for("story.chapter_stories", chapter_id=id)) }}{% endmacro %}
+{% macro chips(area, shown) %}
+{% if area.stages %}
+<ul class="chips">{% for stage in area.stages %}{% set tone, word = CHIP.get(stage.state, ("", "")) %}{% if tone == "done" and stage.current %}{% set tone = "now" %}{% endif %}<li class="chip{{ ' ' ~ tone if tone }}" data-state="{{ stage.state }}">{% if stage.link_id %}<a href="{{ lesson_url(area.domain, stage.link_id) }}">{{ stage.lesson }}과{{ " " ~ word if word }}</a>{% else %}{{ stage.lesson }}과{{ " " ~ word if word }}{% endif %}</li>{% endfor %}</ul>
+{% else %}
+<p class="chips sub">{{ area.grade or shown }}학년 과정은 아직 없어요.</p>
+{% endif %}
+{% endmacro %}
+{% macro passed(area) %}{% set count = area.stages|selectattr("state", "in", ("certified", "complete", "viewed"))|list|length %}{% if count %}인증 {{ count }}과{% elif "종합 인증" in area.certification_label %}종합 인증 합격{% else %}인증 기록 없음{% endif %}{% endmacro %}

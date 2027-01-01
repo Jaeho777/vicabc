@@ -68,14 +68,14 @@ class RosterSearchTests(fixtures.SchoolFixture):
         self.assert_rows(html, 0)
         self.assertIn("검색 결과가 없습니다", html)
         links = [attrs["href"] for tag, attrs in Elements(html).tags
-                 if tag == "a" and attrs.get("class") == "school-button secondary"]
+                 if tag == "a" and "clear" in attrs.get("class", "").split()]
         self.assertIn(f"/school/?organization_id={self.org.id}&tab=students", links)
         self.assert_rows(self.search(""), 2)
 
     def test_search_is_a_plain_get_form_and_does_not_filter_assignment_choices(self):
         html = self.search("student-one")
         forms = [attrs for tag, attrs in Elements(html).tags if tag == "form"]
-        search = next(attrs for attrs in forms if attrs.get("class") == "school-roster-search")
+        search = next(attrs for attrs in forms if attrs.get("aria-label") == "학생 검색")
         self.assertEqual(search["method"], "get")
         self.assertEqual(search["action"], "/school/")
         for teacher in (self.master, self.teacher, self.other_teacher):

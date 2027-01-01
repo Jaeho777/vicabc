@@ -17,7 +17,7 @@
 - 공지 PPT/PPTX 첨부와 로그인 사용자용 정적 슬라이드 미리보기.
 - 3월 1일 학년 진급, 기기 공통 VOCA MP3, 원본 PPT 기반 Bible 그림 매핑.
 
-학생 화면은 2026-12-31에 새 디자인으로 바꿨다([전 과정 기록](docs/history/2026-12-31-site-redesign.md)). 교사·관리자 화면은 기존 디자인이다.
+학생 화면은 2026-12-31에 새 디자인으로 바꿨다([전 과정 기록](docs/history/2026-12-31-site-redesign.md)). 교회·교사·학생 관리 화면은 2027-01-01에 새 디자인으로 바꿨다. 콘텐츠·회원 관리와 공지 작성 화면은 기존 디자인이다.
 
 전체 영어 통합 성적·70% 수료, 법정 생활기록부, 공인 어학 인증은 구현 완료 범위가 아니다. [정확한 기준과 한계](docs/HANDOFF.md)를 확인한다.
 
@@ -72,7 +72,7 @@ Python 의존성·정적 검사·회귀, 모든 `tests/test_*.mjs`, 미디어 �
 | --- | --- |
 | 학생 화면 공통 틀·메뉴·모양 | `app/templates/site/base.html`, `app/static/site/style.css`, `app.js` |
 | 과목 고르기·홈 | `app/templates/start.html`, `index.html`, `app/services/home.py`, `app/routes/main.py` |
-| 교사·관리자의 기존 화면 틀 | `app/templates/base.html`, `app/static/css/` |
+| 콘텐츠·회원 관리, 공지 작성의 기존 화면 틀 | `app/templates/base.html`, `app/static/css/` |
 | 관리·검색 | `app/routes/school_views/`, `app/templates/school/`, `app/services/school_directory.py` |
 | 소속·권한 | `app/models/school.py`, `school_accounts.py`, `school_security.py` |
 | 학년·학습 상태 | `grade_curriculum.py`, `student_grades.py`, `school_activity.py` |

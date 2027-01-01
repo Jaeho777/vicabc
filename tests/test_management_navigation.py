@@ -52,8 +52,10 @@ class ManagementNavigationTests(fixtures.SchoolFixture):
         shortcut = self.links(html, "account-management-shortcut")
         self.assertEqual(shortcut[0]["href"], "/school/")
         self.assertIn("phone-only", shortcut[0]["class"])
-        # Management pages keep the earlier frame with a collapsed menu.
         html = self.client.get("/school/").get_data(as_text=True)
+        self.assertEqual(self.links(html, "account-management-shortcut")[0]["href"], "/school/")
+        # Content and member administration keeps the earlier frame with a collapsed menu.
+        html = self.client.get("/admin/").get_data(as_text=True)
         shortcut = self.links(html, "account-management-shortcut")
         self.assertEqual(shortcut[0]["href"], "/school/")
         self.assertLess(html.index('class="account-management-shortcut'), html.index('id="navbarNav"'))

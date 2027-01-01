@@ -1,101 +1,42 @@
-{% extends 'school/layout.html' %}
-{% block school_title %}{{ student.full_name }}의 학습현황{% endblock %}
-{% block school_extra_head %}
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/learning-map.css') }}?v=20261207-grade-picker">
-{% endblock %}
-{% block school_content %}
-    <div class="school-panel-head">
-        <p>
-            아이디 {{ student.username }} · {{ grade_label(student) }}
-            <br>
-            학생 연락처 {{ student.phone or '미등록' }} · 학부모 연락처 {{ student.parent_phone or '미등록' }}
-        </p>
-        <button type="button" class="school-button secondary" id="school-print">인쇄</button>
-    </div>
-    {% include 'school/activity.html' %}
-    <details class="school-panel school-no-print">
-        <summary>최근 접속 이력</summary>
-        <div class="school-panel-head">
-            <a href="{{ url_for('school.student_history', user_id=student.id, kind='login') }}">전체 접속 기록</a>
-        </div>
-        <ul>
-            {% for entry in activity.logins %}
-                <li>{{ entry.logged_in_at|korean_time }} 로그인</li>
-            {% else %}
-                <li>새 접속 기록이 없습니다.</li>
-            {% endfor %}
-        </ul>
-    </details>
-    {% if can_manage %}
-        <details class="school-panel school-no-print"
-                 id="student-details"
-                 {% if details_open %}open{% endif %}>
-            <summary>학년·학생 연락처·학부모 연락처 변경</summary>
-            <p class="school-note">학년은 매년 3월 1일에 진급합니다. 직접 수정하면 올해 학년을 다시 지정합니다.</p>
-            <form class="school-form"
-                  method="post"
-                  action="{{ url_for('school.student_details_update', user_id=student.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ school_token }}">
-                <label>
-                    학년
-                    {% set saved_grade = detail_values.get('grade', (student.education_level or '초등') ~ ':' ~ student.grade) %}
-                    <select name="grade" required>
-                        <option value="">학년 선택</option>
-                        {% for value, text in grade_options %}
-                            <option value="{{ value }}" {% if saved_grade == value %}selected{% endif %}>{{ text }}</option>
-                        {% endfor %}
-                    </select>
-                </label>
-                <label>
-                    학생 연락처
-                    <input name="phone"
-                           type="tel"
-                           maxlength="24"
-                           required
-                           value="{{ detail_values.get('phone', student.phone or '') }}"
-                           autocomplete="tel">
-                </label>
-                <label>
-                    학부모 연락처
-                    <input name="parent_phone"
-                           type="tel"
-                           maxlength="24"
-                           required
-                           value="{{ detail_values.get('parent_phone', student.parent_phone or '') }}"
-                           autocomplete="off">
-                </label>
-                <button class="school-button">학년·연락처 저장</button>
-            </form>
-        </details>
-        <details class="school-panel school-no-print">
-            <summary>학생 계정·학습 범위 관리</summary>
-            {% if not activity.scope %}
-                <form method="post"
-                      action="{{ url_for('school.student_scope', user_id=student.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ school_token }}">
-                    <p>현재 등록된 전체 영어 콘텐츠를 이 학생의 고정 학습 범위로 지정합니다.</p>
-                    <button class="school-button">학습 범위 확정</button>
-                </form>
-            {% endif %}
-            <h3>학생 비밀번호 재설정</h3>
-            <form class="school-form"
-                  method="post"
-                  action="{{ url_for('school.student_password', user_id=student.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ school_token }}">
-                <label>
-                    새 초기 비밀번호
-                    <input name="password"
-                           type="password"
-                           minlength="4"
-                           maxlength="128"
-                           autocomplete="new-password"
-                           required>
-                </label>
-                <button class="school-button">재설정</button>
-            </form>
-            <p class="school-note">학생에게 새 비밀번호를 전달해주세요. 기존 비밀번호는 조회하지 않으며 기존 로그인은 해제됩니다.</p>
-        </details>
+{% extends "site/base.html" %}
+{% import "site/_parts.html" as ui with context %}
+{% import "school/_tabs.html" as parts with context %}
+{% block title %}{{ student.full_name }}의 학습현황{% endblock %}
+{% block page_attr %} style="--web-gap:48px"{% endblock %}
+{% block main %}
+<div class="head">
+  {% if can_manage %}{{ ui.back(url_for("school.dashboard", tab="students", organization_id=student_member.organization_id if student_member else none), "학생 목록") }}{% else %}{{ ui.back(url_for("auth.profile"), "내 정보") }}{% endif %}
+  <div class="head-row"><div><h1 class="h1">{{ student.full_name }}</h1><p class="sub">{{ grade_label(student) }} · {{ student.username }}</p></div>
+    <button type="button" class="btn sm no-print" id="school-print">인쇄</button></div>
+</div>
+<dl class="info">
+  {% if student_member %}<div><dt>소속</dt><dd>{{ student_member.organization.name }}</dd></div>{% endif %}
+  <div><dt>학생 연락처</dt><dd>{{ ui.phone(student.phone) }}</dd></div>
+  <div><dt>학부모 연락처</dt><dd>{{ ui.phone(student.parent_phone) }}</dd></div>
+  <div><dt>최근 접속</dt><dd>{{ activity.last_login.logged_in_at|korean_time if activity.last_login else "기록 없음" }}</dd></div>
+</dl>
+{% include "school/activity.html" %}
+<details class="tool-more no-print"><summary class="h2">최근 접속 이력</summary><div class="stack" style="--in:16px">
+  {% if activity.logins %}<ul class="rows">{% for entry in activity.logins %}<li class="row slim"><span class="row-text b">{{ entry.logged_in_at|korean_time }}</span><span class="sub">로그인</span></li>{% endfor %}</ul>{% else %}<p class="empty">접속 기록이 없습니다.</p>{% endif %}
+  <p><a class="link" href="{{ url_for('school.student_history', user_id=student.id, kind='login') }}">전체 접속 기록</a></p></div></details>
+{% if can_manage %}
+<details class="tool-more no-print" id="student-details"{% if details_open %} open{% endif %}><summary class="h2">학년·연락처 변경</summary>
+  <div class="desk"><p class="sub">학년은 매년 3월 1일에 자동으로 올라갑니다. 직접 고치면 올해 학년을 다시 정합니다.</p>
+    <form class="desk-form" method="post" action="{{ url_for('school.student_details_update', user_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ school_token }}">
+      {{ parts.choice("grade", "학년", grade_options, detail_values.get("grade", (student.education_level or "초등") ~ ":" ~ student.grade), "학년을 골라 주세요.", "학년 선택") }}
+      {{ ui.field("phone", "학생 연락처", "tel", need="학생 연락처를 입력해 주세요.", value=detail_values.get("phone", student.phone or ""), attrs='maxlength="24" autocomplete="off"') }}
+      {{ ui.field("parent_phone", "학부모 연락처", "tel", need="학부모 연락처를 입력해 주세요.", value=detail_values.get("parent_phone", student.parent_phone or ""), attrs='maxlength="24" autocomplete="off"') }}
+      <div class="actions"><button class="btn blue" type="submit">학년·연락처 저장</button></div></form></div></details>
+<details class="tool-more no-print"><summary class="h2">비밀번호·학습 범위 관리</summary>
+  <div class="desk">
+    {% if not activity.scope %}
+    <form class="stack" style="--in:12px;justify-items:start" method="post" action="{{ url_for('school.student_scope', user_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ school_token }}">
+      <h3 class="h3">학습 범위 확정</h3><p class="sub">지금 등록된 전체 영어 과정을 이 학생의 학습 범위로 정합니다.</p><button class="btn blue sm" type="submit">학습 범위 확정</button></form>
     {% endif %}
+    <p class="sub">새 비밀번호는 학생에게 직접 알려 주세요. 기존 비밀번호는 볼 수 없고, 바꾸면 학생은 로그아웃됩니다.</p>
+    <form class="desk-form" method="post" action="{{ url_for('school.student_password', user_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ school_token }}">
+      {{ ui.field("password", "새 비밀번호", "password", hint="4자 이상", need="새 비밀번호를 입력해 주세요.", attrs='minlength="4" maxlength="128" pattern=".{4,}" data-wrong="비밀번호는 4자 이상이어야 합니다." autocomplete="new-password"') }}
+      <div class="actions"><button class="btn blue" type="submit">비밀번호 재설정</button></div></form></div></details>
+{% endif %}
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/school.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/school.js') }}" defer></script>{% endblock %}

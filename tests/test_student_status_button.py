@@ -9,7 +9,7 @@ class StudentStatusButtonTests(fixtures.SchoolFixture):
 
     def buttons(self, html):
         return [attrs for tag, attrs in Elements(html).tags
-                if tag == "a" and attrs.get("class") == "school-status-button"]
+                if tag == "a" and attrs.get("class") == "status-button"]
 
     def test_each_student_has_a_named_icon_link_to_their_existing_detail_page(self):
         html = self.client.get("/school/?tab=students").get_data(as_text=True)
@@ -25,8 +25,8 @@ class StudentStatusButtonTests(fixtures.SchoolFixture):
         html = self.client.get("/school/?tab=students").get_data(as_text=True)
         self.assertNotIn('class="school-student-link"', html)
         self.assertNotIn(">학습현황 보기 <", html)
-        self.assertEqual(html.count('class="school-learning-action"'), 2)
-        self.assertEqual(html.count('class="school-learning-summary"'), 2)
+        self.assertEqual(html.count('data-label="학습현황"'), 2)
+        self.assertEqual(html.count("학년 기준</b>"), 2)
         self.assertIn("최근 접속", html)
 
     def test_teacher_only_gets_icons_for_assigned_students_and_detail_authorization_stays(self):

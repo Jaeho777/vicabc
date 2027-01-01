@@ -2,7 +2,6 @@
 {% import "site/_parts.html" as ui with context %}
 {% block title %}내 정보{% endblock %}
 {% block page_attr %} style="--web-gap:64px"{% endblock %}
-{% macro phone(number) %}{% if not number %}미등록{% elif number|length == 11 and number.isdigit() %}{{ number[:3] }}-{{ number[3:7] }}-{{ number[7:] }}{% else %}{{ number }}{% endif %}{% endmacro %}
 {% macro moment(text) %}{{ text[:4] }}년 {{ text[5:7]|int }}월 {{ text[8:10]|int }}일 {{ text[11:] }}{% endmacro %}
 {% block main %}
 <div class="head"><h1 class="h1">내 정보</h1>{% if school_enabled %}<p class="sub">{% if activity.last_login %}마지막 접속 {{ moment(korean_time(activity.last_login.logged_in_at)) }}{% else %}접속 기록이 아직 없어요{% endif %}</p>{% endif %}</div>
@@ -31,8 +30,8 @@
       <div><dt>계정 유형</dt><dd>{% if school_enabled %}{{ school_position }}{% else %}{{ "관리자" if current_user.is_admin else "일반회원" }}{% endif %}</dd></div>
       {% if school_enabled and school_role == "student" %}
       <div><dt>학년</dt><dd>{{ grade_label(current_user) }}</dd></div>
-      <div><dt>학생 연락처</dt><dd>{{ phone(current_user.phone) }}</dd></div>
-      <div><dt>학부모 연락처</dt><dd>{{ phone(current_user.parent_phone) }}</dd></div>
+      <div><dt>학생 연락처</dt><dd>{{ ui.phone(current_user.phone) }}</dd></div>
+      <div><dt>학부모 연락처</dt><dd>{{ ui.phone(current_user.parent_phone) }}</dd></div>
       {% endif %}
     </dl>
     {% if school_enabled and school_role == "student" %}<p class="small sub">학년과 연락처는 선생님께 말하면 바꿀 수 있어요.</p>{% endif %}

@@ -60,7 +60,7 @@
 
 ## 4. 코드에서 바뀐 것
 
-- **새 화면과 기존 화면의 틀이 다르다.** 새 화면은 `app/templates/site/`의 틀을 쓰고, 관리자 화면 8개는 `app/templates/base.html`(Bootstrap), 학생·교사·교회 관리 화면은 `app/templates/school/`의 기존 틀을 쓴다. CSS 이름이 겹치므로 한 화면에서 섞지 않는다.
+- **새 화면과 기존 화면의 틀이 다르다.** 새 화면은 `app/templates/site/`의 틀을 쓰고, 관리자 화면 8개는 `app/templates/base.html`(Bootstrap), 학생·교사·교회 관리 화면은 `app/templates/school/`의 기존 틀을 쓴다(배포한 날 기준. 그 뒤 새 틀로 옮겼다). CSS 이름이 겹치므로 한 화면에서 섞지 않는다.
 - 새 화면의 모양은 `app/static/site/style.css`, 공통 동작은 `app.js`, 학습·시험 동작은 `study.js`에 있다. 글꼴은 저장소에 넣어 외부에서 받지 않는다.
 - 화면에 보여 줄 값은 `app/services/`의 `home.py`, `lessons.py`, `voca_courses.py`, `village_courses.py`, `story_courses.py`, `story_lessons.py`에서 읽는다.
 - 새 주소: `/reading`, `/village/<과>/talk/<대화>`, `/village/exam/talk`, `/story/chapter/<번호>/read`, `/story/chapter/<번호>/play`.
@@ -136,5 +136,6 @@
   - VOCA 3학년 3과 `bat`의 뜻을 "박쥐"로 고칠지
   - 퀴즈 두 문제에서 다른 답도 정답으로 받을지
 - [ ] Story 2-11의 마지막 두 문장: DB에 없어 이야기 읽기에만 나온다
-- [ ] 교사·관리자 화면의 새 디자인: 보류
+- [x] 교회·교사·학생 관리 화면(`/school/`)의 새 디자인: 2027-01-01에 만들었다. 기존 화면의 기능을 그대로 옮겼고 새 기능은 넣지 않았다
+- [ ] 콘텐츠·회원 관리(`/admin/`, `/content/`)와 공지 작성 화면의 새 디자인
 - [ ] GitHub 저장소를 비공개로 바꿀지 결정

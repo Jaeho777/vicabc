@@ -54,7 +54,7 @@ class SchoolDirectoryTests(fixtures.SchoolFixture):
         self.sign_in(self.admin)
         html = self.client.get("/school/").get_data(as_text=True)
         navigation = re.search(
-            r'<nav class="school-section-nav".*?</nav>', html, re.S
+            r'<nav[^>]*aria-label="학생 관리 메뉴".*?</nav>', html, re.S
         ).group(0)
         self.assertEqual(
             re.findall(r">(교회|교사|학생)</a>", navigation), ["교회", "교사", "학생"]

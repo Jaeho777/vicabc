@@ -67,7 +67,7 @@ class SchoolRegistrationTests(fixtures.SchoolFixture):
         html = self.client.get("/school/?tab=organizations&setup=1").get_data(
             as_text=True
         )
-        start = html.index('<fieldset class="school-owner-picker">')
+        start = html.index('<fieldset class="field owner-picker">')
         end = html.index("</fieldset>", start)
         fieldset = html[start:end]
         self.assertLess(
@@ -291,7 +291,7 @@ class SchoolRegistrationTests(fixtures.SchoolFixture):
         self.sign_in(self.student)
         for path, done in (
             ("/", "1과 인증"), ("/auth/profile", "1과 인증"),
-            (f"/school/students/{self.student.id}", "인증완료"),
+            (f"/school/students/{self.student.id}", "1과 인증"),
         ):
             html = self.client.get(path).get_data(as_text=True)
             self.assertIn(done, html)

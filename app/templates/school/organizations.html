@@ -1,48 +1,45 @@
-<div class="school-roster-toolbar">
-    <h2 class="school-organizations-title">
-        교회 <span>{{ organizations|length }}곳</span>
-    </h2>
-    <a class="school-button"
-       href="{{ url_for('school.dashboard', tab='organizations', setup=1) }}#organization-editor">교회 추가</a>
-</div>
-<form class="school-church-search" method="get" action="{{ url_for('school.dashboard') }}" role="search" aria-label="교회 검색">
-    <input type="hidden" name="tab" value="organizations">
-    <label for="church-query">교회 검색</label>
-    <div class="school-church-search-controls">
-        <input type="search" id="church-query" name="church_q" value="{{ church_query }}" maxlength="100" placeholder="교회 이름">
-        <button class="school-button" type="submit">검색</button>
-        {% if church_query %}<a class="school-button secondary" href="{{ url_for('school.dashboard', tab='organizations') }}">전체 보기</a>{% endif %}
-    </div>
-    {% if church_query %}<p role="status">검색 결과 {{ organization_cards|length }}곳 / 전체 {{ organizations|length }}곳</p>{% endif %}
-</form>
-{% if setup %}
-    {% include 'school/organization_form.html' %}
-{% endif %}
-<div class="school-organization-grid">
+<section class="stack" aria-labelledby="church-title">
+  <div class="split"><h2 class="h2" id="church-title">교회 <span class="sub">{{ organizations|length }}곳</span></h2>
+    <a class="btn blue sm" href="{{ url_for('school.dashboard', tab='organizations', setup=1) }}#organization-editor">교회 추가</a></div>
+  {% if setup %}{% include "school/organization_form.html" %}{% endif %}
+  {{ parts.search("church-query", "church_q", "교회 검색", church_query, "교회 이름", {"tab": "organizations"}, url_for("school.dashboard", tab="organizations")) }}
+  {% if church_query %}<p class="sub" role="status">검색 결과 {{ organization_cards|length }}곳 / 전체 {{ organizations|length }}곳</p>{% endif %}
+  {% if organization_cards %}
+  <ul class="churches">
     {% for card in organization_cards %}
-        <section class="school-panel school-organization-card">
-            <span class="school-note">{{ '개인 교사' if card.organization.kind == 'individual' else '교회·단체' }}</span>
-            <h3>{{ card.organization.name }}</h3>
-            <p>
-                {{ school_role_labels.master }} <b>{{ card.owner.full_name if card.owner else '미지정 · 전체관리자 관리' }}</b>
-                {% if card.owner %}<span class="school-owner-id">{{ card.owner.username }}</span>{% endif %}
-            </p>
-            <div class="school-organization-counts">
-                <span>교사 <b>{{ card.teachers }}</b>명</span><span>학생 <b>{{ card.students }}</b> / {{ card.organization.student_limit }}명</span>
-            </div>
-            <a class="school-button secondary"
-               href="{{ url_for('school.dashboard', organization_id=card.organization.id, tab='students') }}">현황보기</a>
-        </section>
-    {% else %}
-        <section class="school-panel school-empty">
-            {% if church_query %}
-                <h2>검색 결과가 없습니다</h2>
-                <p>다른 교회 이름으로 검색하거나 전체 보기를 눌러주세요.</p>
-            {% else %}
-                <h2>등록된 교회가 없습니다</h2>
-                <p>교회를 추가하고 기존 가입자 한 명을 교회 관리자로 지정하세요.</p>
-            {% endif %}
-        </section>
+    <li class="church">
+      <div class="church-name">{{ ui.pic("school" if card.organization.kind == "individual" else "church", "56px") }}
+        <div><h3>{{ card.organization.name }}</h3><p class="small sub">{{ "개인 교사" if card.organization.kind == "individual" else "교회·단체" }}</p></div></div>
+      <dl class="facts">
+        <div><dt>총관리자</dt><dd>{% if card.owner %}{{ card.owner.full_name }} <span class="small sub">{{ card.owner.username }}</span>{% else %}미지정 · 전체관리자 관리{% endif %}</dd></div>
+        <div><dt>인원</dt><dd>교사 <b>{{ card.teachers }}</b>명, 학생 <b>{{ card.students }}</b> / {{ card.organization.student_limit }}명</dd></div>
+      </dl>
+      <a class="btn white sm" href="{{ url_for('school.dashboard', organization_id=card.organization.id, tab='students') }}" aria-label="{{ card.organization.name }} 현황보기">현황보기</a>
+    </li>
     {% endfor %}
-</div>
-{% include 'school/admin_tools.html' %}
+  </ul>
+  {% else %}
+  <div class="note stack" style="--in:4px">
+    <p class="h3">{{ "검색 결과가 없습니다" if church_query else "등록된 교회가 없습니다" }}</p>
+    <p class="sub">{{ "다른 이름으로 검색하거나 전체 보기를 눌러 주세요." if church_query else "교회를 추가하고 가입한 회원 한 명을 총관리자로 지정해 주세요." }}</p>
+  </div>
+  {% endif %}
+</section>
+{% if applications %}
+<section class="stack" id="applications" style="--in:16px" aria-labelledby="apply-title"><h2 class="h2" id="apply-title">교사 가입 신청 <span class="sub">{{ applications|length }}건</span></h2>
+  <ul class="rows">{% for entry in applications %}<li class="row"><span class="row-text"><span class="h3">{{ entry.user.full_name }}</span><span class="sub">{{ entry.user.username }} · {{ entry.organization_name }}</span></span></li>{% endfor %}</ul>
+  <p class="sub">교회 추가에서 신청한 회원을 총관리자로 지정하면 승인됩니다. 일반교사는 교회의 교사 메뉴에서 새로 등록해 주세요.</p>
+</section>
+{% endif %}
+{% if request.args.get("reset") == "1" or request.endpoint == "school.admin_password" %}
+<section class="desk" id="password-editor" aria-labelledby="reset-title">
+  <div class="split"><h2 class="h2" id="reset-title">계정 비밀번호 재설정</h2><a class="link" href="{{ url_for('school.dashboard', tab='organizations') }}">닫기</a></div>
+  <p class="sub">본인인지 확인한 뒤 사용해 주세요. 기존 비밀번호는 볼 수 없고, 바꾸면 그 계정은 로그아웃됩니다.</p>
+  <form method="post" action="{{ url_for('school.admin_password') }}" class="desk-form">{{ parts.context_fields() }}
+    {{ ui.field("username", "아이디", need="아이디를 입력해 주세요.", value=form_values.get("username", ""), attrs='maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"') }}
+    {{ ui.field("password", "새 비밀번호", "password", hint="학생 4자, 교사 10자 이상", need="새 비밀번호를 입력해 주세요.", attrs='minlength="4" maxlength="128" pattern=".{4,}" data-wrong="비밀번호는 4자 이상이어야 합니다." autocomplete="new-password"') }}
+    <div class="actions"><button class="btn blue" type="submit">비밀번호 재설정</button></div></form>
+</section>
+{% else %}
+<p><a class="link" href="{{ url_for('school.dashboard', tab='organizations', reset=1) }}#password-editor">계정 비밀번호 재설정</a></p>
+{% endif %}

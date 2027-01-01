@@ -67,13 +67,12 @@ docs/history/             # 과거 의사결정 기록; 현재 실행 지침 아
 
 | 틀 | 쓰는 화면 | 모양과 동작 |
 | --- | --- | --- |
-| `templates/site/base.html` | 위쪽 메뉴가 있는 새 화면: 홈, 과목별 목록, 공지, 랭킹, 내 정보, 학습 기록 | `static/site/style.css`, `app.js` |
+| `templates/site/base.html` | 위쪽 메뉴가 있는 새 화면: 홈, 과목별 목록, 공지, 랭킹, 내 정보, 학습 기록, 교회·교사·학생 관리(`/school/`) | `static/site/style.css`, `app.js` |
 | `templates/site/form.html` | 과목 고르기·로그인·가입처럼 메뉴가 없는 화면 | 위와 같음 |
 | `templates/site/study.html` | 학습·시험처럼 한 문제씩 보는 화면 | 위 + `static/site/study.js` |
 | `templates/base.html` | 관리자 화면(`/admin/`, `/content/`), 공지 작성·수정 | Bootstrap + `static/css/` |
-| `templates/school/` 안의 자체 틀 | 학생·교사·교회 관리(`/school/`) | `static/css/school*.css` |
 
-새 틀과 기존 틀은 CSS 이름이 겹친다. **한 화면에서 섞지 않는다.** 새 디자인의 반복되는 조각은 `site/_parts.html`에 있다. `style.css`나 `app.js`를 고치면 `site/base.html`의 `?v=` 값도 바꿔야 방문자의 브라우저가 새 파일을 받는다.
+새 틀과 기존 틀은 CSS 이름이 겹친다. **한 화면에서 섞지 않는다.** 새 디자인의 반복되는 조각은 `site/_parts.html`에, 관리 화면에서만 쓰는 조각은 `school/_tabs.html`에 있다. `style.css`나 `app.js`를 고치면 `site/base.html`의 `?v=` 값도 바꿔야 방문자의 브라우저가 새 파일을 받는다.
 
 시험 목록 화면은 없다. 시험은 각 과 안에서 시작하며 `/exam/voca`, `/story/exam` 같은 옛 주소는 새 목록으로 보낸다. 주소를 바꾸거나 없애면 `tests/support/route_contract.json` 검사가 알려 준다.
 

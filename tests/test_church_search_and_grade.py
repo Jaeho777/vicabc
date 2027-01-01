@@ -85,7 +85,7 @@ class ChurchSearchAndGradeTests(fixtures.SchoolFixture):
         html = response.get_data(as_text=True)
         self.assertIn('name="church_q"', html)
         self.assertIn("검색 결과 1곳 / 전체 2곳", html)
-        cards = html.split('<div class="school-organization-grid">')[1]
+        cards = html.split('<ul class="churches">')[1]
         self.assertIn("<h3>교회 1</h3>", cards)
         self.assertNotIn("<h3>교회 2</h3>", cards)
         self.assertIn("교회 추가", html)
@@ -107,7 +107,7 @@ class ChurchSearchAndGradeTests(fixtures.SchoolFixture):
             html = self.client.get(
                 "/school/", query_string={"church_q": query}
             ).get_data(as_text=True)
-            cards = html.split('<div class="school-organization-grid">')[1]
+            cards = html.split('<ul class="churches">')[1]
             self.assertIn("<h3>교회 1</h3>", cards)
             self.assertNotIn("<h3>교회 2</h3>", cards)
             self.assertIn("owner-search@example.com", cards)

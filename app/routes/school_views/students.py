@@ -18,7 +18,12 @@ from app.services.school_activity import (
     selected_village_grade,
     summary,
 )
-from app.services.school_security import can_view_student, role, validate_csrf
+from app.services.school_security import (
+    can_view_student,
+    membership,
+    role,
+    validate_csrf,
+)
 from app.services.student_grades import synchronize_grades
 from app.services.student_registration import GRADE_OPTIONS
 
@@ -44,6 +49,7 @@ def _student_page(user, status=200, details_open=False):
         render_template(
             "school/student.html",
             student=user,
+            student_member=membership(user),
             activity=summary(
                 user,
                 days,
