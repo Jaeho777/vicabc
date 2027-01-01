@@ -20,6 +20,8 @@ git rev-parse HEAD
 
 변경을 검토·커밋·push하고 해당 커밋의 GitHub Actions가 **모두 success**인지 확인한다. 작업 폴더 전체를 업로드하지 않는다.
 
+전체 압축 파일은 음원 때문에 900MB가 넘는다. 느리면 바뀐 파일만 올리고 나머지는 운영 폴더에서 staging으로 복사해도 된다. 이때는 `git ls-tree -r`의 해시와 staging의 모든 파일이 같은지 확인한 뒤 다음 단계로 간다.
+
 ```sh
 git archive --format=tar.gz --output=../vicabc-release.tar.gz HEAD
 scp ../vicabc-release.tar.gz SERVER_USER@SERVER_HOST:/tmp/vicabc-release-UNIQUE.tar.gz
@@ -92,6 +94,7 @@ sha256sum /var/www/voca_app/scripts/render_notice_preview.py /opt/vicabc-preview
 | --- | --- | --- | --- |
 | 2026-12-21 | `f7a20f2` | 코드 정리 | `code-20261221T044533Z-xpt6zsdp` |
 | 2026-12-31 09:22 | `dfec07b` | [새 디자인](history/2026-12-31-site-redesign.md). 변경 406개, 폐기 9개. PPT 변환기도 교체 | `code-20261231T002218Z-csc_g4bt` |
+| 2027-01-01 15:46 | `00f5b30` | 교회·교사·학생 관리(`/school/`) 새 디자인, 옛 메뉴의 “인증” 제거. 변경 35개, 폐기 6개 | `code-20270101T064607Z-m9ahzuhi` |
 
 ## 4. 수동 코드 롤백
 
