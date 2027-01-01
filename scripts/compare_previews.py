@@ -1,6 +1,6 @@
 """Compare two running local previews: reachable pages, links and form fields.
 
-Start the current UI on 8097 and the redesigned UI on 8098, then run
+Start this checkout on 8097 and the older code on 8098, then run
   python scripts/compare_previews.py
 It follows links as every demo role and reports anything the new UI lost.
 It cannot see what JavaScript does; check recording and saving in a browser.
@@ -95,8 +95,8 @@ def crawl(origin, role):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--current", type=int, default=8097)
-    parser.add_argument("--new", type=int, default=8098)
+    parser.add_argument("--current", type=int, default=8098)
+    parser.add_argument("--new", type=int, default=8097)
     parser.add_argument("--list", action="store_true", help="also print every page of the current UI")
     args = parser.parse_args()
     lost = 0

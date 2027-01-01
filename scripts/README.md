@@ -6,7 +6,7 @@
 | --- | --- |
 | 격리 로컬 웹 | `python scripts/preview_school.py` — 임시 SQLite, 합성 계정, 127.0.0.1 전용. `outputs/story-lessons.json`(Git 제외)이 있으면 Story에 실제 문장을 쓴다. Whisper가 있는 환경(예: `.venv-speech`, 서버와 같은 `openai-whisper==20240930`, `torch==2.2.2`, `numpy==1.26.4`와 `ffmpeg`)으로 실행하면 말하기를 진짜로 채점한다. 가짜 응답은 `/__preview__/`에서 고른다 |
 | 회귀·정적 검사 | `python scripts/check_project.py` — Python/Node·미디어·Ruff 검사, 운영 DB 환경변수 제거 |
-| 현재·새 화면 비교 | `python scripts/compare_previews.py` — 로컬 시연 두 개(8097 현재, 8098 새 화면)를 역할별로 돌며 사라진 페이지·입력폼을 찾음. 현재 화면은 `VICABC_PREVIEW_APP_ROOT=<옛 코드 폴더>`로 띄움. JavaScript 동작은 브라우저로 따로 확인 |
+| 이전·새 화면 비교 | `python scripts/compare_previews.py` — 로컬 시연 두 개(8097 새 화면, 8098 이전 화면)를 역할별로 돌며 사라진 페이지·입력폼을 찾음. 이전 화면은 `VICABC_PREVIEW_APP_ROOT=<옛 코드 폴더>`와 `--port 8098`로 띄움. JavaScript 동작은 브라우저로 따로 확인 |
 | 화면 캡처 | `npm ci` → `npx playwright install chromium webkit` → `npm run screens -- outputs/screens` |
 | 소스 인계 ZIP | `python scripts/package_handoff.py /절대/출력/경로` — 커밋된 소스만, 운영 데이터 제외 |
 
